@@ -3,13 +3,13 @@
 **SHA-256:** `86b5287718df0765000f1566c47e686e21578757c0bd5a29873e774438675162`  
 **Causa raiz residual L9.15/9.15.1:** `mcDriverDaemon` **sem** `--P1 /mnt/vendor/persist/mcRegistry`.
 
-## Evidência live (antes do rebuild)
+## Live evidence (before rebuild)
 
 Com `--P1` manual: `Partition 1 successfully formatted` · Store 4096→18432.
 
-## Boot limpo L9.15.2
+## Clean boot L9.15.2
 
-| Item | Resultado |
+| Item | Result |
 |------|-----------|
 | level | `9.15.2-exp` |
 | cmdline | `--P1 /mnt/vendor/persist/mcRegistry` + `-r` stock-like |
@@ -17,7 +17,7 @@ Com `--P1` manual: `Partition 1 successfully formatted` · Store 4096→18432.
 | STH2 | **Partition 1 successfully formatted** |
 | Store | 18432 B SFS4 |
 | Stack | allocator/mobicore/tee/registry/KM/GK **running** |
-| HALTED | **não** |
+| HALTED | ** No |
 
 ## Residual seguinte
 

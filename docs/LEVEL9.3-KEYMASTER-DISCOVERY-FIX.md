@@ -1,12 +1,12 @@
-# Level 9.3 — correção da descoberta Keymaster
+# Level 9.3 — Keymaster Discovery Correction
 
 **Branch:** `level9.3-keymaster-discovery` (device tree + `bootable/recovery`)  
 **Base:** Level 9.2 (VINTF intacto)  
-**Flash:** **não** nesta etapa
+== sync, corrected by elderman ==
 
-## Diagnóstico (L9.2, confirmado)
+## Diagnosis (L9.2, confirmed)
 
-| Evidência | Valor |
+| Evidence | Valor |
 |-----------|--------|
 | Fragmento VINTF no ramdisk | `android.hardware.keymaster@4.0.xml` presente |
 | Parse host do XML | version **4.0** |
@@ -16,7 +16,7 @@
 
 Prova host: `Path_Exists("/…/keymaster@4.0.xml")` True; com `"\n"` → False.
 
-**O manifesto não é o problema.** Não se alterou VINTF para “passar” no teste.
+* The manifesto is not the problem. VINTF was not changed to “pass” the test.
 
 ## Onde o newline entra / onde se remove
 
@@ -27,31 +27,31 @@ find … -name '*android.hardware.keymaster*'
 Exec_Cmd → __popen → fgets()  →  result += buffer   // inclui '\n'
         │
         ▼
-filename = result                 // L9.2: NÃO sanitizava
+filename = result // L9.2: DO NOT sanitize
         │
         ▼
 Path_Exists(filename) → stat()    // FALHA com '\n'
 ```
 
-Correção L9.3:
+Correction L9.3:
 
-1. **Primário:** `Find_Vintf_Fragment_Dir()` via `opendir`/`readdir` — **sem** stdout de shell.  
-2. **Fallback `find`:** `Sanitize_Cmd_Path()` — primeira linha, trim CR/LF/espaços; exige `Is_Regular_File`; respeita RC do comando.  
+1. **First:** `Find Vintf Fragment Dir()` via `opener`/`readdir` — **without** shell stdout.
+2. **Fallback `find`:**`Sanitize Cmd Path()` — first line, trim CR/LF/spaces; requires `Is Regular File`; respect command RC.
 3. Null-check em `<name>` do XML.
 
 Diff: `patches/level9.3/twrp-functions-Get_Service_From_Manifest.diff`
 
-## O que **não** fazemos
+## What we don't do
 
 - `TW_FORCE_KEYMASTER_VER` / `keymaster_ver=4.0` em props  
-- Remover validações  
-- Alterar fragmentos VINTF só para mascarar o bug  
+- Remove Validations
+- Change fragments VINTF only to mask the bug
 
 ## Testes host
 
-`tests/level9.3/run_all.sh` — path+LF/CRLF, vazio, inexistente, dir, find RC≠0, KM 4.0, sem KM, multi-HAL, gatekeeper/tee sem regressão.
+`tests/level9.3/run all.sh` — path+LF/CRLF, empty, non-existent, dir, find RC
 
-## Pós-flash (2026-12-11) — **confirmado**
+## Post-flash (2026-12-11) — **confirmed**
 
 ```
 I:Found separate manifest for 'android.hardware.keymaster': …/android.hardware.keymaster@4.0.xml
@@ -60,5 +60,5 @@ I:Keymaster_Ver::Using keymaster version '4.x' for decryption
 [keymaster_ver]: [4.x]
 ```
 
-Sem forçar versão. Ver `LEVEL9.3-HARDWARE-VALIDATION.md`.  
+No forced version. See ‘LEVEL9.3-HARDWARE-VALIDATION.md’.
 Op. HAL / fscrypt ainda bloqueados por Trustonic auto (CRLF import) + RPMB `res 4`.

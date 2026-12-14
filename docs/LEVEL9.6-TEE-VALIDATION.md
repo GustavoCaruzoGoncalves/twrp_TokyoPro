@@ -1,25 +1,25 @@
-# Level 9.6 — Validação TEE / MCP
+# Level 9.6 — Validation of TEE / MCP
 
-## Escopo desta etapa
+## Scope of this step
 
 Sem flash da imagem L9.6 → **sem** nova timeline MCP no ramdisk L9.6.
 
-Referência L9.5 (L9.4 instalado, persist tmpfs):
+Reference L9.5 (L9.4 installed, persist tmpfs):
 
-| Código | Significado | Observado L9.5 |
+| Code | Significado | Observado L9.5 |
 |--------|-------------|----------------|
 | res 32 | `DOWNGRADE_NOT_AUTHORIZED` | primeira falha @~4.7s |
 | res 8 | `INVALID_PARAM` | sim |
 | res 4 | `NO_MORE_SESSIONS` | KM + retries |
-| daemon not connected | admin.c após morte userspace | consequência |
+| daemon not connected | admin.c after death userspace | consequence |
 
-## Hipótese L9.6 a validar **após** flash autorizado
+## Hypothesis L9.6 to validate after authorised flash
 
 1. Persist RO montado **antes** do mobicore.  
-2. Daemon permanece com `admin_open` estável (lifecycle init).  
+2. Daemon remains stable (lifecycle init).
 3. Reavaliar se res 32 desaparece com Store/auth reais.  
-4. Não declarar sucesso só porque o daemon está conectado.
+4. Do not declare success just because the daemon is connected.
 
-## Limitação RO
+## RO Limitation
 
-Se open session melhorar mas o daemon precisar escrever Store, registar `EROFS`/falhas de escrita e **parar** — não montar RW sem nova autorização.
+If open session improves but the daemon needs to write Store, register ‘EROFS’/writing failures and **stop** — do not mount RW without new authorization.

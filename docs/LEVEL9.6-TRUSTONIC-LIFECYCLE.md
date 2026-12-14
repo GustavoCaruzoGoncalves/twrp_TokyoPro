@@ -2,18 +2,18 @@
 
 ## Problema L9.4/L9.5
 
-`tokyopro_trustonic_start.sh` fazia `binary &` (fork). O serviço oneshot ao sair destruía a árvore/cgroup → `mcDriverDaemon` morria → kernel `daemon not connected`.
+`tokyopro trustonic start.sh` did `binary &` (fork). The oneshot service on exit destroyed the tree/cgroup → `mcDriverDaemon` died → kernel `daemon not connected`.
 
 ## Desenho L9.6
 
 ```
-on fs → tokyopro_persist_mount (oneshot, só monta RO)
+on fs → tokyopro persist mount (oneshot, only mounts RO)
      → property tokyopro.persist.ready=1
-     → tokyopro_trustonic_start (oneshot, só chama init `start`)
-     → serviços long-running supervisionados pelo init
+     → tokyopro trustonic start (oneshot, only flame init `start`)
+     → Long-running services supervised by init
 ```
 
-Serviços **sem** `oneshot` (init supervisiona):
+Services without**`oneshot` (init supervises):
 
 - `hidl_memory_l91`
 - `mobicore` (+ `setenv MC_AUTH_TOKEN_PATH=/mnt/vendor/persist/backup`)
@@ -23,15 +23,15 @@ Serviços **sem** `oneshot` (init supervisiona):
 - `trustonic_gatekeeper`
 
 Bootstrap idempotente: `tokyopro.trustonic.bootstrapped=1`.  
-Gate: sem `persist.ready=1` o bootstrap **aborta** (não finge sucesso).
+Gate: without `persist.ready=1` the bootstrap** abort** (doesn't fake success).
 
-## Ficheiros
+## Files
 
 - `init.recovery.trustonic.rc`
 - `system/bin/tokyopro_trustonic_start.sh`
-- Import preservado em `init.recovery.mt6762.rc` / `mt6765.rc`
+- Import preserved in `init.recovery. mt6762.rc` /`mt6765.rc`
 
 ## Runtime na imagem L9.6
 
-**Não validado** (flash não autorizado nesta etapa).  
-Host audit confirma ausência de forks `&` e presença de `start "$name"`.
+** Not validated** (flash not authorised at this stage).
+Host audit confirms absence of `&` forks and presence of `start "$name'`.

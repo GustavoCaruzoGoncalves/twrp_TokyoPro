@@ -1,8 +1,8 @@
-# Integração Trustonic no TWRP — TokyoPro
+# Trustonic Integration in TWRP — TokyoPro
 
 **Atualizado:** 2026-12-11  
-**Objetivo:** descriptografia FBE **legítima** de userdata gerada pelo Android stock, no recovery  
-**Fora de escopo:** bypass, força bruta, apagar chaves, formatar data “para liberar”  
+* ==References====External links==
+* Out of scope: ** bypass, brute force, delete keys, format date “to release”
 
 Relacionados: `docs/trustonic-stock-inventory.md`, `docs/LEVEL8-STATUS.md`, `docs/trustonic-fbe-investigation.md`
 
@@ -10,15 +10,15 @@ Relacionados: `docs/trustonic-stock-inventory.md`, `docs/LEVEL8-STATUS.md`, `doc
 
 ## 1. Por que agora
 
-Antes do restore, userdata estava sem FS válido e vendor lógico degradado — decrypt era impossível de validar.  
+Before the rest, userdata was without valid FS and degraded logical vendor — decrypt was impossible to validate.
 Hoje:
 
-- Stock `v4FBP-0` bootável
+- Stock 'v4FBP-0' bootable
 - Trustonic **funcional no Android** (`mobicore`, `tee-1-0`, `teeregistry-1-0`, `gatekeeperd`)
-- Userdata **nova** (wipe autorizado no restore) → chaves FBE criadas pelo stack stock
-- Level 8 já embute subset Trustonic no ramdisk (**serviços disabled**)
+- Userdata **new**(wipe authorized in restor) → FBE keys created by stock stack
+- Level 8 already embute subset Trustonic no ramdisk (**disabled services**)
 
-Cenário ideal para integração mínima e testes reais **sem** inventar crypto.
+Ideal scenario for minimal integration and real testing * without** invent crypto.
 
 ---
 
@@ -35,9 +35,9 @@ Cenário ideal para integração mínima e testes reais **sem** inventar crypto.
 | `init.svc.teeregistry-1-0` | running |
 | `init.svc.gatekeeperd` | running |
 | `ro.hardware.kmsetkey` (TWRP/prop tree) | `trustonic` |
-| HAL Keymaster | Trustonic 4.0 no vendor stock (inventário) |
+| HAL Keymaster | Trustonic 4.0 on stock vendor (inventory) |
 
-**Nota:** fstab stock **não** escreve `:aes-256-cts:v2` explicitamente; TWRP L6 usa `aes-256-xts:aes-256-cts:v2` com base em props runtime. Alinhar com cuidado na L9 — validar qual policy a userdata **atual** realmente usa (`fscrypt` dump / TWRP log).
+**Note:** fstab stock **not** writes `:aes-256-cts:v2` explicitly; TWRP L6 uses `aes-256-xts:aes-256-cts:v2` based on props runtime. Align carefully on L9 — validate which policy the userdata**actually uses (`fscrypt` dump / TWRP log).
 
 ---
 
@@ -45,12 +45,12 @@ Cenário ideal para integração mínima e testes reais **sem** inventar crypto.
 
 ### Level 6 (instalado)
 - Flags FBE BoardConfig + fstab
-- Soft/keymaster genérico do tree TWRP
+- Generic TWRP Tree Soft/keymaster
 - Nodes kernel: `/dev/mobicore`, `/dev/mobicore-user` (DTB)
 - **Sem** `mcDriverDaemon` / HAL Trustonic no ramdisk
-- Resultado histórico: `Keymaster_Ver::Using keymaster version ''` → decrypt falha
+- Historical result: `Keymaster View::Using keymaster version ''` → decrypt fails
 
-### Level 8 (não instalado)
+### Level 8 (not installed)
 Empacotado em `recovery/root/vendor/` (~6 MiB):
 
 - `mcDriverDaemon`
@@ -61,7 +61,7 @@ Empacotado em `recovery/root/vendor/` (~6 MiB):
 - `app/mcRegistry/` (subset de TAs presentes no vendor)
 - `init.recovery.trustonic.rc` — **todos `disabled`**
 
-OEM `trustonic.rc` lista TAs **ausentes** neste vendor (DRM/fp/etc.) — L8 carrega só TAs existentes (`020f`, `0512`, …). Ver `LEVEL8-STATUS.md`.
+OEM `trustonic.rc` list TAs **absent** on this vendor (DRM/fp/etc.) — L8 carries only existing TAs (`020f`, `0512`, ...). See `LEVEL8-STATUS. md`.
 
 ---
 
@@ -70,21 +70,21 @@ OEM `trustonic.rc` lista TAs **ausentes** neste vendor (DRM/fp/etc.) — L8 carr
 | Camada | Stock | TWRP L6 | TWRP L8 |
 |--------|-------|---------|---------|
 | Kernel mobicore nodes | sim | sim | sim |
-| mcDriverDaemon | sim | não | sim (off) |
-| Keymaster 4.0 Trustonic | sim | não | sim (off) |
-| hwservicemanager / HIDL | completo | parcial TWRP | a validar NEEDED |
-| `/data` + `/data/vendor/mcRegistry` | sim | data cifrada/indisponível | dirs criados no init; persistência limitada |
-| `/mnt/vendor/persist/mcRegistry` | persist OEM | pode não montar | mkdir no init |
-| SELinux | enforcing tipicamente | recovery permissive/`u:r:recovery:s0` | serviços com seclabel recovery |
-| keystore / vold / fscrypt userspace | completo | TWRP crypto | depende de HAL up |
+| mcDriverDaemon | sim | no | sim (off) |
+| Keymaster 4.0 Trustonic | sim | no | sim (off) |
+| hwservicemanager / HIDL | complete | Partial TWRP | a validar NEEDED |
+| `/data` + `/data/vendor/mcRegistry` | sim | encrypted/unavailable date | dirs created in init; limited persistence |
+| `/mnt/vendor/persist/mcRegistry` | persist OEM | may not mount | mkdir no init |
+| SELinux | enforcing tipicamente | recovery permissive/`u:r:recovery:s0` | services with seclabel recovery |
+| keystore / vold / fscrypt userspace | complete | TWRP crypto | depende de HAL up |
 
 Bibliotecas Trustonic **no ramdisk ≠ decrypt**. Falta cadeia: daemon → TEE → Keymaster HAL → TWRP fscrypt.
 
 ---
 
-## 5. Arquitetura mínima isolada (alvo)
+## 5. Minimum isolated architecture (target)
 
-Não subir “class core” Android inteiro.
+Do not climb “class core” Android whole.
 
 ```
 [kernel /dev/mobicore*]
@@ -95,23 +95,23 @@ Não subir “class core” Android inteiro.
         ↑
 [android.hardware.keymaster@4.0-service.trustonic]
         ↑
-[hwservicemanager + libs HIDL já no TWRP]
+[hwservicemanager + Hydra libs already on TWRP]
         ↑
 [TWRP decrypt / fscrypt policy alinhada]
 ```
 
-Gatekeeper: necessário para verify lockscreen **se** o fluxo TWRP pedir; pode ficar fase 2 se decrypt de volume não depender dele.
+Gatekeeper: required to verify lockscreen **If** the TWRP flow asks; can become phase 2 if volume decrypt does not depend on it.
 
-### Passos de ativação (após flash autorizado L8/L9)
+### Activation steps (after authorised flash L8/L9)
 
-1. Boot recovery; ADB; **não** auto-start.
-2. Confirmar nodes: `ls -l /dev/mobicore*`.
+1. Boot recovery; ADB; **no**self-start.
+2. Confirm nodes: `ls -l /dev/mobicore*`.
 3. `setprop ctl.start mobicore` → logcat/`dmesg`; processo vivo.
-4. Subir hwservicemanager se ainda não estiver.
+4. Up hwservicemanager if not yet.
 5. `setprop ctl.start trustonic_keymaster` (e tee/registry se KM falhar sem eles).
 6. Inspecionar `getprop` / logs TWRP `keymaster_ver`.
 7. Tentativa **Mount/Decrypt** userdata — se UI pedir format: **cancelar**.
-8. Se montar: listar `/data` (nomes cifrados vs plaintext conforme policy).
+8. To mount: list `/date` (encrypted names vs plaintext according to policy).
 
 Qualquer crash → `ctl.stop` e restore L6.
 
@@ -119,83 +119,83 @@ Qualquer crash → `ctl.stop` e restore L6.
 
 ## 6. Compatibilidade kernel
 
-Kernel do recovery = prebuilt IvanIsOK/`k62v1` (não o boot stock bit-a-bit).  
-Evidência positiva: nodes Trustonic já aparecem no L5/L6.  
-Risco residual: ioctls/ABI se `mcDriverDaemon` stock esperar versão de driver diferente — só runtime L8 dirá.
+Recovery kernel = prebuild IvanIsOK/`k62v1` (not bit-a-bit stock boot).
+Positive evidence: nodes Trustonic already appear in L5/L6.
+Residual risk: ioctls/ABI if `mcDriverDaemon` stock expect different driver version — only runtime L8 will say.
 
-Comparar strings DTB stock boot vs prebuilt recovery (`mobicore` / `trustonic`) antes do flash (checklist L9-prep).
+Compare DTB stock boot vs prebuild recovery strings (`mobicore` / `trustonic`) before flash (checklist L9-prep).
 
 ---
 
 ## 7. Alinhamento FBE com stock
 
-| Fonte | fileencryption |
+| Source | fileencryption |
 |-------|----------------|
 | Vendor fstab stock | `aes-256-xts` |
 | Prop filenames | `aes-256-cts` |
 | TWRP fstab atual | `aes-256-xts:aes-256-cts:v2` |
 
 Plano:
-1. No Android: coletar `fileencryption` real da userdata (se ferramenta disponível) / logs first-boot.
+1. On Android: collect current userdata `fileencryption` (if tool available) / first-boot logs.
 2. No TWRP L9-prep: manter policy 2 **ou** A/B test de flags em builds separados — **sem** wipe.
-3. Documentar qual combinação monta a userdata stock atual.
+3. Document which combination mounts the current stock userdata.
 
 ---
 
-## 8. Critérios de sucesso (decrypt)
+## 8. Success criteria (decrypt)
 
-| Nível | Critério |
+| Level | Criteria |
 |-------|----------|
 | T0 | mobicore sobe sem matar recovery |
-| T1 | keymaster_ver reporta 4.0 / não vazio |
-| T2 | TWRP não pede format ao abrir Data |
-| T3 | `/data` monta; listagem coerente com FBE |
-| T4 | Backup de pacote app ou `/data/media` (se aplicável) funciona |
+| T1 | keymaster ver reports 4.0 / not empty |
+| T2 | TWRP does not request format when opening Data |
+| T3 | ‘/date’ mounts; FBE coherent listing |
+| T4 | Backup package app or `/data/media` (if applicable) works |
 
-Só T3+ permite marcar decrypt como **Confirmado** na matriz.
+Only T3+ allows marking decrypt as ** Confirmed** in the matrix.
 
 ---
 
-## 9. O que não fazer
+## 9. What not to do
 
 - `twrp format data` “para testar crypto”
 - Iniciar todos os `vendor/etc/init/*.rc` stock
 - Flash de `vendor`/`super` para “consertar” TWRP
-- Misturar Microtrust (`teei_daemon`) — HW é Trustonic
-- Declarar L8 OK só porque o ZIP/ramdisk contém `.so`
+- Mix Microtrust (`teei daemon`) — HW is Trustonic
+- Declare L8 OK just because ZIP/ramdisk contains `.so'
 
 ---
 
 ## 10. Level 9-prep — runtime (2026-12-11)
 
-Relatório completo: `docs/LEVEL9-HARDWARE-VALIDATION.md`
+Full report:`docs/LEVEL9-HARDWARE-VALIDATION. md`
 
-| Camada | Resultado |
+| Camada | Result |
 |--------|-----------|
 | Flash recovery | OK |
 | Smoke / paridade L6 | OK |
 | `mcDriverDaemon` | OK via exec direta; `ctl.start` falha (label `rootfs`) |
 | tee / teeregistry HIDL | **Falha** — falta `libhidlmemory.so` |
 | keymaster Trustonic | **Falha** — ABI `PureSoftKeymasterContext` / `libkeymaster4.so` |
-| gatekeeper | Processo sobe; utilidade para FBE não comprovada |
+| gatekeeper | Process goes up; utility for unproven FBE |
 | FBE decrypt | **Falha** — `keymaster_ver=''`, fscrypt keys fail |
 | RPMB | Erros `open session res 4` com daemon ativo |
 
 ## 11. Level 9.1 (build experimental, 2026-12-11)
 
-Relatório: `docs/LEVEL9.1-STATUS.md` · imagem `LEVEL9.1-exp.img` (`18c21881…f17d`) **não flashada**.
+Report: `docs/LEVEL9.1-STATUS. md · image `LEVEL9.1-exp.img` (`18c21881...f17d`) ** Not flashed**.
 
 | Item | Estado |
 |------|--------|
 | `libhidlmemory` + memory/allocator HIDL stock | Empacotado; live link OK |
 | PureSoft/portable ABI = VNDK-29/stock | Empacotado; KM Trustonic sobe; TA `teeKeyMaster4` |
 | SELinux `file_contexts` → `system_file` | No tree; prefer `setprop tokyopro.trustonic.start 1` |
-| RPMB | Erros res 4 / -16 (RO only); pendente |
-| FBE decrypt | Ainda não (retest pós-flash) |
+| RPMB | Errors res 4 / -16 (RO only); pending |
+| FBE decrypt | Not yet (retest post-flash) |
 
-## 12. Próximas ações
+## 12. Next actions
 
-1. Flash L9.1 com autorização (só `recovery`).  
+1. Flash L9.1 with permission (only 'recovery').
 2. `setprop tokyopro.trustonic.start 1` → validar `keymaster_ver` / fscrypt.  
-3. Investigar RPMB session (sem escrita).  
+3. Investigating RPMB session.
 4. Retestar decrypt **sem** wipe.

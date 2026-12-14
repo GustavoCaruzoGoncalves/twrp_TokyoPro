@@ -6,30 +6,30 @@
 
 ## Causa
 
-Stack AOSP KeyMint/`keystore2` **não é ABI-equivalente** às libs Trustonic KM4 (`libkeymaster_messages` / PureSoft). Colocar libs AOSP em `/vendor` quebra o HAL Trustonic.
+Stack AOSP KeyMint/`keystore2`**is not ABI-equivalent** to libs Trustonic KM4 (`libkeymaster messages` / PureSoft). Place AOSP libs in `/windor` breaks the HAL Trustonic.
 
-## Decisão arquitetural: Alternativa B
+## Architectural decision: Alternative B
 
 **Desativar `keystore2` na recovery.** Manter Keymaster HIDL Trustonic + `de_hidl_unwrap`.
 
 Justificativa:
 
-- Alt A (consertar keystore2) exigiria stack KeyMint compatível com Trustonic — fora do escopo Android 10 / Kinibi KM4 deste aparelho.
-- HIDL já comprova unwrap DE/CE sem lock.
-- Serviço crash-loopando só gera ruído e atrasos.
+- Alt A (fix keystore2) would require Trustonic compatible KeyMint stack — outside the Android 10 / Kinibi KM4 scope of this device.
+- HIDL already proves unwrap DE/CE without lock.
+- Crash-looping service only generates noise and delays.
 
-## Implementação
+## Implementation
 
-1. Overlay `recovery/root/system/etc/init/keystore2.rc` → serviço `disabled` + `/system/bin/true`
-2. Patch fonte `system/security/keystore2/keystore2.rc` (mesmo conteúdo stub)
+1. Overlay `recovery/root/system/etc/init/keystore2. rc` → service `disabled` + `/system/bin/true`
+2. Patch source `system/security/keystore2/keystore2.rc` (even stub content)
 3. `init.recovery.tokyopro_l9177.rc` para `stop` se ainda subir
 4. `tokyopro.keystore2=0` por default
-5. Late DE só tenta `Decrypt_DE` se `tokyopro.keystore2=1`
+5. Late DE only tries `Decrypt DE` if `tokyopro. keystore2=1`
 
-## Critério
+## Criteria
 
 | Item | Host | HW |
 |------|------|-----|
 | Sem start keystore2 no ramdisk | PASS | NOT TESTED |
 | Sem crash-loop | — | NOT TESTED |
-| KM HIDL + FBE intactos | código | NOT TESTED |
+| KM HIDL + FBE intactos | code | NOT TESTED |

@@ -1,24 +1,24 @@
 # Level 9.6 — Keymaster / HIDL
 
-## Preservado do L9.4
+## L9.4 Preserved
 
 - VINTF `android.hardware.keymaster@4.0.xml` (descoberta natural → `keymaster_ver=4.x`)
-- Sem `keymaster_ver` forçado em props
-- Serviço init `trustonic_keymaster` com `interface ... IKeymasterDevice default`
-- Binários Trustonic inalterados (MATCH stock desde L9.5)
+- No `keymaster ver' forced on props
+- Init service `trustonic keymaster` with `interface ... IKeymasterDevice default`
+- Unaltered Trustonic binaries (MATCH stock since L9.5)
 
 ## O que L9.6 muda
 
-Apenas ambiente (persist RO) + lifecycle (init `start`, não oneshot killer).
+Only environment (persist RO) + lifecycle (init `start`, not oneshot killer).
 
 ## Runtime L9.6
 
-**Não testado** (sem flash).
+** Not tested** (without flash).
 
-Não se declara:
+It shall not be declared:
 
 - HAL registada;
-- operação Keymaster;
+- Keymaster operation;
 - FBE/decrypt.
 
-Critério futuro: open session MCP = 0 **e** evidência HIDL real **antes** de FBE.
+Future criterion: open session MCP = 0 ==References====External links==

@@ -1,23 +1,23 @@
-# Level 9.4 — resultados do flash
+# Level 9.4 — flash results
 
-**Data:** 2026-12-11  
+**Date:** 2026-12-11  
 **Serial:** `EYDYTOAQAYLROBWO`  
 **Artefato:** `builds/experimental/twrp-TokyoPro-LEVEL9.4-exp.img`  
 **SHA-256:** `e5cce19eb39fc64ea1b88afec4cc47f0037c93861cb2d204d2e3cda80feb05b3`  
 **Logs:** `logs/level9.4-flash-20261211/`
 
-## Pré-flash
+## Pre-flash
 
-| Item | Resultado |
+| Item | Result |
 |------|-----------|
 | Hash L9.4 | match |
 | 32 MiB | OK |
 | Rollback L9.3 | `be55f106…aeb2` OK |
-| LK `is-userspace: no` | OK (após utilizador recolocar no bootloader) |
-| Dump pré-flash da recovery | **indisponível** (recovery stock sem ADB; LK sem `fetch`) |
-| Observação utilizador | bootou recovery **stock** antes de voltar ao bootloader |
+| LK `is-userspace: no` | OK (after user reset to bootloader) |
+| Recovery pre-flash dump | ** Unavailable** (recovery stock without ADB; LK without `fetch`) |
+| User observation | bootou recovery **stock** antes de voltar ao bootloader |
 
-Rollback de emergência copiado para `logs/.../backup/rollback-LEVEL9.3-exp.img`.
+Emergency rollback copied to `logs/.../backup/rollback-LEVEL9.3-exp.img`.
 
 ## Flash
 
@@ -29,12 +29,12 @@ Finished. Total time: 1.740s
 EXIT:0
 ```
 
-**Somente** partição `recovery`. Sem fastbootd.
+**Recovery partition only. No fastbootd.
 
-## Pós-flash readback
+## Post-flash readback
 
-`dd` de `/dev/block/by-name/recovery` → SHA-256 **idêntico** ao artefato (`e5cce19e…05b3`).
+`dd` of `/dev/block/by-name/recovery` → SHA-256 **identical** to the artifact (`e5cce19e...05b3`).
 
 ## Rollback
 
-Não executado (recovery L9.4 operacional).
+Not executed (recovery L9.4 operational).

@@ -1,26 +1,26 @@
-# Level 9.14 — Próximos passos
+# Level 9.14 — Next steps
 
-## Operacional (já válido)
+## Operational (already valid)
 
-1. Flash TWRP só no **LK** (`is-userspace: no`).  
-2. Entrar com **`fastboot reboot-recovery`** (hífen).  
-3. **Nunca** bootar Android com TWRP só em `recovery` (stock `flash_recovery` restaura).
+1. Flash TWRP only in **LK** (`is-userspace: no`).
+2. Enter with **`fastboot reboot-recovery`** (hyphen).
+3. **Never**boot Android with TWRP only in `recovery` (stock `flash recovery` restors).
 
-## Bloqueio técnico do teste RW
+## RW test technical block
 
-Auto-start Trustonic em RO ocorre **antes** do ADB. Remount RW no race é tarde.
+Auto-start Trustonic in RO occurs ** before the ADB. Remount RW on the race is late.
 
-## Proposta L9.15 (requer auth de código + build)
+## Proposal L9.15 (requires code auth + build)
 
-Sem flash de outras partições; opções mínimas:
+No flash from other partitions; minimum options:
 
-1. **Não** auto-iniciar Trustonic; só via `setprop tokyopro.trustonic.start=1` após remount RW manual; **ou**  
-2. Prop `tokyopro.persist.allow_rw=1` (só com auth) → mount RW no gate antes do bootstrap.
+1. * *No** self-initiate Trustonic; only via `setprop tokyopro. trustonic.start=1` after manual RW remount; ** or **
+2. Prop `tokyopro.persist.allow rw=1` (only with auth) → mount RW in the gate before bootstrap.
 
-Depois: repetir observação Mounting/Formatting/HALTED/KM4.
+Next: Repeat observation Mounting/Formatting/HALTED/KM4.
 
-## Fora de escopo até auth
+## Out of scope until auth
 
 - Gravar `recovery2`  
 - Desativar `flash_recovery` no system/vendor  
-- Escrita RPMB manual  
+- Manual RPMB Writing

@@ -3,10 +3,10 @@
 Herdado e atualizado da fase full-dev:
 
 - Live: **unencrypted** + `encryptable=footer`.  
-- FOTA: `fileencryption=aes-256-xts` (não ativo).  
+- PHOTA: `fileencryption=aes-256-xts' (not active).
 - Unlock FBE: stub **REFUSED**.  
-- 9.18.0 corrige **detecção**; **não** implementa desbloqueio.  
-- Sem ecrã de senha artificial.  
-- Sem conversão FBE / wipe.
+- 9.18.0 corrects**detection**; **not** implements unlocking.
+- No artificial password screen.
+- No FBE/wipe conversion.
 
 Suporte senha crypto Android na TWRP: **NOT SUPPORTED** no baseline atual (e corretamente sem prompt).

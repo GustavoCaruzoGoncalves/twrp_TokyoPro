@@ -1,21 +1,21 @@
-# Level 9.8 — Próximos passos (sem flash nesta fase)
+# Level 9.8 — Next steps (without flash at this stage)
 
 ## Fechado no L9.8 (stock only)
 
-- Inventário Trustonic runtime stock.  
+- Trustonic inventory runtime stock.
 - Persist RW vs RO documentado.  
-- Diff init / `-r` / binários MATCH.  
+- Diff init / `-r` / MATCH binaries.
 - Root cause: SWd Secure FS mount + ambiente TWRP (RO + bootstrap).
 
-## Pendente (precisa autorização explícita)
+## Pending (explicit authorisation required)
 
-1. **Hash Store RO** após boot stock — flash TWRP L9.6 recovery-only + mount RO, sem escrita.  
-2. **L9.9 candidatos** (só com auth):  
-   - experimentar mount persist **RW temporário** só para bootstrap TEE (risco: write persist);  
+1. **Hash Store RO**after stock boot — flash TWRP L9.6 recovery-only + mount RO, without writing.
+2. **L9.9 candidates** (only with auth):
+   - try mount persist ** Temporary RW** only for bootstrap TEE (risk: write persist);
    - alinhar `-r` ao stock;  
    - alinhar ordem `start`/KM ao stock;  
-   - **não** RPMB write / wipe / fabricar TEE files.
+   - ** No** RPMB write / wipe / manufacture TEE files.
 
-## Política
+## Policy
 
-Recovery-only quando autorizado; persist RO default; sem wipe/RPMB write; sem git push.
+Recovery-only when authorized; persist RO default; no wipe/RPMB write; no git push.

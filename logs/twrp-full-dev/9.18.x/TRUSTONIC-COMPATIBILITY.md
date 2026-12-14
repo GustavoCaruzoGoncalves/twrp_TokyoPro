@@ -1,8 +1,8 @@
 # TRUSTONIC-COMPATIBILITY — 9.18.x
 
-- Sem alterações a Mobicore / Keymaster / Gatekeeper / TEE blobs.
-- Persist permanece RO na política.
-- RPMB / Store_1.tf: sem acesso de escrita.
+- No changes to Mobiare / Keymaster / Gatekeeper / TEE blobs.
+- Persist remains RO in politics.
+- RPMB / Store 1.tf: no writing access.
 - FBE unlock: **NOT SUPPORTED** (inalterado desde 9.18.0).
-- Conclusão 9.17.13 HW: TEE HALTED=0, PIN após rollback PASS — preservada como baseline.
-- GSI 17: risco alto se system novo falar com Trustonic vendor 10 — **não testar** sem autorização.
+- Conclusion 9:17.13 HW: TEE HALTED=0.PIN after rollback PASS — preserved as baseline.
+- GSI 17: High risk if new system talk to Trustonic vendor 10 — **don't test** without authorization.

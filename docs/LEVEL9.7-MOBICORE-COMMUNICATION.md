@@ -1,4 +1,4 @@
-# Level 9.7 — Comunicação MobiCore
+# Level 9.7 — MobiCore Communication
 
 ## Cadeia
 
@@ -15,8 +15,8 @@
 | 60s+ | `mcp_cmd` invalid/sending failed; rpmb result(11)/(15) |
 | 65s | `admin_release`; SIGALRM no daemon |
 
-## Interpretação
+## Interpretation
 
-- Dispositivos e `admin_open` **não** bastam.  
-- A falha é **perda de resposta MCP do SWd** a meio da montagem segura.  
-- ABI userspace = stock (L9.5 MATCH) — não aponta para ioctl errado como causa primária.
+- Devices and `admin open' They're not enough.
+- The failure is SWd** MCP response loss in the middle of secure assembly.
+- ABI userspace = stock (L9.5 MATCH) — does not point to wrong ioctl as primary cause.

@@ -1,59 +1,59 @@
 # Viabilidade de Custom ROM — TECTOY ON (TokyoPro / 5029Y)
 
-**Data:** 2026-12-11  
-**Escopo:** estudo paralelo à TWRP. **Nenhuma** alteração em system/vendor/boot nesta etapa.
+**Date:** 2026-12-11  
+**Scope:** parallel study to TWRP. **No change in system/vendor/boot in this step.
 
 ## Contexto
 
 - Stock Android 10 (ODM: `QP1A.190711.020`, incremental `v4FBP-0`, TCL/TECTOY).
-- No aparelho hoje: **GSI A13** em `system` + **vendor FS destruído** + userdata aparentando zerada.
-- Sem ROM stock completa local; firmware Alcatel 5029Y público candidato.
+- On the apparatus today: **GSI A13** in `system` + **SWIDER DESTROYED** + userdata looking zero.
+- No ROM stock complete local; firmware Alcatel 5029Y public candidate.
 
-Decrypt de userdata antiga e boot de ROM nova são **problemas independentes**. Wipe/format de data (só com autorização futura) seria necessário para ROM limpa — **não** fazer agora.
+Old userdata decrypt and new ROM boot are**independent problems**. Wipe/date format (only with future authorisation) would be required for clean ROM — **do not**do now.
 
 ## Treble / GSI
 
-| Item | Evidência |
+| Item | Evidence |
 |---|---|
-| Treble | Família TCL 5029Y é Project Treble; GSI A13 **já foi** escrita no `system` |
-| Resultado GSI | System sobe como imagem; **vendor morto** → HALs ausentes → boot Android incompleto |
-| Próximo teste GSI | Só após **vendor stock válido** restaurado (ou vendor port compatível) |
+| Treble | Family TCL 5029Y is Project Treble; GSI A13 ** has already been written in `system` |
+| GSI result | System rises as image; ** Dead winder** → Missing HALs → incomplete Android boot |
+| Next GSI test | Only after **Valid stock seller** restored (or compatible port vendor) |
 
-Recomendação: primeiro recuperar `vendor` (+ `odm`) stock; depois testar GSI (Phh/Lineage GSI) com slot A/B conforme LP.
+Recommendation: first recover 'seller' (+ `odm`) stock; then test GSI (Phh/Lineage GSI) with A/B slot as LP.
 
 ## Arquitetura observada
 
 | Camada | Estado |
 |---|---|
 | SoC | MT6765 / Helio P22 (`ro.hardware=mt6762` board name comum) |
-| Kernel | Prebuilt recovery/boot MTK; cmdline `JRD_VERSION_MARK_…` |
-| Super / LP | Dinâmico: `system`, `vendor`, `odm` (+ nomes `_a/_b` no metadata) |
+| Kernel | Prebuild recovery/boot MTK; cmdline `JRD VERSION MARK ... ` |
+| Super / LP | Dynamic: `system`, `vendor`, `odm` (+ names ` a/ b` in the metadata) |
 | VNDK | Stock Android 10 → VNDK 29 esperado no vendor |
-| VINTF/FCM | ODM traz manifests multi-SKU 5028/5029; HALs rádio/NFC/SE no ODM overlay |
+| VINTF/FCM | MDG brings multi-SKU demonstrations 5028/5029; HALs radio/NFC/SE in the ODM overlay |
 | AVB | `vbmeta*` presentes; recovery custom usa test-keys / flags 3 em builds TWRP |
 | DTB/DTBO | Prebuilts no device tree TWRP; dump stock em `artifacts/device_dump_*` |
 
 ## HALs / drivers
 
 - Trustonic TEE (kernel nodes vivos; userspace no vendor danificado).
-- MediaTek rádio (`mtkradioex`), câmera (`mtkcam` strings no vendor remnant), PowerVR GPU strings.
-- Sem vendor montável → inventário HAL incompleto até unpack de firmware.
+- MediaTek radio (`mtkradioex`), camera (`mtkcam` strings on remnant vendor), PowerVR GPU strings.
+- No mountable vendor → incomplete HAL inventory up to firmware unpack.
 
 ## Caminhos de Custom ROM (ordem sugerida)
 
-1. **TWRP estável** (atual) — backup/flash seletivo.
-2. **Recuperar vendor stock** de firmware 5029Y validado (sem tocar userdata).
-3. **Teste GSI** com vendor restaurado (Android 10/11/13 GSI conforme VNDK).
+1. **TWRP stable** (currently) — selective backup/flash.
+2. **Recover stock vendor** from validated firmware 5029Y (without playing userdata).
+3. **GSI test** with restored vendor (Android 10/11/13 GSI according to VNDK).
 4. **Device tree Lineage/crDroid** separado (`device/TCL/TokyoPro` ROM tree ≠ recovery tree).
-5. Build kernel próprio só se sources forem obtidos (hoje: prebuilt).
+5. Build kernel itself only if sources are obtained (today: prebuild).
 
 ## Riscos
 
-- Flash de `super`/vendor errado → brick lógico (mitigar com mtkclient dumps).
-- AVB / Orange state já unlocked — ainda assim vbmeta importa.
+- Flash from `super`/wrong winder → logical crack (mitigate with mtkclient dumps).
+- AVB / Orange state already unlocked — yet vbmeta matters.
 - NVRAM/IMEI: nunca incluir em experimentos de ROM.
-- Trustonic/RPMB: ROM nova pode recriar FBE; **não** recupera dados antigos se userdata zerada.
+- Trustonic/RPMB: new ROM can recreate FBE; ** does not recover old data if zero userdata.
 
 ## Veredito inicial
 
-**Viável**, com dependência crítica de **vendor stock**. O aparelho já demonstrou aceitar GSI no `system`, o que é sinal Treble positivo. Bloqueio atual = vendor. Custom ROM deve ser **repositório/projeto separado** da TWRP.
+**Viable**, with critical dependence of **solder stock**. The device has already been shown to accept GSI in the system, which is a positive Treble signal. Current lock = vendor. Custom ROM should be **repository/separate project** from TWRP.

@@ -1,8 +1,8 @@
-# Inventário Trustonic — vendor stock FOTA `v4FBP-0`
+# Trustonic Inventory — stock vendor FOTA `v4FBP-0`
 
-**Fonte:** TCL FOTA CUREF `5029Y-GB7TBRF2` / tv `4FBPTYP0`  
+**Source:** TCL FOTA CUREF `5029Y-GB7TBRF2` / tv `4FBPTYP0`  
 **Vendor raw SHA-256:** `b0230a2b08e0e6120ea82719f8f02cfd9cadc8bd39a17da90260ee795bfc0412`  
-**Export copiado (offline):** `artifacts/firmware_stock_search_20261211/trustonic_export/vendor/`
+**Export copied (offline):** `artifacts/firmware stock search 2026121/trust export/vendor/`
 
 ## Props
 
@@ -14,7 +14,7 @@ ro.vendor.build.security_patch=2022-12-05
 ro.board.platform=mt6765
 ```
 
-## Binários / serviços (obrigatórios para TWRP FBE)
+## Binaries / services (required for TWRP FBE)
 
 | Caminho | SHA-256 (prefix) | Papel |
 |---|---|---|
@@ -39,7 +39,7 @@ ro.board.platform=mt6765
 | `vendor/lib64/vendor.trustonic.tee@1.0.so` | — |
 | `vendor/lib64/vendor.trustonic.teeregistry@1.0.so` | — |
 
-(32-bit espelhos em `vendor/lib/` também presentes.)
+(32-bit mirrors in 'vendor/lib/' also present.)
 
 ## Init
 
@@ -52,19 +52,19 @@ ro.board.platform=mt6765
 
 ## mcRegistry (TAs)
 
-Diretório `vendor/app/mcRegistry/` — ~24 arquivos `.drbin` / `.tlbin` / `.tabin` (lista completa em `extract/trustonic_stack_listing.txt`).
+Directory `vendor/app/mcRegistry/` — ~24 files `.drbin` / `.tlbin` / `.tabin` (full list in `extract/trustonic stack listing.txt`).
 
-Também necessário em runtime: `/data/vendor/mcRegistry` e/ou `/mnt/vendor/persist/mcRegistry` (não disponível com userdata zerada — esperado para ROM nova / testes com data formatada **só com autorização futura**).
+Also required in runtime: `/date/vendor/mcRegistry` and/or `/mnt/vendor/persist/mcRegistry` (not available with zero userdata — expected for new ROM / tests with formatted date** only with future authorisation**).
 
-## Relação com dump do aparelho
+## Relationship with device dump
 
 | Offset | Stock vs device mapper |
 |---|---|
 | 0–64 MiB | Stock tem FS; device = **zeros** |
-| ≥64 MiB | **MD5 idêntico** em todas as janelas amostradas |
+| ≥64 MiB | **Identical ID5** on all sampled windows |
 
-Conclusão: o vendor do aparelho **é este pacote**, com os primeiros 64 MiB destruídos.
+Conclusion: the vendor of the device ** is this package**, with the first 64 MiB destroyed.
 
-## Próximo uso (TWRP)
+## Next use (TWRP)
 
-Empacotar `trustonic_export/vendor/` no ramdisk Level 8+ experimental, iniciar `trustonic.rc` / mobicore, validar `keymaster_ver`. **Não flashar vendor no aparelho sem autorização.**
+Packaging `trustonic export/vendor/` in the experimental 8+ ramdisk level, start `trustonic.rc` / mobicore, validate `keymaster ver`. ** Do not flash vendor on the device without authorization.**

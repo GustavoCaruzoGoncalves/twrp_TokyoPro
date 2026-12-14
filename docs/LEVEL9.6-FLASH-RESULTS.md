@@ -1,23 +1,23 @@
 # Level 9.6 — Flash results
 
-**Data:** 2026-12-11  
+**Date:** 2026-12-11  
 **Serial:** EYDYTOAQAYLROBWO  
 **Artefato:** `builds/experimental/twrp-TokyoPro-LEVEL9.6-exp.img`  
 **SHA-256:** `47c9bf1264a2b72bc7ccf14ee580a87d16d95ded3b2f77ae418982ed3b8ebdec`  
-**Modo:** LK fastboot (`is-userspace: no`)  
-**Destino:** **somente** `recovery`
+** Mode:** LK fastboot (`is-userspace: no`)
+**Destination:****only**`recovery`
 
-## Pré-checks
+## Pre-checks
 
-| Check | Resultado |
+| Check | Result |
 |-------|-----------|
 | Hash L9.6 | MATCH |
 | 32 MiB | OK |
 | Audit ramdisk L9.6 | PASS |
 | Sem mount RW no script | OK |
-| Gate ready só após validação | OK |
+| Gate ready only after validation | OK |
 | Hash L9.4 rollback | `e5cce19e…05b3` OK |
-| `fastboot fetch` | não suportado (limitação registada) |
+| `fastboot fetch` | not supported (registered limit) |
 
 ## Flash
 
@@ -35,6 +35,6 @@ Dump RO `mmcblk0p4` → 32 MiB → SHA-256 **igual** ao artefato → `READBACK_M
 
 ## Rollback
 
-**Não executado.** Recovery L9.6 boots e ADB OK; falhas Trustonic não são regressão grave de UI.
+* Not executed. ** Recovery L9.6 boots and ADB OK; Trustonic failures are not severe UI regression.
 
 Logs: `logs/level9.6-flash-20261211/`

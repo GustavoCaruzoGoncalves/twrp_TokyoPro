@@ -1,6 +1,6 @@
 # FBE-COMPATIBILITY-REPORT — TokyoPro
 
-## Compatibilidade teórica (FOTA / AOSP 10)
+## Theoretical compatibility (FOTA / AOSP 10)
 
 | Requisito | Estado |
 |---|---|
@@ -12,43 +12,43 @@
 | Gatekeeper Trustonic | Presente |
 | TWRP `TW_INCLUDE_CRYPTO` / `_FBE` / metadata decrypt | **true** no BoardConfig |
 
-## Compatibilidade prática (baseline live)
+## Practical compatibility (baseline live)
 
 | Requisito | Estado |
 |---|---|
-| Vendor fstab FBE | **NÃO** — `encryptable=footer` |
-| `ro.crypto.state=encrypted` | **NÃO** — `unencrypted` |
-| Chaves DE/CE / user_keys | **NÃO** |
-| Prompt senha TWRP | **NÃO aplicável** ao estado atual |
+| Vendor fstab FBE | ** NO** — `encryptable=footer` |
+| `ro.crypto.state=encrypted` | ** NO** — ‘unencrypted’ |
+| Chaves DE/CE / user_keys | ** NO** |
+| Prompt senha TWRP | **Not applicable** to current status |
 | Unlock CE em recovery | **Stub REFUSED** |
 
-**Veredicto:** a **plataforma pode** correr FBE (FOTA), mas o **dispositivo atual não está em FBE**. Qualquer “suporte FBE” na TWRP permanece **não validável em hardware** até existir userdata realmente criptografado — o que exige autorização à parte (tipicamente wipe + vendor FOTA) e **não** faz parte desta fase.
+**Verdict:** the **platform may** run FBE (FOTA), but the current device is not in FBE**. Any “FBE support” in TWRP remains unvalidable in hardware** until there is actually encrypted userdata — which requires separate authorization (typically wipe + FOTA vendor) and **not** is part of this phase.
 
-## Integração TWRP existente (código)
+## Existing TWRP integration (code)
 
-| Peça | Avaliação |
+| Ask. | Evaluation |
 |---|---|
-| Decrypt path genérico TWRP 12.1 | Presente |
+| Generic Decrypt path TWRP 12.1 | Presente |
 | fstab recovery com fileencryption | **Desalinhado** do live → falsos positivos `Is_Encrypted` |
-| `tokyopro_fbe_unlock.sh` | Recusa explícita (seguro para RO) |
-| keystore2 em recovery | Historicamente problemático (crash loop); documentado L9.17.7 |
-| HALs Trustonic | Não substituir por stubs de sucesso |
+| `tokyopro_fbe_unlock.sh` | Explicit refusal (insurance for RO) |
+| keystore2 em recovery | Historically problematic (crash loop); documented L9.17.7 |
+| HALs Trustonic | Do not replace with successful stubs |
 
 ## Pedido de senha Android na TWRP
 
-| Afirmação | Estado |
+| Statement | Estado |
 |---|---|
 | “TWRP deveria pedir PIN porque o Android pede” | **Falso** no baseline atual |
-| “Ausência de pedido = FBE quebrado” | **Incompleto** — ausência esperada se unencrypted |
-| “Suporte senha concluído” | **NÃO** — falta FBE real + fluxo CE validado |
+| “No application = broken FBE” | ** Incomplete** — expected absence if unencrypted |
+| “End password support” | ** NO** — real FBE missing + validated EC flow |
 
-## Pré-requisitos para validação futura de FBE+TWRP (só com nova auth)
+## Prerequisites for future validation of FBE+TWRP (only with new auth)
 
-1. TEE estável (`TEE HALTED=0`, Store íntegro).  
-2. Decisão explícita de aceitar **wipe userdata** (ou outro método autorizado).  
+1. Stable TEE (`TEE HALTED=0`, Store intact).
+2. Explicit decision to accept **wipe userdata** (or other authorised method).
 3. Vendor/fstab com `fileencryption=aes-256-xts`.  
 4. Wizard + PIN novo → `ro.crypto.state=encrypted`, DE/CE presentes.  
-5. Só então: recovery com detecção correta + prompt + unlock sem stubs falsos.  
-6. Rollback plan para nofbe se falhar.
+5. Only then: recovery with correct detection + prompt + unlock without false stubs.
+6. Rollback plan for nofbe if it fails.
 
-**Nenhuma destas etapas está autorizada agora.**
+* *None of these steps is authorized now. **

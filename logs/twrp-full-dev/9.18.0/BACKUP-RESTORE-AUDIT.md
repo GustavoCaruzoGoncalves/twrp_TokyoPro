@@ -2,24 +2,24 @@
 
 ## Estado
 
-| Item | Avaliação |
+| Item | Evaluation |
 |---|---|
 | Motor TWRP backup/restore | Presente (PARTIAL) |
-| Partições boot/recovery/dtbo/vbmeta | `backup=1` / `flashimg=1` no fstab |
+| Boot/recovery/dtbo/vbmeta | `backup=1` / `flashimg=1` no fstab |
 | system/vendor/product/odm | logical super — backup TWRP standard (risco/complexidade) |
-| userdata | Montável unencrypted no baseline; backup de media possível, **não** validado HW |
-| Persist | RO — **não** backup/write nesta política |
-| Hash/verify | TWRP digests disponíveis; não exercitados TokyoPro 9.17.x |
-| Restore incompatível | Sem gate TokyoPro extra ainda |
+| userdata | Montable unencrypted on baseline; possible media backup, **not**validated HW |
+| Persist | RO — not** backup/write in this policy |
+| Hash/verify | TWRP digests available; not exercised TokyoPro 9.17. x |
+| Uncompatible return | Sem gate TokyoPro extra ainda |
 
-## Proteções recomendadas (futuro 9.18.1)
+## Recommended protections (future 9,18.1)
 
 1. Recusar restore de imagem com size ≠ partition size.  
 2. Recusar gravar em persist/nvdata/nvram sem auth.  
-3. Aviso explícito se `tokyopro.crypto.state≠UNENCRYPTED` e backup userdata.  
-4. Não restaurar stock recovery sem confirmação (já fora de UI normal).
+3. Explicit warning if `tokyopro.crypto.state
+4. Do not restore stock recovery without confirmation (already outside normal IU).
 
-## Esta fase
+## This phase
 
-**Nenhum** backup/restore executado no aparelho.  
-Classificação: **PARTIAL** (código genérico) / **NOT VALIDATED HW**.
+**No** Backup/restore executed on the device.
+Classification: **PARTIAL** (generic code) / **NOT VALIDATED HW**.

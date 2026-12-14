@@ -1,19 +1,19 @@
-# Pesquisa Trustonic / FBE para Nível 7 (TokyoPro / MT6765)
+# Trustonic Search / FBE for Level 7 (TokyoPro / MT6765)
 
-**Escopo:** compatibilidade legítima com criptografia stock. Sem bypass de chaves, sem format data.
+** Scope:** Legitimate compatibility with stock encryption. No key bypasses, no date format.
 
-## Estado atual no aparelho (Level 6 exp)
+## Current state on the device (Level 6 exp)
 
-| Item | Evidência |
+| Item | Evidence |
 |---|---|
 | Tipo | FBE (`ro.crypto.type=file`) |
 | Policy | `fbe.contents=aes-256-xts` · `fbe.filenames=aes-256-cts:v2` (TWRP reconhece) |
-| Metadata | `/metadata` → `md_udc` montável; vazio (`lost+found` only) |
+| Metadata | `/metadata` → `md udc` mountable; empty (`lost+found` only) |
 | TEE | `/dev/mobicore`, `/dev/mobicore-user`, `/dev/rpmb0` |
 | Keymaster | `keymaster_ver=` vazio; sem vendor manifest HAL |
-| Vendor montado | não (mapper lê zeros sem contexto Android) |
+| Vendor montado | no (mapper reads zeros without Android context) |
 
-## Cadeia de decrypt (referência TWRP/MTK)
+## Decrypt chain (TWRP/MTK reference)
 
 1. servicemanager / hwservicemanager  
 2. **Trustonic** `mcDriverDaemon` + `mcRegistry`  
@@ -22,11 +22,11 @@
 5. gatekeeper  
 6. fscrypt / metadata decrypt → mount `/data`
 
-Fonte consolidada (MediaTek device trees): [lopestom gist — Copying firmware files](https://gist.github.com/lopestom/c4a2648958db5c3db03d32033a3583cd); notas FBE MTK 2025 ([mocn.top](https://blog.mocn.top/posts/67fc599b/)).
+Consolidated source (MediaTek device trees): [lopestom gist — Copying firmware files](https://gist.github.com/lopestom/c4a2648958db5c3db03d32033a3583cd); FBE notes MTK 2025 ([mocn.top](https://blog.mocn.top/posts/67fc599b/)).
 
-## Componentes Trustonic típicos (extrair do **vendor stock**)
+## Typical Trustonic components (extract from the** stock vendor**)
 
-Copiar para `recovery/root/vendor/` (ou system conforme tree):
+Copy to `recovery/root/vendor/` (or system as tree):
 
 - `vendor/bin/mcDriverDaemon`
 - `vendor/bin/hw/android.hardware.keymaster@4.x-service.trustonic` (ou keymint)
@@ -35,30 +35,30 @@ Copiar para `recovery/root/vendor/` (ou system conforme tree):
 - `vendor/app/mcRegistry/**`
 - `vendor/lib64/libMcClient.so`, `libTEECommon.so`, `libkmsetkey.so`, `libladder.so`, …
 - `vendor/lib64/hw/gatekeeper.trustonic.so`, `kmsetkey.trustonic.so`, …
-- `vendor/etc/vintf/manifest*.xml` + init `.rc` dos serviços
+- ‘vendor/etc/vintf/manifest’. xml` + service init `.rc`
 
-BoardConfig (já parcial no Level 6 exp):
+BoardConfig (already partial in Level 6 exp):
 
 - `TW_INCLUDE_CRYPTO` / `TW_INCLUDE_CRYPTO_FBE` / `TW_INCLUDE_FBE_METADATA_DECRYPT`
 - `TW_USE_FSCRYPT_POLICY := 2` (alinhado a `aes-256-cts:v2`)
 - `BOARD_USES_METADATA_PARTITION := true`
 
-Init: iniciar `mobicore` → keymaster/gatekeeper em `hwservicemanager.ready` / `crypto.ready` (padrão trees Trustonic).
+Init: start `mobicore` → keymaster/gatekeeper in `hwservicemanager.ready` / `crypto.ready` (Trustonic tree standard).
 
 ## IvanIsOK
 
 - fstab: `/metadata` → `md_udc` (igual ao nosso)
-- BoardConfig gerado **sem** flags crypto explícitas; ramdisk de referência traz `libfscrypttwrp.so` + scripts FBE
-- Não documenta lista completa de blobs Trustonic no DT público
+- generated BoardConfig **No explicit crypto flags; reference ramdisk brings `libfscrypttwrp. so` + FBE scripts
+- No full list of Trustonic blobs in public DT
 
-## Próximos passos seguros
+## Next safe steps
 
-1. Obter `vendor.img` stock (super unpack oficial ou dump mtkclient da partição lógica) **somente leitura**.
+1. Get `vendor. img` stock (official super unpack or mtkclient dump of logical partition) ** Reading only**.
 2. Inventariar nomes exatos `*trustonic*` / `mcDriver*` / keymaster version.
 3. Empacotar no ramdisk TWRP e validar `keymaster_ver` ≠ vazio.
-4. Só então tentar decrypt de `/data` — sem format.
+4. Only then try '/date' decrypt — no format.
 
-## Não fazer
+## Do Not Do
 
 - Format data / change encryption / soft keymaster como substituto de TEE  
 - Flash de vbmeta/lk para “desligar” crypto sem necessidade comprovada

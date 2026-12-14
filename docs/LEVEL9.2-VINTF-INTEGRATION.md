@@ -1,20 +1,20 @@
-# Level 9.2 — integração VINTF (Keymaster)
+# Level 9.2 — VINTF integration (Keymaster)
 
 **Firmware:** stock v4FBP-0 · **Artefato:** `LEVEL9.2-exp.img`  
-**Regra:** declaração mínima no recovery; **não** dump completo do `manifest.xml` stock.  
-**Pós-flash:** ver `LEVEL9.2-HARDWARE-VALIDATION.md`.
+* * Rule:** minimum declaration in recovery; ** Full dump of 'manifest.xml' stock.
+**Post-flash:**see `LEVEL9.2-HARDWARE-VALIDATION.md`.
 
 ## Stock (`/vendor/etc/vintf/`)
 
 | Item | Valor |
 |------|-------|
 | Device manifest | `/vendor/etc/vintf/manifest.xml` (~20 KiB, muitos HALs) |
-| Fragmentos em `manifest/` | só `cas@1.1`, `gpu@1.0` — **Keymaster está no manifesto agregado** |
+| Fragmentos em `manifest/` | only `cas@1.1`, `gpu@1.0` — **Keymaster is in the aggregate manifesto** |
 | Keymaster | `android.hardware.keymaster` · HIDL · **4.0** · `IKeymasterDevice/default` · hwbinder |
 | Gatekeeper | `1.0` · `IGatekeeper/default` |
 | Trustonic | `vendor.trustonic.tee` / `teeregistry` · default |
 
-## TWRP L9.2 (mínimo no ramdisk)
+## TWRP L9.2 (minimum no ramdisk)
 
 1. `vendor/etc/vintf/manifest/android.hardware.keymaster@4.0.xml`  
 2. `…/android.hardware.gatekeeper@1.0.xml`  
@@ -24,22 +24,22 @@
 
 Campos: blocos `<hal>` literais do stock. **Sem** `keymaster_ver` em props.
 
-## Validação device (2026-12-11)
+## Validation device (2026-12-11)
 
-| Teste | Resultado |
+| Teste | Result |
 |-------|-----------|
 | Arquivos presentes no recovery | **OK** |
 | `find *android.hardware.keymaster*` | path do fragmento |
 | Parse host do XML do device | **version 4.0** |
-| `Get_Service_From_Manifest` no boot | **falha** → `keymaster_ver=''` |
-| Compatível com declaração stock (campos) | **sim** (nome/versão/instância) |
+| `Get Service From Manifest' on boot | **falha** → `keymaster_ver=''` |
+| Compatible with stock declaration (fields) | ** (name/version/instance) |
 
 ### Bug runtime
 
-`Exec_Cmd` concatena `fgets` **com `\n`**. `Path_Exists(filename)` falha → não entra no parse → não usa fallback `manifest.xml`.
+‘Exec Cmd’ concatena `fgets’ With '\n'**. `Path Exists(filename)` fails → does not enter parse → does not use fallback `manifest.xml`.
 
-Evidência: log sem `Looking for` / `Found version`; prop vazia; prova `exists(path+\n)==False`.
+Evidence: log without `Looking for` / `Found version`; empty prop; proof `exists(path+\n)===False`.
 
-## Implicação
+## Implication
 
-VINTF no artefato está correto. A descoberta **efetiva** pelo binário TWRP neste hardware **não** ocorreu. Correção → Level 9.3 (trim ou remover fragmento solto para forçar fallback limpo).
+VINTF on the artifact is correct. The discovery ** effective** by TWRP binary in this hardware ** did not occur. Correction → Level 9.3 (trim or remove loose fragment to force clean fallback).

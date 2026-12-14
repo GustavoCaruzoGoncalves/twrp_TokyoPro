@@ -20,7 +20,7 @@ Required distinction: **HW** = device; **HOST** = build/test machine (offline).
 | Crypto/MTP regression sims | PASS | HOST |
 | ZIP/sideload/backup harnesses | PASS | HOST |
 | Stock rollback + Magisk + Trustonic + TEE=0 | PASS | HW |
-| `POST-9.18.1-ROLLBACK-PIN` | PASS | HW |
+| ‘POST-9.18.1-ROLBACK-PIN’ | PASS | HW |
 
 Detail 9.18.1: [`HARDWARE-VALIDATION-9.18.1.md`](HARDWARE-VALIDATION-9.18.1.md)  
 Baseline: [`TWRP-9.18.1-BASELINE.md`](TWRP-9.18.1-BASELINE.md)  

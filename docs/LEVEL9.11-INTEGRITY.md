@@ -1,30 +1,30 @@
-# Level 9.11 — Integridade e preservação
+# Level 9.11 — Integrity and preservation
 
-## Cópias no workspace
+## Copies in workspace
 
 | Artefacto | Existe? | Notas |
 |-----------|---------|-------|
-| Binário Store 18432 / `d63acfae…` | **NÃO** | Só hashes + `wc`/`ls` em logs L9.5–9.7 |
-| Binário Store 4096 / `2ea75d5a…` | **SIM** | `logs/level9.11-store-forensics/evidence-ro/Store_1.tf.post-stock-via-twrp-ro.bin` (cópia **host**, RO do device) |
+| Binary Store 18432 / 'd63acfae...' | ** NO** | Only hashes + `wc`/`ls` in L9.5–9.7 logs |
+| Binary Store 4096 / '2ea75d5a...' | **SIM** | 'logs/level9.11-store-forensics/evidence-ro/Store 1.tf.post-stock-via-twrp-ro.bin' (copy **host**, RO device) |
 | authtok 152 / `1b708f7b…` | **SIM** | `…/00000000.authtokcont.post-stock-via-twrp-ro.bin` |
-| Store tmpfs L9.4 `ea2a4295…` (22528) | **NÃO** no host | Só hash em L9.5 (efémero, **não** é o stock) |
+| Store tmpfs L9.4 `ea2a4295…` (22528) | ** NO** on the host | Hash only in L9.5 (ephemer, ** not** is the stock) |
 
-## Confiabilidade da referência 18432
+## Reliability of reference 18432
 
-| Aspeto | Avaliação |
+| Aspeto | Evaluation |
 |--------|-----------|
-| Procedência | Inspeção RO TWRP sobre `mmcblk0p22` (L9.5/9.6) |
-| Hash completo | **sim** nos logs |
-| Bytes preservados | **não** — impossível re-verificar bit-a-bit |
-| Uso permitido | evidência histórica **apenas** |
-| Uso **proibido** | restaurar para persist |
+| Origin | Inspection RO TWRP on `mmcblk0p22` (L9.5/9.6) |
+| Hash complete | **sim** nos logs |
+| Bytes preserved | ** No** — Unable to re-check bit-a-bit |
+| Uso permitido | historical evidence**just** |
+| Use**forbidden** | restaurar para persist |
 
-## Política desta etapa
+## Policy of this stage
 
 - Sem backup novo **na** persist  
 - Sem restore  
-- Cópias host criadas só por `cat`/`adb` RO → disco do PC  
+- Host copies created only by `cat`/`adb` RO → PC disk
 
 ## failure_records.dat (RO)
 
-372 B · SHA `e9d26e7831043313fde0626154ac96f744062928feedf461bbff54b0e8e9db79` — registado; não interpretado como prova de corrupção do Store.
+372 B · SHA `e9d26e7831043313fde0626154ac96f744062928feedf461bbff54b0e8e9db79` — registered; not construed as evidence of Store corruption.

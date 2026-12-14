@@ -1,10 +1,10 @@
 # Problemas conhecidos
 
-## Sessão 2026-12-11
+## Session 2026-12-11
 
-### Aparelho offline após `fastboot reboot recovery`
+### Offline device after fastboot rebound
 
-Durante a auditoria, um script de diagnóstico executou por engano:
+During the audit, a diagnostic script mistakenly executed:
 
 ```text
 fastboot reboot recovery
@@ -12,27 +12,27 @@ fastboot reboot recovery
 
 O comando foi aceito (`OKAY`). Em seguida o TokyoPro (`EYDYTOAQAYLROBWO`) deixou de aparecer em `adb` e `fastboot`.
 
-Guia XDA da porta IvanIsOK alerta explicitamente para **não** usar `fastboot reboot recovery` se a recovery puder falhar; recomenda `fastboot reboot` + Vol+.
+IvanIsOK port XDA guide explicitly alerts to **not** use `fastboot rebound recovery` if recovery can fail; recommends `fastboot rebound` + Vol+.
 
-**Recuperação sugerida (manual no aparelho):**
+**Suggested recovery (handbook):**
 
-1. Segurar Power ~15–20 s para forçar desligamento/reboot.
+1. Hold Power ~15–20 s to force shutdown/reboot.
 2. Entrar em fastboot do bootloader: Power + Vol−.
 3. Alternativa: Power + Vol+ (recovery/stock).
-4. Se só BROM/preloader: usar mtkclient somente para **leitura** até haver backup.
+4. If only BROM/preloader: use mtkclient only for **reading** until there is backup.
 
-### C: sem espaço para sync AOSP
+### C: no space for sync AOSP
 
 ~22 GiB livres. Usar D: ou F:.
 
 ### WSL requer reboot
 
-Componentes WSL/VMP instalados; reboot do host necessário antes de sync/build.
+WSL/VMP components installed; host reboot required before sync/build.
 
 ### Device tree legado (Omni 9) obsoleto
 
-Incompatível com header v2 / vendor Q / evidências do hardware real.
+Incompatible with header v2 / vendor Q / evidence of real hardware.
 
-### `fastboot fetch` indisponível
+### 'fastboot match' unavailable
 
-Impossível puxar `boot.img` direto do fastbootd atual.
+Unable to pull 'boot.img' straight from the current fastbootd.

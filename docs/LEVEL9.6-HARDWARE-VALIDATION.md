@@ -1,30 +1,30 @@
 # Level 9.6 — Hardware validation
 
-## Classificação
+## Classification
 
-| Classe | Resultado |
+| Classe | Result |
 |--------|-----------|
-| **A. Recovery** | **PASS** — boot, UI version, `fts_ts`, ADB, MTP `mtp,adb`, fstab, mapper |
-| **B. Persist** | **PASS** — `mmcblk0p22` RO em `/mnt/vendor/persist`, Store/auth íntegros, gate=1 |
-| **C. Trustonic** | **FAIL parcial** — inicia após persist; `mobicore` sobe via init; depois TEE HALT + loop restart |
-| **D. TEE** | **FAIL** — `Mounting partition 1...` → timeout MCP → **TEE HALTED**; sem res 32/8/4 clássicos |
-| **E. Keymaster** | **FAIL** — `keymaster_ver=4.x` (VINTF); processo/HIDL/sessão **não** comprovados |
-| **F. RPMB / FBE** | RPMB: timeout/`result(11)`/`(15)`; FBE: `fscrypt_…` fail ×3 — pendente |
+| **A. Recovery** | **PASS** — boot, UI version, `fts ts`, ADB, MTP `mtp,adb`, fstab, mapper |
+| **B. Persist** | **PASS** — `mmcblk0p22` RO in `/mnt/vendor/persist`, Store/auth intact, gate=1 |
+| **C. Trustonic** | ** Partial FAIL** — starts after persist; `mobicore` goes up via init; then TEE HALT + loop rest |
+| **D. TEE** | **FAIL** — `Mounting partition 1...` → timeout MCP → **TEE HALTED**; without classic res 32/8/4 |
+| **E. Keymaster** | **FAIL** — `keymaster ver=4.x` (VINTF); process/HIDL/session**not proven** |
+| **F. RPMB / FBE** | RPMB: timeout/`result(11)`/`(15)`; FBE: `fscrypt ...` fail ×3 — pending |
 
 ## Smoke
 
-- Versão: `3.7.1_12-TokyoPro-level9.6-exp`
+- Version: `3.1 12-TokyoPro-level9.6-exp`
 - Modelo: `TECTOY_5029Y` / serial `EYDYTOAQAYLROBWO`
 - Touch: `fts_ts`
 - Persist props: `ready=1` source=`/dev/block/mmcblk0p22` opts=`ro,ext4`
 
-## Preservação
+## Preservation
 
-- Única gravação: `recovery`
-- Persist: somente leitura; write probe → EROFS; sem chmod/chown/alteração de ficheiros
-- Sem escrita RPMB; userdata/metadata intocados
+- Single recording: `recovery`
+- Persist: read only; write probe → EROFS; no chmod/chown/file change
+- Without RPMB; userdata/metadata untouched
 - L9.6 permanece instalado
 
-## Conclusão
+## Conclusion
 
-As duas mudanças de ambiente (persist RO + start via init) **funcionam**. O TEE **não** fica operacional: com persist real RO o SWd trava (`TEE HALTED`) em vez da sequência L9.5 `res 32→4`. Próximo marco: analisar “Mounting partition 1” / necessidade de escrita vs hang do driver `0705*`, e corrigir race do bootstrap (`start_svc` 1s) sem abrir RW sem autorização.
+The two environment changes (persist RO + start via init) They work. The TEE **not** becomes operational: with real RO persist the SWd locks (`TEE HALTED`) instead of the sequence L9.5 `res 32→4`. Next milestone: analyze “Mounting partition 1” / need for writing vs hang driver `0705*`, and fix bootstrap race (`start svc` 1s) without opening RW without authorization.

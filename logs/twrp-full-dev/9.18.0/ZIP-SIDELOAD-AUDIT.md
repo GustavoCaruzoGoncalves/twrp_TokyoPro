@@ -2,19 +2,19 @@
 
 ## Estado
 
-| Item | Avaliação |
+| Item | Evaluation |
 |---|---|
 | ZIP installer (`libtwrpinstall`) | Compila no tree |
-| ADB sideload | Suporte adbd recovery genérico |
-| Validação TokyoPro-específica | **Ausente** |
+| ADB sideload | Generic adbd recovery support |
+| TokyoPro-specific Validation | **Ausente** |
 | Teste HW | **NOT TESTED** |
 
-## Limitações
+## Limitations
 
-- Não declarar compatibilidade com pacotes não testados.  
-- ZIPs que toquem persist/Trustonic/crypto: risco alto — bloquear por política futura.  
-- Sideload depende de USB estável (MTP+ADB já validados em 9.17.13).
+- Do not declare compatibility with untested packages.
+- ZIPs playing persist/Trustonic/crypto: high risk — block by future policy.
+- Sideload depends on stable USB (MTP+ADB already validated on 9.17.13).
 
-## Esta fase
+## This phase
 
-Auditoria apenas. Classificação: **PARTIAL** / **NOT VALIDATED HW**.
+Audit only. Classification: **PARTIAL** / **NOT VALIDATED HW**.

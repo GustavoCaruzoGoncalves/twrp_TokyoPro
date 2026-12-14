@@ -1,12 +1,12 @@
-# Validação MicroSD e USB-OTG — TECTOY ON
+# MicroSD and USB-OTG validation — TECTY ON
 
-**Data:** 2026-12-11  
+**Date:** 2026-12-11  
 **TWRP:** Level 6 exp (`3.7.1_12-TokyoPro-level6-exp`)  
-**Estado:** caminhos de hardware confirmados; **mídia física ainda não testada** (sem cartão / sem pendrive).
+* * State:** confirmed hardware paths; ** Physical media not yet tested** (no card/no flash drive).
 
-## Caminhos (sysfs) — confirmados no aparelho
+## Paths (sysfs) — confirmed on the apparatus
 
-| Função | Path |
+| Function | Path |
 |---|---|
 | MicroSD host | `/devices/platform/externdevice/mmc_host/mmc1` |
 | USB OTG | `/devices/platform/mt_usb/musb-hdrc/usb1` |
@@ -18,37 +18,37 @@
 /usb_otg     auto /devices/platform/mt_usb/musb-hdrc* ...
 ```
 
-## Resultados sem mídia (2026-12-11)
+## Results without media (2026-12-11)
 
-| Teste | Resultado |
+| Teste | Result |
 |---|---|
 | `ls` sysfs mmc1 | Presente (`device`, `power`, `uevent`, …) |
 | `ls` sysfs usb1 | Presente (incl. `1-0:1.0`, `authorized`, …) |
-| `/dev/block/mmcblk1*` | **Ausente** (esperado sem cartão) |
+| `/dev/block/mmcblk1*` | ** Absent** (expected without card) |
 | `/dev/block/sd*` | **Ausente** (esperado sem pendrive) |
-| `/proc/partitions` | Só `mmcblk0*` + `dm-*` + ram |
+| `/proc/partitions` | Only 'mmcblk0' + `dm-*` + ram |
 
-Conclusão parcial: **host controllers OK**; enumeração de storage depende de inserção física.
+Partial conclusion: **host controllers OK**; storage enumeration depends on physical insertion.
 
-## Procedimento quando houver cartão MicroSD
+## Procedure when there is MicroSD card
 
-Somente leitura nos testes iniciais (não formatar mídia do usuário).
+Read only in initial tests (do not format user media).
 
-1. Inserir cartão com TWRP já em execução (ou reiniciar recovery com cartão).
+1. Insert card with TWRP already running (or restart recovery with card).
 2. Registrar:
    ```
    ls /sys/devices/platform/externdevice/mmc_host/mmc1
    ls /dev/block/mmcblk1*
    cat /proc/partitions | grep mmcblk1
    ```
-3. Identificar filesystem: `blkid` / `file -s` se disponível.
+3. Identify filesystem: `blkid` / `file -s' if available.
 4. Montar RO: `mount -t auto -o ro /dev/block/mmcblk1p1 /tmp/sd`
-5. Listar e ler 1 arquivo conhecido.
+5. List and read 1 known file.
 6. `umount /tmp/sd`
-7. Remover cartão; confirmar desaparecimento de `mmcblk1`.
+7. Remove card; confirm disappearance of `mmcblk1`.
 8. Anexar logs em `logs/microsd-otg-YYYYMMDD/`.
 
-## Procedimento quando houver pendrive OTG
+## Procedure when there is flash drive OTG
 
 1. Conectar OTG + pendrive.
 2. Registrar:
@@ -58,19 +58,19 @@ Somente leitura nos testes iniciais (não formatar mídia do usuário).
    cat /proc/partitions | grep sd
    dmesg | tail -50
    ```
-3. Montar RO, ler arquivo, desmontar.
-4. Remover e confirmar desenumeração.
+3. Mount RO, read file, disassemble.
+4. Remove and confirm denumberation.
 
-## Critérios de sucesso
+## Success criteria
 
-- Detecção inserção/remoção
+- Input/removal detection
 - Capacidade e FS identificados
 - Leitura RO OK
 - Umount limpo
-- Sem escrita destrutiva
+- Without destructive writing
 
-## Pendências
+## Pendencies
 
-- [ ] Teste físico MicroSD
-- [ ] Teste físico OTG
+- [ ] MicroSD physical test
+- [ ] OTG physical test
 - [ ] (Opcional) MTP com storage externo montado

@@ -1,6 +1,6 @@
-# Level 9.14 — Resultados Trustonic
+# Level 9.14 — Trustonic Results
 
-## Timeline (boot TWRP fresco via `reboot-recovery`)
+## Timeline (fresh TWRP boot via 'reboot-recovery`)
 
 | t (s) | Evento |
 |------:|--------|
@@ -13,20 +13,20 @@
 | 19–50 | MCP wait 10s…50s |
 | 60.0 | **TEE HALTED** |
 
-Persist já estava **RW** quando observámos o HALTED, mas o **format falhou aos 5.7s sob RO**. Remount RW posterior não desfez o HALT.
+Persist was already **RW** when we observed HLTED, but the format failed at 5.7s under RO**. Remount later RW did not undo the HALT.
 
-## Critérios de sucesso
+## Success criteria
 
-| Critério | Resultado |
+| Criteria | Result |
 |----------|-----------|
-| Persist RW confirmada | **Sim** (após race) |
-| Partition 1 init OK | **Não** (format falhou em RO) |
-| Sem TEE HALTED | **Não** |
-| Daemon estável | **Não** (D `mcp_open_session`) |
-| SWd operacional | **Não** |
-| Kinibi KM4 | **Não** |
+| Persist RW confirmada | ** Yes** (after race) |
+| Partition 1 init OK | ** No** (format failed RO) |
+| Sem TEE HALTED | ** No** |
+| Stable Daemon | ** No** (D `mcp open session`) |
+| SWd operacional | ** No** |
+| Kinibi KM4 | ** No** |
 | RPMB manual | nenhuma |
 
-## Conclusão
+## Conclusion
 
-RW sozinha **depois** do auto-start não basta. É preciso Trustonic iniciar **já com persist RW** (ou sem auto-start até autorização) — candidato L9.15.
+RW alone** after** the auto-start is not enough. It is necessary to start Trustonic already with persist RW** (or without auto-start until authorization) — candidate L9.15.

@@ -4,16 +4,16 @@
 **Imagem:** `01c461948206d4a136b7f6a272a06dfd43fa876969f8be30c5d84e853469d15d`  
 **Logs:** `logs/level9.15/hardware/`
 
-## Resultado principal
+## Main result
 
-| Item | Resultado |
+| Item | Result |
 |------|-----------|
 | Boot L9.15 | **OK** `9.15-exp` |
-| Persist física RW antes do Trustonic | **OK** `mmcblk0p22` rw ext4 |
+| Persist RW Physics before the Trustonic | **OK** `mmcblk0p22` rw ext4 |
 | Gate SFS4 diag | **OK** `diag_sfs4_magic` · 4096 · auth 152 |
-| Corrida RO L9.14 | **Eliminada** (daemon ~12,5s com RW já montada) |
+| Corrida RO L9.14 | ** Eliminated** (daemon ~12,5s with RW already mounted) |
 | Mount/format SWd partition 1 | **AINDA FALHA** (`Partition 1 not found` → format fail) |
-| `tee.swd` / `tee.km` | **0** (evidência negativa) |
+| `tee.swd` / `tee.km` | **0** (negative evidence) |
 
 ## Timeline (dmesg)
 
@@ -25,11 +25,11 @@
 
 ## Problemas colaterais observados
 
-1. **Binário tee@1.1 ausente** — RC pede `vendor.trustonic.tee@1.1-service`; no ramdisk só existe `@1.0-service` → `trustonic_tee` não sobe.
-2. **Controlador ficou `ctl.busy=1`** / `tee.bootstrap=0` apesar de mobicore+teeregistry+KM running — provável hang no wait/`sleep 0.1` ou no start do tee@1.1 em falta.
-3. **Store hash** no device: `acd33fcc…` (pós-stock L9.14), não o backup host `2ea75d5a…`.
+1. **Binary tee@1.1 absent** — RC ask `vendor.trustonic.tee@1.1-service`; no ramdisk only exists `@1.0-service` → `trustonic tee` does not rise.
+2. * *Controler stayed `ctl.busy=1`** / `tee.bootstrap=0` despite mobibore+teereregistry+KM running — probable hang on wait/`sleep 0.1` or on tee start@1.1 missing.
+3. **Store hash** in the device: `acd33fcc...` (post-stock L9.14), not the host `2ea75d5a...` backup.
 
-## Conclusão
+## Conclusion
 
-O objetivo L9.15 (primeira tentativa Trustonic **só após** persist RW) foi alcançado.  
-A falha SWd de mount/format da partition 1 **não** é mais explicada pela corrida RO — há causa residual (Store/RPMB/caminho STH2/binários).
+The goal L9.15 (first Trustonic attempt** only after** persist RW) was achieved.
+Partition 1 mount/format SWd failure ** No** is further explained by the RO race – there is residual cause (Store/RPMB/STH2/binary path).

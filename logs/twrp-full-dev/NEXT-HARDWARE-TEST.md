@@ -1,27 +1,27 @@
 # NEXT-HARDWARE-TEST — Full Dev
 
-**Estado:** **nenhum** teste físico autorizado nesta fase.
+* *State:** **No authorized physical test at this stage.
 
-## Quando houver candidata 9.18.x offline PASS
+## When there is candidate 9.18.x offline PASS
 
-Autorização futura deverá limitar-se a:
+Future authorisation should be limited to:
 
 1. Backup stock + hash.  
-2. Flash **só** recovery.  
+2. Flash**recovery.
 3. Readback.  
-4. Smoke: GUI/Touch/ADB/MTP regressão (FULL critérios).  
-5. Testes pontuais do âmbito da build (ex.: detecção `unencrypted` sem prompt; backup dry se autorizado).  
-6. **Rollback stock obrigatório.**  
+4. Smoke: GUI/Touch/ADB/MTP regression (FULL criteria).
+5. Specific tests of build scope (e.g. detection `unencrypted` without prompt; backup dry if authorized).
+6. **Rollback compulsory stock. **
 7. Android + Magisk + Trustonic + TEE + PIN.
 
-## Explicitamente fora até auth dedicada
+## Explicitly out until dedicated auth
 
 - Ativar FBE / wipe userdata / vendor FOTA crypto.  
 - Format Data.  
 - Persist RW / Store / RPMB.  
 - Multi-flash experimental.
 
-## Hipótese FBE em hardware
+## FBE hypothesis in hardware
 
-Só faz sentido **depois** de o OS reportar `ro.crypto.state=encrypted` com DE/CE reais.  
-No baseline atual, um teste de “pedir senha” **deve falhar a premissa** (não há o que desbloquear em fscrypt).
+It only makes sense after OS reports `ro.crypto. state=encrypted` with real DE/CE.
+In the current baseline, a “ask password” test **must fail the premise** (there is nothing to unlock in fscrypt).

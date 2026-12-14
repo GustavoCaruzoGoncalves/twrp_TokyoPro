@@ -1,12 +1,12 @@
 # Level 9.7 — RPMB
 
-## Códigos (L9.6 com TEE a falhar)
+## Codes (L9.6 with TEE failing)
 
-| Código | Enum (API) | Contexto |
+| Code | Enum (API) | Contexto |
 |--------|------------|----------|
-| `result(11)` | `MC_DRV_ERR_TIMEOUT` | open session após wait MCP |
-| `result(15)` | `MC_DRV_ERR_DAEMON_UNREACHABLE` | após admin_release / daemon morto |
+| `result(11)` | `MC_DRV_ERR_TIMEOUT` | open session after wait MCP |
+| `result(15)` | `MC_DRV_ERR_DAEMON_UNREACHABLE` | after admin release / dead daemon |
 
 Ordem: falha MCP / TEE HALTED **antes** dos retries RPMB com unreachable.
 
-Trilha **separada** de Keymaster. Sem escrita/provisionamento nesta etapa.
+Keymaster's separate trail. No writing/provision at this stage.

@@ -9,13 +9,13 @@
 | # | Bug | Efeito | Fix |
 |---|-----|--------|-----|
 | 1 | Persist RO + auto-start | format fail → HALTED | L9.15 RW gate deferred |
-| 2 | tee@1.1 / GK path errados | serviços não sobem | L9.15.1 paths stock |
+| 2 | tee@1.1 / GK path errados | services do not go up | L9.15.1 paths stock |
 | 3 | **Sem `--P1`** | STH2 “Partition 1 not found” / format fail | L9.15.2 `--P1 /mnt/vendor/persist/mcRegistry` |
-| 4 | **`-r` em excesso** | MCP `res 4` (NO_MORE_SESSIONS) / ERROR -16 | L9.15.3 só `020f`+`0512` |
+| 4 | **`-r` em excesso** | MCP `res 4` (NO_MORE_SESSIONS) / ERROR -16 | L9.15.3 only `020f`+`0512` |
 
-Referências: stock `trustonic.rc` (`--P1`…); Nokia WSP TWRP Gerrit; `mcDriverDaemon --help` (`--Px`).
+References: stock `trustonic.rc` (`-P1`...); Nokia WSP TWRP Gerrit; `mcDriverDaemon --help` (`-Px`).
 
-## Resultado final (boot limpo)
+## Final result (clean boot)
 
 | Check | Valor |
 |-------|-------|
@@ -28,9 +28,9 @@ Referências: stock `trustonic.rc` (`--P1`…); Nokia WSP TWRP Gerrit; `mcDriver
 | RPMB | recupera (`mc_ret = 0`, DCI listener) |
 | stack | allocator + mobicore + tee + registry + KM + GK **running** |
 | `tee.daemon` / `tee.swd` / `tee.km` | **1 / 1 / 1** |
-| HALTED | não |
+| HALTED | no |
 
 ## Nota
 
 `keystore2` do framework TWRP ainda pode crash-loop (independente do Trustonic).  
-SFS4 continua diagnóstico estrutural; readiness `tee.swd` baseia-se em evidência `tee_log` de format/mount sucesso.
+SFS4 continues structural diagnosis; readinss `tee.swd` is based on `tee log` evidence of format/mount success.

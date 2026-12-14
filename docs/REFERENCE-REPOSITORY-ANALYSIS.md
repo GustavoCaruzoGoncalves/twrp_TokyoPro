@@ -55,7 +55,7 @@ Kernel cmdline / header v2 / offsets / density 320 / portrait_hdpi: **compatible
 3. **Crypto honesty** — do not treat `/data` mount as decrypted FBE.  
 4. **Persist RO** — protects Store/Trustonic.  
 5. **MTP exclusive-open** — fixes EBUSY on `f_mtp`.  
-6. **Validation with stock rollback + PIN** — safety criterion.  
+6. **Validation with stock rollback + PIN** — safety criterion.
 7. Slim tree (exclude nano/python/bash extras) to fit 32 MiB recovery.
 
 ---
@@ -77,7 +77,7 @@ Kernel cmdline / header v2 / offsets / density 320 / portrait_hdpi: **compatible
 
 - Assuming MTP is OK because everything else works (ref: NOT TESTED; ours: validated).  
 - Assuming userdata is ext4.  
-- Anti-rollback patch 2099 / platform 16.x on our Trustonic baseline.  
+- Anti-rollback patch 2099/platform 16.x on our Trustonic baseline.
 - Same product name (`omni_k62v1_64_bsp` vs `omni_TokyoPro`).
 
 ---
@@ -86,7 +86,7 @@ Kernel cmdline / header v2 / offsets / density 320 / portrait_hdpi: **compatible
 
 - MTP exclusive-open + reconnect documentation.  
 - Persist RO / FBE NOT SUPPORTED policy with evidence.  
-- Image SHA manifest and ADB+`dd` + rollback procedure.  
+- Image SHA manifest and ADB+`dd` + rollback proceed.
 - Warning: Android 17 GSI NOT SUPPORTED on this vendor.
 
 No assumption of collaboration or authorization from the reference maintainers.

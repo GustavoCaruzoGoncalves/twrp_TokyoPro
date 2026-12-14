@@ -1,6 +1,6 @@
 # Level 9.6 — Persist runtime
 
-## Montagem efetiva
+## Effective assembly
 
 ```
 /dev/block/mmcblk0p22 on /mnt/vendor/persist type ext4 (ro,seclabel,nosuid,nodev,noexec,noatime,data=ordered)
@@ -11,27 +11,27 @@
 | by-name | `/dev/block/by-name/persist` → `mmcblk0p22` |
 | FS | ext4 |
 | `ro` presente / `rw` ausente | sim / sim |
-| tmpfs no MP | não |
+| tmpfs no MP | no |
 | `tokyopro.persist.ready` | **1** |
 | source | `/dev/block/mmcblk0p22` |
 | opts prop | `ro,ext4` |
 
-## Ficheiros originais
+## Original Files
 
-| Ficheiro | Bytes | SHA-256 |
+| File | Bytes | SHA-256 |
 |----------|------:|---------|
 | `mcRegistry/Store_1.tf` | 18432 | `d63acfae12d4e9040ecf0628090abcb7cf67f7f963c4f386a9c3a136a8ecd0fe` |
-| `backup/00000000.authtokcont` | 152 | (tamanho OK; hash completo não exigido no gate) |
+| `backup/00000000.authtokcont` | 152 | (OK size; full hash not required at gate) |
 
 Props: `store_bytes=18432`, `auth_bytes=152`, `store_sha256=d63acfae…`.
 
-## Proteção escrita
+## Written protection
 
 ```
 touch /mnt/vendor/persist/.write_probe → Read-only file system
 ```
 
-Nenhuma alteração a Store/authtok. TWRP fstab `/persist` “Unable to mount” é o mountpoint **diferente** (`/persist`), não conflita com `/mnt/vendor/persist`.
+No changes to Store/authtok. TWRP fstab `/persist` Unable to mount is mountpoint**different**(`/persist`), not conflicted with `/mnt/vendor/persist`.
 
 ## Ordem
 

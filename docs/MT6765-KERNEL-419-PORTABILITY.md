@@ -1,111 +1,111 @@
 # Portabilidade kernel 4.19 MT6765 — ellis × TokyoPro
 
-**Data:** 2026-12-11  
+**Date:** 2026-12-11  
 **Complementa:** `ELLIS-KERNEL-ANALYSIS.md`, forensics TokyoPro (`KERNEL-FORENSICS.md`).
 
 ---
 
 ## Matriz de compatibilidade
 
-| Domínio | TokyoPro (stock) | ellis (LOS 24 / 4.19) | Compatibilidade |
+| Domain | TokyoPro (stock) | ellis (LOS 24 / 4.19) | Compatibilidade |
 |---|---|---|---|
-| SoC | MT6765 | Helio G25 (MT6765) | **Alta** (mesma família) |
+| SoC | MT6765 | Helio G25 (MT6765) | ** High** (same family) |
 | Arch | ARM64 | ARM64 | **Alta** |
-| Plataforma nome | `k62v1_64_bsp` / path Image | `mt6765` + defconfig `k62v1_64_bsp` no tree | **Média** (nome compartilhado; BSP era diferente) |
-| ALPS / geração | `alps-mp-q0.mp1` / kernel **4.9.190+** | ALPS **kernel-4.19.325** (tiramisu build configs) | **Baixa como drop-in**; **alta como base de port** |
+| Plataforma nome | `k62v1_64_bsp` / path Image | `mt6765` + defconfig `k62v1_64_bsp` no tree | ** Average** (shared name; BSP was different) |
+| ALPS / generation | `alps-mp-q0.mp1` / kernel **4.9.190+** | ALPS **kernel-4.19.325** (tiramisu build configs) | **Baixa como drop-in**; **alta como base de port** |
 | GPU HW | PowerVR RGX (GE8320-class) | PowerVR GE8320 | **Alta (HW)** |
 | GPU DDK KM | `m1.9ED4940716` | build `doma` → **m1.13ED5776728** | **Baixa (ABI/userspace)** |
-| GPU userspace | `libIMGegl` / PVR TCL A10 | `gralloc.rogue` / PVR Moto extract | **Não misturar às cegas** |
-| TEE | Trustonic **410** | Trustonic (Kconfig default **500**; KM **4.1** service) | **Média–baixa** (versão TEE / blobs) |
+| GPU userspace | `libIMGegl` / PVR TCL A10 | `gralloc.rogue` / PVR Moto extract | ** Do not mix blindly** |
+| TEE | Trustonic **410** | Trustonic (Kconfig default **500**; KM **4.1** service) | ** Low-average** (TEE / blobs version) |
 | Keymaster | `@4.0-service.trustonic` | `@4.1-service.trustonic` | Requer stack userspace alinhado |
-| Wi‑Fi stack | `wlan_drv_gen4m` + WMT (módulos 4.9) | **gen4m fonte** in-tree 4.19 | **Alta se recompilar**; **nula** com `.ko` 4.9 |
+| Wi‑Fi stack | `wlan drv gen4m` + WMT (modules 4.9) | **gen4m source**in-tree 4.19 | **Alta se recompilar**; **nula** com `.ko` 4.9 |
 | FM | (drv stock) | `MT6631_FM` | Verificar chip Connsys TokyoPro |
 | Display res | **720×1520** | **720×1600** | Diferente |
-| LCM | `tokyo_ft8006p`, `ili9881h/82n`, `ft8006s` | Painéis Mot HX/NT/ILI | **Incompatível** — portar drivers LCM TCL |
-| Touch | **Focaltech `fts_ts`** | Himax / Ilitek / NT36 MMI | **Incompatível** — portar/adaptar fts |
-| Camera | OV/S5K/GC lista TCL | hi1336 / ov02b1b / sc500cs… Mot | **Incompatível** — portar imgsensor |
+| LCM | `tokyo_ft8006p`, `ili9881h/82n`, `ft8006s` | Mot HX/NT/ILI Panels | **Incompatible** — port drivers LCM TCL |
+| Touch | **Focaltech `fts_ts`** | Himax / Ilitek / NT36 MMI | **Incompatible** — port/adapt fts |
+| Camera | OV/S5K/GC lista TCL | hi1336 / ov02b1b / sc500cs… Mot | **Incompatible** — port imgsensor |
 | PMIC | MT6357 | MT6357 | **Alta** |
-| Charger | bq2560x + mt6370 (sysfs) | bq25601 + mt6370 + PD extras | **Média–alta** (DT/config) |
-| Modem | MD1 support / CCCI stock | `CONFIG_MTK_MD1_SUPPORT=9` | **Hipótese** de similaridade; validar NVRAM/md1img |
+| Charger | bq2560x + mt6370 (sysfs) | bq25601 + mt6370 + PD extras | ** Medium–high** (DT/config) |
+| Modem | MD1 support / CCCI stock | `CONFIG_MTK_MD1_SUPPORT=9` | **Hypothesis** of similarity; validate NVRAM/md1img |
 | USB | mt6765-usb20 | USB PD / Type-C flags ellis | Adaptar DT |
 | Audio | MTK A10 HALs | MTK + extras Mot (AW8155…) | Userspace + DT |
 | Sensors | stk / akm etc. | Moto algo (ALS/PS, gestures) | Reescrever DT/drivers board |
-| Partitions | dynamic, **não A/B** | dynamic, **A/B**, recovery-as-boot | **BoardConfig diferente** |
-| Vendor | A10 VNDK 29 | shipping API 30/31 + extract | Não reutilizar vendor Mot no TCL |
-| AVB | unlocked / orange | AVB DT habilitado | Processo de assinatura à parte |
+| Partitions | Dynamic, not A/B** | Dynamic, **A/B**, recovery-as-boot | **BoardConfig diferente** |
+| Vendor | A10 VNDK 29 | shipping API 30/31 + extract | Do not reuse Mot vendor in TCL |
+| AVB | unlocked / orange | AVB DT habilitado | Partial signature procedure |
 
 ---
 
-## Três possibilidades
+## Three possibilities
 
-### 1. Adaptar o kernel 4.19 do ellis para o TokyoPro
+### 1. Adapt ellis kernel 4.19 to TokyoPro
 
 | | |
 |---|---|
 | Ideia | Fork `android_kernel_motorola_mt6765` + `tokyopro.config` + DTS/DTBO derivados do stock |
-| Viabilidade | **Média** — melhor ponto de partida público MT6765+PowerVR+Trustonic+gen4m |
-| O que reutilizar | Core MT6765, Connsys gen4m **fonte**, GUD Trustonic, GPU KM m1.13, gpufreq/GED, infra ALPS |
-| O que **não** reutilizar | ellis.config (LCM/touch/cam), DT overlays Mot, Image binário, vendor Mot, A/B assumptions |
-| Esforço | **Alto** (meses): DT completo a partir de DTB/DTBO/IKCONFIG TokyoPro + port LCM/fts/imgsensor |
+| Viabilidade | ** Average** — best public starting point MT6765+PowerVR+Trustonic+gen4m |
+| O que reutilizar | Core MT6765, Connsys gen4m**source**, GUD Trustonic, GPU KM m1.13, gpufreq/GED, infra ALPS |
+| What ** not** reuse | ellis.config (LCM/touch/cam), DT overlays Mot, binary image, vendor Mot, A/B assumptions |
+| Effort | **High**(months): complete DT from DTB/DTBO/IKCONFIG TokyoPro + port LCM/fts/imgsensor |
 | Risco | tee.img 410 vs driver 500; PVR userspace; modem; display bring-up |
 
-### 2. Árvore MediaTek de origem (4.19 BSP) como base própria
+### 2. MediaTek tree of origin (4.19 BSP) as its own base
 
 | | |
 |---|---|
-| Ideia | Usar o mesmo repo (já é multi-board) partindo de `k62v1_64_bsp_defconfig` + overlays TCL, **sem** herdar `ellis.config` |
-| Viabilidade | **Média–alta como método** (é o caminho correto de engenharia) |
+| Ideia | Use the same repo (already multi-board) from `k62v1 64 bsp defconfig` + overlays TCL, **without** inherit `ellis. config` |
+| Viabilidade | ** Medium–high as method** (is the correct engineering path) |
 | Vantagem vs “copiar ellis” | Menos lixo Mot; nome de produto alinhado a `k62v1_64_bsp` |
-| Dependência | Continua sendo o tree Lineage/Motorola (origem ALPS); não há drop GPL TCL 4.19 |
-| Esforço | Similar ao (1); organização mais limpa |
-| Risco | Defconfig k62 do tree **não** liga Trustonic — precisa fundir opções do `motorola/base_defconfig` |
+| Dependency | It is still the tree Lineage/Motorola (ALPS origin); there is no drop GPL TCL 4.19 |
+| Effort | Similar to (1); cleaner organization |
+| Risco | Tree k62 defconfig **not**Trustonic alloy – need to merge options of `motorola/base defconfig` |
 
-**Veredito relativo:** (2) é preferível a “portar ellis literal”; ellis prova que a árvore **funciona em produto**, e o common Mot é referência de configs Trustonic/GPU/Connsys.
+**Relative verdict:** (2) is preferable to “port literal ellis”; ellis proves that the tree** works in product**, and common Mot is a reference to Trustonic/GPU/Connsys configs.
 
 ### 3. Manter 4.9 e backports progressivos
 
 | | |
 |---|---|
-| Ideia | Fonte ALPS Q0 / lotus-like + backports estilo sargo |
-| Viabilidade | **Baixa imediata** (sem fonte OEM TokyoPro); **média** se aparecer GPL |
-| Esforço | Alto em segurança/eBPF; menor em DT (já conhecido no 4.9) |
-| Teto LOS oficial | **22.2 (A15)**; A16 só unoff. |
-| Risco | Sem fonte, não há o que backportar com segurança |
+| Ideia | Source ALPS Q0 / lotus-like + backports sargo style |
+| Viabilidade | ** Immediate download** (without source OEM TokyoPro); **average** if GPL appears |
+| Effort | High in safety/eBPF; lower in DT (already known as 4.9) |
+| Teto LOS oficial | **22.2 (A15)**; A16 only unoff. |
+| Risco | Without source, there is nothing to safely backdoor |
 
 ---
 
 ## Drivers: portar / reescrever / substituir
 
-| Componente | Ação | Fonte disponível? |
+| Componente | Action | Source available? |
 |---|---|---|
 | Kernel core MT6765 | Reutilizar tree 4.19 | Sim (Lineage) |
-| Connsys WMT + **gen4m** | **Recompilar** no 4.19; **não** carregar `.ko` 4.9 | Sim in-tree |
-| PowerVR KM | Compilar m1.13 (`doma`); alinhar **userspace** | KM sim; UM = extract Mot **ou** achar DDK compatível (TCL m1.9 **não** no tree) |
-| Trustonic GUD | Compilar do tree; casar com **tee.img** / daemon | Parcial — versão 410 vs 500 é risco |
-| LCM Tokyo | **Portar** drivers do Image/GPL se surgir; senão engenharia reversa / extrair de 4.9 source | **Não** no tree ellis |
-| Touch Focaltech | Portar `fts` para 4.19 / integrar TPD | **Não** (ellis usa outras ICs) |
-| Imgsensor TCL | Portar lista CONFIG_CUSTOM_KERNEL_IMGSENSOR | **Não** no tree Mot |
-| Fingerprint Focaltech/Goodix/SW | Userspace HALs stock + nós kernel | Parcial |
+| Connsys WMT + **gen4m** | **Recompile** no 4.19; 4.9 | Sim in-tree |
+| PowerVR KM | Compilar m1.13 (`doma`); alinhar **userspace** | KM yes; UM = extract Mot **or**find DDK compatible (TCL m1.9 **not** on tree) |
+| Trustonic GUD | Compilar do tree; casar com **tee.img** / daemon | Partial — version 410 vs 500 is risk |
+| LCM Tokyo | **Port** Image/GPL drivers if they appear; other than reverse engineering / extract from 4.9 source | ** No** on tree ellis |
+| Touch Focaltech | Portar `fts` para 4.19 / integrar TPD | ** No** (ellis uses other CIs) |
+| Imgsensor TCL | Portar lista CONFIG_CUSTOM_KERNEL_IMGSENSOR | ** No** on tree Mot |
+| Fingerprint Focaltech/Goodix/SW | Userspace HALs stock + kernel nodes | Partial |
 | Audio / USB / sensors | DT + HALs vendor A10 ou Mot shims | Misto |
-| Modem CCCI | Flags MD1 + firmware `md1img` stock | Hipótese; testar só com protocolo seguro futuro |
+| Modem CCCI | Flags MD1 + firmware `md1img` stock | Hypothesis; testing only with safe future protocol |
 
-**Regra:** módulos `.ko` Connsys do stock **4.9 não funcionam** em 4.19 — fato de ABI de kernel; o tree ellis já traz a fonte para rebuild.
+**Rule:** modules `.ko` Connsys from stock **4.9 do not work** in 4.19 — kernel ABI fact; tree ellis already brings the source to rebuild.
 
 ---
 
 ## GPU PowerVR — detalhe
 
-| Camada | TokyoPro | Após port 4.19 (caminho ellis) |
+| Camada | TokyoPro | After port 4.19 (ellis path) |
 |---|---|---|
 | HW | RGX | RGX |
-| KM no kernel | m1.9 (built-in stock) | m1.13 (fonte tree) |
-| UM | blobs TCL A10 | Precisa UM **compatível com KM novo** |
+| KM no kernel | m1.9 (built-in stock) | m1.13 (source tree) |
+| UM | blobs TCL A10 | Need A new KM compatible** |
 
-Cenários:
+Scenes:
 
-1. **Usar UM Moto/ellis** com KM m1.13 — possível se BVNC/GE8320 casar; validar só em build host + boot futuro autorizado.  
-2. **Manter UM TCL m1.9** com KM m1.13 — **provável falha**.  
-3. **Encontrar DDK m1.9 para 4.19** — **não está** neste tree; hipótese sem comprovação.
+1. **Use A Moto/ellis** with KM m1.13 — possible if BVNC/GE8320 marry; validate only in built host + authorized future boot.
+2. **Maintain a TCL m1.9** with KM m1.13 — **probable failure**.  
+3. **Find DDK m1.9 to 4.19** — **is not** in this tree; hypothesis without proof.
 
 ---
 
@@ -117,15 +117,15 @@ Cenários:
 | KM HAL | 4.0 Trustonic | **4.1** Trustonic |
 | Daemon | mcDriverDaemon (stock) | mcDriverDaemon (extract) |
 
-Port 4.19 **não** remove a necessidade de TEE; pode **exigir** atualizar userspace TEE/KM e possivelmente incompatibilidade com `tee.img` TCL 410. Isso é um dos maiores riscos de “Android sustentável” pós-port.
+Port 4.19 **not** removes the need for TEE; may **require**to update TEE/KM userspace and possibly incompatibility with `tee.img` TCL 410. This is one of the biggest risks of “Sustainable Android” post-port.
 
 ---
 
 ## Vendor / VINTF / Android 14–17
 
-Um kernel 4.19 **sozinho** não viabiliza Android 17. O ellis chega a LOS 24.0 porque combina:
+A kernel 4.19**alone** does not enable Android 17. Ellis reaches LOS 24.0 because it combines:
 
-- Kernel 4.19 com features exigidas pela política LOS recente  
+- Kernel 4.19 with features required by recent LOS policy  
 - Vendor extract shipping **30/31**  
 - HALs atualizados (audio 7.0, KM 4.1, etc.)  
 - sepolicy + FCM Mediatek Lineage  
@@ -134,24 +134,24 @@ Para TokyoPro:
 
 | Alvo | Kernel 4.19 ajuda? | Vendor A10 basta? |
 |---|---|---|
-| Android 14 | Sim (necessário na prática p/ sustentabilidade) | Talvez c/ shims; frágil |
+| Android 14 | Yes (required in practice for sustainability) | Maybe c/ shims; fragile |
 | Android 15 | Sim (alinhado a LOS 22) | Rebuild/extract quase certo |
-| Android 16 | Sim (eBPF/política); ainda unoff. se gaps | Rebuild |
-| Android 17 | Sim (precedente ellis) | **Não** — precisa vendor moderno |
+| Android 16 | Yes (eBPF/politics); still unoff. if gaps | Rebuild |
+| Android 17 | Sim (precedente ellis) | ** No** – Needs modern vendor |
 
 ---
 
-## Esforço estimado (ordem de grandeza)
+## Estimated effort (order of magnitude)
 
-| Fase | Conteúdo | Esforço |
+| Fase | Content | Effort |
 |---|---|---|
-| F0 | Inventário DT stock → dtsi skeleton | Semanas |
-| F1 | Boot 4.19 UART/fb + LCM Tokyo | Alto |
-| F2 | Touch + charging + USB | Médio–alto |
-| F3 | Connsys rebuild + Wi‑Fi/BT | Médio (fonte existe) |
+| F0 | Inventory DT stock → dtsi skeleton | Semanas |
+| F1 | Boot 4.19 UART/fb + Tokyo CML | Alto |
+| F2 | Touch + charging + USB | Medium–high |
+| F3 | Connsys rebuild + Wi‑Fi/BT | Medium (source exists) |
 | F4 | GPU KM+UM alinhados | Alto |
 | F5 | Trustonic/FBE | Alto / incerto |
-| F6 | Câmera / RIL | Alto |
+| F6 | Camera / RIL | Alto |
 | F7 | Vendor/LOS 21–24 | Projeto paralelo |
 
-**Total:** projeto de **grande porte** (comparável a bring-up de device novo), não um “cherry-pick de defconfig”.
+**Total:** Large size design** (comparable to new device bring-up), not a defconfig cherry-pick.

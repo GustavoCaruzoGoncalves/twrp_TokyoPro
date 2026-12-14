@@ -1,16 +1,16 @@
 # NEXT-HARDWARE-TEST — 9.18.0-FULL-DEV
 
-**Flash: NÃO autorizado automaticamente.**
+**Flash: NOT automatically authorized. **
 
-Quando houver autorização explícita:
+where there is explicit authorisation:
 
 1. Gates LIVE + backup stock.  
 2. Verificar SHA `fab6f91e…`.  
-3. Flash só recovery; readback.  
-4. Confirmar log: `TokyoPro crypto state=UNENCRYPTED` / `Data: Unencrypted`.  
-5. Confirmar **ausência** de página decrypt.  
-6. Regressão MTP-FULL critérios + reconnect (menos spin).  
+3. Flash only recovers; readback.
+4. Confirm log: `TokyoPro crypto state=UNENCRYPTED` / `Data: Unencrypted`.
+5. Confirm **absence** of decrypt page.
+6. MTP-FULL regression criteria + reconnect (less spin).
 7. ADB + persist RO.  
 8. Rollback stock + PIN.
 
-Não testar FBE unlock / wipe / format.
+Do not test FBE unlock / wipe / format.

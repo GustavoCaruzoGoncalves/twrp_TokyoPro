@@ -12,6 +12,6 @@ Sempre LK: `adb reboot bootloader` → settle ≥12s → `fastboot reboot-recove
 | 1 | 1 | **SIM** | 18432 `d82b0045…` |
 | 2 | 1 | **SIM** | 4096 `fbfe9dd0…` |
 
-TEE props: daemon/swd/km=1; `mc_ret=0`; res4 não observado nestes boots.
+TEE props: daemon/swd/km=1; `mc ret=0`; res4 not observed in these boots.
 
-**Persistência STH2: FAIL**
+**STH2 persistence: FAIL**

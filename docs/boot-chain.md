@@ -1,31 +1,31 @@
 # Boot chain — TokyoPro (TECTOY ON / 5029Y)
 
-## Cadeia típica MediaTek (confirmada por plataforma)
+## MediaTek typical chain (confirmed by platform)
 
 ```
 Power-on → Preloader → LK (lk/lk2) → boot.img OU recovery.img → kernel 4.9 → ramdisk
 ```
 
-No aparelho:
+On the apparatus:
 
 - SoC efetivo: **MT6765** (alias hardware `mt6762` / board `MT6765`).
 - Kernel stock: **4.9**.
-- Boot image **header version 2** (kernel + ramdisk + recovery_dtbo + dtb separados) — comprovado na imagem de referência IvanIsOK.
+- Boot image **header version 2** (kernel + ramdisk + recovery dtbo + separate dtb) — provided in the reference image IvanIsOK.
 - AVB 1.1 presente no dump de props; bootloader reporta `unlocked: yes` em fastbootd.
 
-## Modos de boot relevantes
+## Relevant boot modes
 
-| Modo | Como entrar (típico) | Observação |
+| Mode | How to enter (typical) | Remarks |
 |---|---|---|
-| Sistema | boot normal | Pode ser GSI + vendor stock |
-| fastboot (LK) | Vol− + Power | Expõe mais partições que fastbootd |
-| fastbootd | `adb reboot fastboot` / userspace | `is-userspace:yes`; poucas partições |
-| recovery | Vol+ após reboot / botão recovery | Guia XDA: **evitar** `fastboot reboot recovery` se recovery estiver quebrada |
+| Sistema | normal boot | Pode ser GSI + vendor stock |
+| fastboot (LK) | Vol− + Power | Displays more partitions than fastbootd |
+| fastbootd | `adb reboot fastboot` / userspace | `is-userspace:yes`; few partitions |
+| recovery | Vol+ after reboot / recovery button | Guia XDA: **evitar** `fastboot reboot recovery` se recovery estiver quebrada |
 | BROM / preloader | cabo + teclas / power-off USB | Usado por mtkclient para dump |
 
-## Análise da recovery de referência (IvanIsOK 3.7.1)
+## Analysis of reference recovery (IvanIsOK 3.7.1)
 
-Arquivo: `artifacts/ref_IvanIsOK_twrp371_recovery.img`  
+File: `artifacts/ref IvanIsOK twrp371 recovery.img`
 SHA-256: `eced7064c26f76c999ecb68b005e9611e4c891ff301bae5e13738827bb3dce31`
 
 | Campo | Valor |
@@ -42,38 +42,38 @@ SHA-256: `eced7064c26f76c999ecb68b005e9611e4c891ff301bae5e13738827bb3dce31`
 | dtb_size | 104406 |
 | cmdline | `bootopt=64S3,32N2,64N2 buildvariant=user JRD_VERSION_MARK_R4FAY0Y0CX00 buildvariant=eng` |
 
-## Problemas do device tree antigo deste repositório
+## Old device tree problems from this repository
 
-1. Base Omni **twrp-9.0** — incompatível com o estado real (vendor Q / kernel 4.9 header v2).
-2. `PLATFORM_VERSION` redefinido várias vezes (9.0.0 → 127 → 29).
-3. Usa `Image.gz-dtb` (DTB anexado) **e** `BOARD_BOOTIMG_HEADER_VERSION := 2` + DTBO — modelo híbrido inconsistente com a árvore moderna IvanIsOK (`kernel` + `dtb.img` + `dtbo.img`).
+1. Omni base **twrp-9.0** — incompatible with real state (winder Q/ kernel 4.9 header v2).
+2. ‘PLATFORM VERSION’ redefined several times (9.0.0 → 127 → 29).
+3. Use `Image.gz-dtb` (DTB attached) ** and** `BOARD BOOTIMG HEADER VERSION := 2` + DTBO — hybrid model inconsistent with the modern tree IvanIsOK (`kernel` + `dtb.img` + `dtbo.img``).
 4. `BOARD_BUILD_SYSTEM_ROOT_IMAGE := true` provavelmente incorreto para dynamic partitions Android 10.
 5. Declara recovery no fstab, mas o build antigo assume fluxo Omni 9.
-6. `system.prop` é dump bruto de getprop (inclui GSI Android 14), inadequado como props de recovery.
+6. `system. prop` is raw getprop dump (includes GSI Android 14), inadequate as recovery props.
 
-## Estratégia de boot para testes
+## Boot strategy for testing
 
-1. Preferir `fastboot boot recovery.img` **no bootloader LK** (não assume suporte; testar).
-2. Se `boot` temporário falhar, só então considerar flash em `recovery` **após backup**.
-3. Não gravar `preloader`, `lk`, `tee`, `nvram`, `seccfg`, `persist`.
-4. Evitar `fastboot reboot recovery` até haver recovery conhecida boa (lição do incidente 2026-12-11).
+1. Prefer `fastboot boot recovery. img` ** in bootloader LK** (does not take support; test).
+2. If temporary boot fails, only then consider flash in 'recovery' ** After backup**.
+3. Do not record `preloader`, `lk`, `tee`, `nvram`, `seccfg`, `persist`.
+4. Avoid 'fastboot reboot recovery' until there is known recovery good (eliction of incident 2026-12-11).
 
-## Decisão de base TWRP (provisória)
+## Basic Decision TWRP (provisional)
 
 Alinhar com a porta comprovada no mesmo codinome/hardware:
 
-- Manifest: `minimal-manifest-twrp` branch **`twrp-12.1`** (AOSP), não Omni 9.
-- Device tree: evoluir a partir deste repo + referência IvanIsOK (`device/tcl/k62v1_64_bsp`).
+- Manifest: 'minimal-manifest-twrp' branch **`twrp-12.1`** (AOSP), not Omni 9.
+- Device tree: evolve from this repo + reference IvanIsOK (`device/tcl/k62v1 64 bsp`).
 - Kernel: prebuilt do 5029Y (header v2 + dtb/dtbo separados).
 
-## Diferença LK fastboot vs fastbootd (confirmada 2026-12-11)
+## Difference LK fastboot vs fastbootd (confirmed 2026-12-11)
 
 | | Bootloader (LK) | fastbootd (userspace) |
 |---|---|---|
 | `is-userspace` | **no** | yes |
 | `product` | **k62v1_64_bsp** | TokyoPro |
-| `recovery` | **visível** (0x2000000) | não abre |
-| `dtbo`/`vbmeta`/`lk` | visíveis | não |
+| `recovery` | **visible** (0x2000000) | does not open |
+| `dtbo`/`vbmeta`/`lk` | visible | no |
 | `max-download-size` | 0x8000000 (128 MiB) | 0x20000000 (512 MiB) |
 
 Logs: `logs/fastboot-lk-getvar-all.txt` vs `logs/fastboot-getvar-all-*.txt`.

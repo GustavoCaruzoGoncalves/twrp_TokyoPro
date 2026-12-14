@@ -2,14 +2,14 @@
 
 ## Estado L9.6/L9.7
 
-| Item | Resultado |
+| Item | Result |
 |------|-----------|
 | `keymaster_ver=4.x` | OK (VINTF) |
-| Processo KM iniciado | **Não** (bootstrap não chegou a `start trustonic_keymaster`) |
-| Sessão TEE | impossível com TEE HALTED |
-| HIDL registado | não |
-| Operação HAL | não |
+| Processo KM iniciado | ** No** (bootstrap did not reach `start trustonic keymaster`) |
+| TEE Session | impossible with TEE HALTED |
+| HIDL registado | no |
+| Operation HAL | no |
 
-A ausência de HIDL é **consequência** da falha TEE + corrida de bootstrap — não uma falha isolada de Service Manager (`hwservicemanager` estava running).
+The absence of HIDL is **consequence** of TEE failure + bootstrap racing – not an isolated Service Manager failure (`hwservicemanager` was running).
 
-Não forçar versão; não simular HAL.
+Do not force version; do not simulate HAL.

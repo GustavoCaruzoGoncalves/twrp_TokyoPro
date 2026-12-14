@@ -7,7 +7,7 @@
 | `UNKNOWN` | Data: Encryption status unknown | E=0 D=0 FBE=0 |
 | `UNENCRYPTED` | Data: Unencrypted | E=0 D=0 FBE=0 |
 | `ENCRYPTED_LOCKED` | Data: Encrypted — Locked | E=1 D=0 FBE=1 |
-| `ENCRYPTED_DECRYPTED` | Data: Encrypted — Decrypted | E=1 D=1 FBE=1 (só com prova CE; não auto) |
+| `ENCRYPTED_DECRYPTED` | Data: Encrypted — Decrypted | E=1 D=1 FBE=1 (only with EC test; not self) |
 | `DETECTION_ERROR` | Data: Encryption detection error | E=0 D=0 FBE=0 |
 
 ## Regras
@@ -18,16 +18,16 @@
 4. `encryptable=footer` ≠ FBE.  
 5. PIN Android ≠ crypto recovery.  
 6. `UNKNOWN` ≠ `UNENCRYPTED`.  
-7. Contradição (prop encrypted sem markers) → `DETECTION_ERROR`.  
-8. Cada decisão regista `tokyopro.crypto.reasons`.
+7. Contradiction (prop encrypted without marketers) → `DETECTION ERROR'.
+8. Each decision records 'tokyopro.crypto.reasons'.
 
-## Implementação
+## Implementation
 
 - `TWPartition::Apply_Honest_Crypto_Status()` em `partition.cpp`  
 - Substitui chamada cega a `Set_FBE_Status()` no path mount-ok de `/data`  
-- `Set_Crypto_State()` deixa de forçar `encrypted`  
+- ‘Set Crypto State()’ ceases to force ‘encrypted’
 - Props: `tokyopro.crypto.state`, `tw_crypto_display`  
-- Sem ecrã de senha se `TW_IS_ENCRYPTED=0` / `TW_CRYPTO_PWTYPE=0`  
+- No password screen if `TW IS ENCRYPTED=0` / `TW CRYPTO PWTYPE=0`
 - `tokyopro_fbe_unlock` permanece **REFUSED**
 
 ## Testes offline

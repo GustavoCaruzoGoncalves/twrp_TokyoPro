@@ -1,27 +1,27 @@
-# Validação hardware — TWRP Level 9-prep
+# Hardware validation — TWRP Level 9-prep
 
-**Data:** 2026-12-11 (~17:26–17:30 America/Sao_Paulo)  
+**Date:** 2026-12-11 (~17:26–17:30 America/Sao_Paulo)  
 **Serial:** `EYDYTOAQAYLROBWO` · TECTOY_5029Y · TokyoPro  
 **Imagem:** `builds/experimental/twrp-TokyoPro-LEVEL9-prep.img`  
 **SHA-256:** `5531b6198501fde257bc7dee8b2a3ea8652799c7a0b40a1ef359f66cc9b8d65f`  
 **Logs:** `logs/level9-flash-20261211/`  
 
-## 1. Resultado da instalação
+## 1. Installation result
 
-| Item | Resultado |
+| Item | Result |
 |------|-----------|
-| Pré-checks (serial, hash, size 32 MiB, L6 backup) | OK |
-| Modo | LK fastboot (`is-userspace: no`, `unlocked: yes`) |
+| Pre-checks (serial, hash, size 32 MiB, L6 backup) | OK |
+| Mode | LK fastboot (`is-userspace: no`, `unlocked: yes`) |
 | Comando | `fastboot -s EYDYTOAQAYLROBWO flash recovery …LEVEL9-prep.img` |
 | Fastboot | Sending OKAY / Writing OKAY (1.718 s, exit 0) |
-| Partições tocadas | **somente `recovery`** |
-| `recovery` pós-flash SHA | `5531b619…d65f` (= artefato) |
+| Partitions played | **Recovery only ** |
+| ‘recovery’ post-flash SHA | `5531b619…d65f` (= artefato) |
 | `recovery2` | `b3d2457f…61e6` stock — **intacto** |
-| Wipe/format/userdata | **não executados** |
+| Wipe/format/userdata | **not executed** |
 
 ## 2. Smoke test
 
-| Teste | Resultado |
+| Teste | Result |
 |-------|-----------|
 | Boot recovery | OK (`fastboot reboot recovery`) |
 | `ro.twrp.version` | `3.7.1_12-TokyoPro-level9-prep` |
@@ -30,80 +30,80 @@
 | fb0 + brilho | OK (`/dev/graphics/fb0`, brightness 125) |
 | Touch | OK (`fts_ts`, `mtk-tpd`) |
 | ADB | OK (`recovery`) |
-| USB | `mtp,adb` + funções ffs/mtp/mass_storage |
+| USB | `mtp,adb` + functions ffs/mtp/mass storage |
 | Mapper system/vendor/product/odm | Presentes; mount RO **OK** (stock v4FBP-0) |
 | metadata `md_udc` | Mount RO OK |
-| fstab L6 paths / FBE flags | Preservados |
+| fstab L6 paths / FBE flags | Preserved |
 | Bateria | 79% Charging |
 
 ## 3. Paridade com Level 6
 
-**Sem regressão impeditiva.** UI/ADB/touch/montagens lógicas/fstab/SD-OTG paths equivalentes ou melhores (USB já em `mtp,adb`).  
-Level 9 permanece instalado (rollback L6 **não** necessário).
+* *No preventative regression.**UI/ADB/touch/logical assemblies/fstab/SD-OTG equivalent or better (USB already in `mtp,adb`).
+Level 9 remains installed (rollback L6** not required).
 
-## 4. Serviços Trustonic
+## 4. Trustonic Services
 
-| Serviço | ctl.start | Execução direta | Estado |
+| Service | ctl.start | Direct execution | Estado |
 |---------|-----------|-----------------|--------|
 | `mobicore` (`mcDriverDaemon`) | **Bloqueado** (SELinux label `rootfs`, sem domain transition) | **OK** — processo S; TEE carrega TAs (dmesg) | Parcialmente funcional |
-| `trustonic_tee` | Bloqueado | **Falha linker:** `libhidlmemory.so` not found | Não funcional |
-| `trustonic_teeregistry` | Bloqueado | **Falha linker:** `libhidlmemory.so` not found | Não funcional |
-| `trustonic_keymaster` | Bloqueado | **Falha linker/ABI:** símbolo `PureSoftKeymasterContext` ausente (`libkeymaster4.so` stock vs soft KM TWRP) | Não funcional |
-| `trustonic_gatekeeper` | Bloqueado | Processo **iniciou** (`binder_ioctl`); registro HAL não confirmado via `lshal` | Parcial / incerto |
+| `trustonic_tee` | Bloqueado | **Falha linker:** `libhidlmemory.so` not found | Non-functional |
+| `trustonic_teeregistry` | Bloqueado | **Falha linker:** `libhidlmemory.so` not found | Non-functional |
+| `trustonic_keymaster` | Bloqueado | ** Failure to linker/ABI:** missing 'PureSoftKeymasterContext' symbol (`libkeymaster4. Stock vs soft KM TWRP) | Non-functional |
+| `trustonic_gatekeeper` | Bloqueado | Process **initiated**(`binder ioctl`); HAL record not confirmed via `lshal` | Partial / uncertain |
 
 **Kernel:** threads `tee_log` / `tee_scheduler` / `tee_irq_bh` ativos; `/dev/mobicore*` presentes.  
-**RPMB:** `mcp_cmd: open session: res 4` / ERROR -16 repetido após daemon — investigar no próximo Level (pode impactar KM).
+* *RPMB:** `mcp cmd: open session: res 4` / ERROR -16 repeated after daemon — investigate in the next Level (may impact KM).
 
 **hwservicemanager:** running.
 
 ## 5. Keymaster
 
-- Manifest vendor keymaster: não encontrado → `keymaster_ver=''`
-- HAL Trustonic não sobe (ABI/`libkeymaster4`)
+- Manifest vendor keymaster: not found → `keymaster ver=''``
+- HAL Trustonic does not rise (ABI/`libkeymaster4`)
 - `fscrypt_initialize_systemwide_keys returned fail` (×3)
 
 ## 6. Descriptografia FBE
 
-| Esperado | Resultado |
+| Esperado | Result |
 |----------|-----------|
-| keymaster_ver preenchido | **Não** (`''`) |
-| fscrypt systemwide keys | **Falhou** |
+| keymaster_ver preenchido | ** No** (`'``) |
+| fscrypt systemwide keys | * ♪ Missed ♪ |
 | `ro.crypto.state` | permanece `encrypted` |
-| `twrp mount /data` | Reportou “Mounted” (FS f2fs acessível) mas **sem** decrypt de chaves FBE |
-| Acesso a dados de usuário cifrados | **Não validado / não alcançado** |
-| Format/wipe | **Não** |
+| `twrp mount /data` | Reported “Mounted” (FS f2fs accessible) but ** without** FBE key decrypt |
+| Access to encrypted user data | **Not validated / not achieved** |
+| Format/wipe | ** No** |
 
-Conclusão: **FBE decrypt legítima ainda não funcional.** Causa raiz: stack Keymaster Trustonic incompleta no recovery (libs + SELinux init + possível RPMB).
+Conclusion: ** Legitimate FBE decrypt not yet functional.** Root cause: incomplete Keymaster Trustonic stack in recovery (libs + SELinux init + possible RPMB).
 
 ## 7. MicroSD / OTG
 
-| Item | Resultado |
+| Item | Result |
 |------|-----------|
 | Host mmc1 sysfs | Presente |
-| `mmcblk1` | Ausente — **sem cartão** |
+| `mmcblk1` | Absent — **no card** |
 | Host usb1 sysfs | Presente |
 | `sd*` | Ausente — **sem pendrive** |
-| R/W mídia | **Não testado** (pendente mídia física) |
+| R/W Media | ** Not tested** (depending on physical media) |
 
-## 8. Problemas e pendências
+## 8. Problems and To-dos
 
 1. SELinux: bins vendor no ramdisk como `u:object_r:rootfs:s0` → `ctl.start` recusado mesmo permissive.  
 2. Falta `libhidlmemory.so` (e possivelmente mais HIDL) no ramdisk.  
 3. Incompatibilidade `libkeymaster4.so` stock ↔ soft keymaster TWRP (`PureSoftKeymasterContext`).  
 4. RPMB session errors com daemon ativo.  
-5. `/data/vendor/mcRegistry` inacessível sem decrypt (`Required key not available`) — usar persist tmp OK para teste.  
-6. MicroSD/OTG com mídia física.  
-7. Empacotar policy SELinux / `file_contexts` para serviços Trustonic no próximo build.
+5. `/date/vendor/mcRegistry` inaccessible without decrypt (`Required key not available`) — use persist tmp OK for testing.
+6. MicroSD/OTG with physical media.
+7. Packaging policy SELinux / `file contexts` for services Trustonic on the next build.
 
-## 9. Recomendação próximo Level (L9.1 / L10)
+## 9. Near Recommendation Level (L9.1 / L10)
 
 Priorizar **Keymaster funcional no recovery**, nesta ordem:
 
 1. Incluir `libhidlmemory.so` (+ deps HIDL missing) no ramdisk.  
-2. Resolver ABI keymaster: alinhar `libkeymaster4*.so` / não misturar PureSoft com Trustonic, ou usar apenas stack stock coerente.  
-3. Corrigir labels SELinux (`file_contexts` + domínio recovery) para `ctl.start` funcionar.  
+2. Solve ABI keymaster: align `libkeymaster4*.so`/do not mix PureSoft with Trustonic, or use just coherent stock stack.
+3. Fix SELinux labels (`file contexts` + recovery domain) to work.
 4. Diagnosticar RPMB/open session res 4.  
 5. Retestar FBE **sem wipe**.  
-6. Manter L9-prep como recovery instalado se estável; ou documentar L9.1 experimental sem sobrescrever este artefato.
+6. Keep L9-prep as recovery installed if stable; or document L9.1 experimental without overwriting this artifact.
 
-**Não** avançar features de backup/ZIP sobre `/data` até T3 decrypt (ver Trustonic doc).
+**No** advance backup features/ZIP over `/date` to T3 decrypt (see Trustonic doc).

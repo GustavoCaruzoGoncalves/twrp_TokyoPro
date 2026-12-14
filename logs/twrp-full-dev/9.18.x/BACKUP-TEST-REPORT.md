@@ -2,13 +2,13 @@
 
 Harness: `tests/host_backup_restore_harness.sh`
 
-| Caso | Resultado |
+| Caso | Result |
 |---|---|
 | backup boot/recovery/dtbo/vbmeta | PASS |
 | recusa backup persist | PASS |
 | MANIFEST escrito | PASS |
 | backup selectivo | PASS |
-| compressão roundtrip | PASS |
+| roundtrip compression | PASS |
 
 Parte restore no mesmo harness (ver RESTORE-*).  
-**Backup físico dispositivo: NOT TESTED**
+* * Physical backup device: NOT TESTED**

@@ -2,18 +2,18 @@
 
 Harness: `tests/host_adb_sideload_harness.sh`
 
-| Caso | Resultado |
+| Caso | Result |
 |---|---|
-| Recepção válida + SHA-256 | PASS |
-| Recepção interrompida (partial) | PASS |
-| Sem ficheiro final se interrompido | PASS |
+| Acceptance valid + SHA-256 | PASS |
+| Reception interrupted (partial) | PASS |
+| No end file if interrupted | PASS |
 | Pacote corrompido | PASS |
 | Falha de armazenamento (RO) | PASS |
 | Falha extract truncado | PASS |
 | Disconnect clear | PASS |
 | Reconnect re-receive | PASS |
 | Hand-off installer (sem flash) | PASS |
-| Recusa write partição | PASS |
-| Política ADB preserved | PASS |
+| Refuse write partition | PASS |
+| ADB policy preserved | PASS |
 
 **SUMMARY: 11/11 PASS** (HOST only)

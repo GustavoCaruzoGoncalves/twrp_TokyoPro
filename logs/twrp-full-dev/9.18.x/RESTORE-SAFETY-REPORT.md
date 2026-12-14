@@ -1,11 +1,11 @@
 # RESTORE-SAFETY-REPORT — HOST
 
-| Caso | Resultado |
+| Caso | Result |
 |---|---|
 | incomplete backup | PASS (reject) |
-| hash inválido | PASS (reject) |
+| invalid hash | PASS (reject) |
 | size mismatch | PASS (reject) |
 | persist restore | PASS (reject) |
-| boot validação OK (sem write) | PASS |
+| boot validation OK (no write) | PASS |
 
-Classificação: **PARTIAL** (gates HOST) / **NOT TESTED** HW.
+Classification: **PARTIAL** (HOST gates) / **NOT TESTED** HW.

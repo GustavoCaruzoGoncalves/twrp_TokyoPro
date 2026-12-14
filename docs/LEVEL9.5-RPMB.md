@@ -1,35 +1,35 @@
 # Level 9.5 — RPMB (trilha separada)
 
-## Política
+## Policy
 
-Nenhuma escrita RPMB, nenhum provisionamento, nenhum format nesta etapa. Apenas leitura de logs e nós.
+No RPMB writing, no provisioning, no format at this stage. Just reading logs and us.
 
-## Nó e driver
+## Node and driver
 
 - `/dev/rpmb0` presente (`0666`, major 227).
 - Kernel: `mmcblk0rpmb` 16 MiB; thread `rpmb_open` / `mmcqd/0rpmb`.
 
-## Sequência de erros (boot L9.4)
+## Error sequence (boot L9.4)
 
-| t | MCP / NWd | Interpretação |
+| t | MCP / NWd | Interpretation |
 |--:|-----------|---------------|
 | 4.707 | res **32** / `result(9)` | DOWNGRADE_NOT_AUTHORIZED / INVALID_OPERATION |
 | 6.894+ | res **4** / `result(6)` | NO_MORE_SESSIONS / UNKNOWN |
 | 23+ | daemon not connected | daemon userspace morto |
-| 55.856 (após restart) | `rpmb_gp_open_session mc_ret=0` | **Sessão GP RPMB pode ter sucesso** com daemon estável |
+| 55.856 (after rest) | `rpmb_gp_open_session mc_ret=0` | ** GP RPMB session can succeed** with stable daemon |
 
-## Independência vs Keymaster
+## Independence vs Keymaster
 
-- RPMB e Keymaster partilham o mesmo daemon/driver, mas **falhas não são a mesma sessão**.
-- Após restart: RPMB chegou a `mc_ret=0` enquanto Keymaster **continuou** res 4.
-- Portanto **não** se deve atribuir automaticamente a falha FBE/Keymaster ao RPMB.
+- RPMB and Keymaster share the same daemon/driver, but **failures are not the same session**.
+- After restoration: RPMB reached `mc ret=0` while Keymaster ** continued** res 4.
+- Therefore **no** the FBE/Keymaster failure should be automatically assigned to the RPMB.
 
-## Relação com persist/auth
+## Relationship with persist/auth
 
-A primeira falha RPMB (res 32) ocorre no mesmo ambiente sem persist real / sem authtokcont. É plausível que o caminho de open session GP do RPMB também dependa do estado de containers no SWd alinhado ao Store/auth do aparelho — evidência favorável à hipótese persist, **sem** provar que RPMB seja a causa do KM.
+The first RPMB failure (res 32) occurs in the same environment without real persist / without authtokcont. It is plausible that the open session GP path of the RPMB also depends on the container state in the SWd aligned to the Store/auth of the device — evidence favorable to the hypothesis persist, **without** proving that RPMB is the cause of KM.
 
-## O que não fazer
+## What not to do
 
-- Não interpretar `result(6)` como “RPMB corrompido” sem mais dados.
-- Não escrever chaves ou “reparar” RPMB para “testar”.
-- Não limpar userdata para contornar FBE.
+- Do not interpret `result(6)` as "corrupted RMB" without more data.
+- Do not write keys or “repair” RPMB to “test”.
+- Do not clean userdata to bypass FBE.

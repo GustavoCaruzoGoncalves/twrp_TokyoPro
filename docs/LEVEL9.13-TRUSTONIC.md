@@ -6,10 +6,10 @@
 |------|------:|------|
 | `tokyopro.tee.bootstrap` | 1 | script concluiu starts |
 | `tokyopro.tee.daemon` | 1 | `init.svc.mobicore=running` |
-| `tokyopro.tee.swd` | **0** | não reivindicado |
-| `tokyopro.tee.km` | **0** | não reivindicado |
+| `tokyopro.tee.swd` | **0** | not claimed |
+| `tokyopro.tee.km` | **0** | not claimed |
 
-## Serviços
+## Services
 
 `mobicore`, `trustonic_tee`, `teeregistry`, `keymaster`, `gatekeeper` — iniciados.  
 KM/GK/daemon ficaram em **D** `mcp_open_session` (bloqueados no MCP).
@@ -26,7 +26,7 @@ KM/GK/daemon ficaram em **D** `mcp_open_session` (bloqueados no MCP).
 | 5.76 | `Mounting partition 1…` → **Partition 1 is corrupted** |
 | 5.76 | **Formatting partition 1…** → **failed to format** |
 | 5.76 | MCP **res 32** |
-| 6.73 | `admin_release` (1ª instância) |
+| 6.73 | `admin release` (1st instance) |
 | 9.69 | novo `admin_open` |
 | 9.77 | `Mounting partition 1…` (hang) |
 | 19.9–60 | `wait_mcp_notification` 10s…**50s** |
@@ -34,8 +34,8 @@ KM/GK/daemon ficaram em **D** `mcp_open_session` (bloqueados no MCP).
 
 ## Kinibi KM4
 
-Serviço HIDL **processo presente**, mas **não operacional** (preso em MCP; `tee.km=0`). Sem registo útil tipo vold Kinibi.
+HIDL Service ** present process**, but ** non-operational** (locked in MCP; `tee.km=0`). No useful record like vold Kinibi.
 
-## Persist após format attempt
+## Persist after format attempt
 
-Mount ainda **RO**; SHA Store **igual** → format SWd **não** escreveu no host (bloqueado por RO ou falhou antes).
+Mount still **RO**; SHA Store **equal** → SWd format **not written on the host (blocked by RO or failed before).

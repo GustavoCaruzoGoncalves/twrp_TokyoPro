@@ -1,23 +1,23 @@
-# Level 9.16 — Próximos passos (L9.17)
+# Level 9.16 — Next steps (L9.17)
 
-## Prioridade 1 — Persistência STH2 partition 1
+## Priority 1 — STH2 partition persistence 1
 
-Todo boot: mount falha → **format sucesso** → Store reescrito.  
-Investigar sem mudar `-r`/`--P1` às cegas:
+Every boot: mount fails → **format success** → Store rewritten.
+Investigating without changing `-r`/`-P1` blindly:
 
-- sync/flush pós-format;
+- post-format sync/flush;
 - ordem mount RW vs daemon vs kernel `tee_log`;
-- se Store 4096 vs 18432 é montável;
-- comparação com Android stock (mesmo Store).
+- if Store 4096 vs 18432 is mountable;
+- comparison with Android stock (same Store).
 
 ## Prioridade 2 — FBE CE
 
-- Testar UI de credencial com PIN/padrão do proprietário (auth explícita);
-- Distinguir DE já acessível vs CE.
+- Test UI of credentials with PIN/owner's standard (explicit auth);
+- Distinguishing EN already accessible vs EC.
 
-## Prioridade 3 — KM operação não destrutiva
+## Priority 3 — KM non-destructive operation
 
-- Trazer `lshal` ou cliente HIDL mínimo de **consulta**;
+- Bring `lshal` or minimum HIDL client of **consult**;
 - Provar getHardwareInfo / properties sem gerar chaves.
 
 ## Prioridade 4 — Hygiene
@@ -25,4 +25,4 @@ Investigar sem mudar `-r`/`--P1` às cegas:
 - Desabilitar/isolar `keystore2` crash-loop na recovery;
 - Padronizar reboot de teste: sempre LK `reboot-recovery` + settle.
 
-**Não** criar build novo só por nomenclatura. Nova experimental só com correção mínima do reformat STH2.
+* * No** create new build by nomenclature only. New trial only with minimal correction of the STH2 reformat.

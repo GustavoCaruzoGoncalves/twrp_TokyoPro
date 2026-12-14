@@ -1,31 +1,31 @@
-# Relatório de migração — Windows/WSL2 → Linux Mint
+# Migration Report — Windows/WSL2 → Linux Mint
 
-**Data:** 2026-12-11  
-**Objetivo:** Mint nativo (ext4) como ambiente principal. Sem flash, sem apagar origem.
+**Date:** 2026-12-11  
+**Objective:** Native Mint (ext4) as main environment. No flash, no erase source.
 
-## Fontes
+## Sources
 
-| Origem Windows/WSL | Montagem Mint | Destino nativo |
+| Origin Windows/WSL | Mint mount | Native Destination |
 |---|---|---|
 | `C:\Users\...\Documents\twrp_TokyoPro` | `/media/gustavo/WindowsC/.../twrp_TokyoPro` | `~/android/twrp_TokyoPro` |
 | `D:\TWRP-TokyoPro\firmware_stock\5029Y-...` | `/media/gustavo/SSD NVME/TWRP-TokyoPro/firmware_stock/...` | `~/firmware/5029Y-GB7TBRF2_4FBPTYP0` |
 | `D:\TWRP-TokyoPro\backups\` | `.../backups/` | `~/android/device_dumps` |
-| `\\wsl$\Ubuntu\home\twrp\android` | VHDX em `AppData/Local/wsl/.../ext4.vhdx` (50 GiB) | Sync fresco em `~/android/twrp-src` (+ cópia VHDX se necessário) |
+| `\\wsl$\Ubuntu\home\twrp\android` | VHDX at `AppData/Local/wsl/.../ext4.vhdx` (50 GiB) | Fresh Sync on `~/android/twrp-src` (+ copy VHDX if needed) |
 
-## O que foi migrado
+## What has been migrated
 
 | Item | Status |
 |------|--------|
-| Repositório Git completo (`.git`, branches, working tree) | Copiado via `rsync -aH` |
-| Branch `develop/twrp-bringup` @ `ff6a904` | Preservada |
-| Alterações não commitadas (~120 entradas dirty) | Preservadas — **sem** reset/clean/checkout destrutivo |
-| Builds Level 5–8 | Em `builds/` / `builds/experimental/` |
-| Docs, scripts, artifacts, recovery tree | Preservados |
-| Firmware FOTA 31 arquivos / ~5,01 GiB | Copiado e validado |
-| Backup `TokyoPro_20261211-124527` | Copiado e validado |
-| Ambiente Windows/WSL/NTFS | **Intacto** (não apagado) |
+| Full Git Repository (`.git`, branches, working tree) | Copied via `rsync -aH` |
+| Branch `develop/twrp-bringup` @ `ff6a904` | Preserved |
+| Uncommitted changes (~120 dirty entries) | Preserved — without** reset/clean/destructive checkout |
+| Builds Level 5–8 | In `builds/` / `builds/experimental/` |
+| Docs, scripts, artifacts, recovery tree | Preserved |
+| Firmware FOTA 31 files / ~5,01 GiB | Copied and validated |
+| Backup `TokyoPro_20261211-124527` | Copied and validated |
+| Ambiente Windows/WSL/NTFS | **Intact** (not deleted) |
 
-## Git (pós-migração)
+## Git (post-migration)
 
 ```
 HEAD: ff6a90404a29779c65af715e4885f84f73d21101
@@ -35,47 +35,47 @@ tags: (nenhuma)
 dirty: sim (modificados + untracked: docs, builds, scripts, Trustonic Level 8, …)
 ```
 
-Nenhum commit ou push foi feito nesta migração.
+No commit or push was made in this migration.
 
 ## Firmware
 
 - Path Mint: `~/firmware/5029Y-GB7TBRF2_4FBPTYP0`
 - Manifesto independente: `~/android/logs/firmware-SHA256SUMS-mint-20261211.txt`
-- Comparação com `SHA256SUMS.txt` (UTF-16): **18/19 OK**; único mismatch: `manifest.json` (metadado JSON, não imagem)
+- Comparison with `SHA256SUMS.txt` (UTF-16): **18/19 OK**; single mismatch: `manifest.json` (JSON, not image)
 - Cross-check docs: boot/recovery/vendor/system/product/oem **OK**
 - Level 8 img: SHA `56f58bc918e3708a5fc3265f6b65ea89783f7ae14d6afa94e156abfb726f34af` **OK**
 
-## Árvore Android TWRP
+## Android Tree TWRP
 
-- Árvore parcial em `D:\...\android` (~1,5 GiB) **não** usada como base de build.
-- Política: `repo sync` limpo em `~/android/twrp-src` (ext4).
-- VHDX WSL: cópia/reparo em workspace Mint quando necessário; original não alterado preferencialmente.
+- Partial tree in 'D:\...\android' (~1,5 GiB) ** Not used as build base.
+- Policy: `repo sync` cleaned in `~/android/twrp-src` (ext4).
+- VHDX WSL: copy/repair in workspace Mint when necessary; original not preferably changed.
 
 ## Scripts adaptados
 
-- `twrp-build.sh` → paths Mint (`~/android/twrp-src`, saída `builds/mint-repro/`)
+- `twrp-build.sh` → paths Mint (`~/android/twrp-src`, output `builds/mint-repro/`)
 - `scripts/build-recovery-mint.sh` → build nativo sem sobrescrever L5–L8
 - `scripts/setup-mint-build-env.sh` → bootstrap apt + env
 - `scripts/validate-firmware-mint.sh` → integridade SHA-256
-- `~/android/env-tokyopro.sh` → variáveis de ambiente
+- `~/android/env-tokyopro.sh` → environment variables
 
-## Pendências de migração
+## Migration trends
 
-1. Reabrir o Cursor em `~/android/twrp_TokyoPro` (workspace canônico ext4).
+1. Reopen Cursor in `~/android/twrp TokyoPro` (ext4 canonical workspace).
 2. Concluir `repo sync` + rebuild Level 8 em `builds/mint-repro/`.
-3. Extrair do VHDX WSL apenas artefatos úteis (`out/`, logs) se ainda não cobertos pelo sync.
-4. Manter NTFS como cold storage até validação completa do rebuild.
+3. Extract from VHDX WSL only useful artifacts (`out/`, logs) if not yet covered by sync.
+4. Keep NTFS as cold storage until complete rebuild validation.
 
-## Critério de sucesso (estado)
+## Success criterion (state)
 
-| Critério | Estado |
+| Criteria | Estado |
 |----------|--------|
 | Workspace em ext4 | Sim |
-| Git + dirty preservados | Sim |
-| Firmware completo + hashes | Sim |
-| Dependências host | Sim |
+| Git + dirty preserved | Sim |
+| Full Firmware + hashes | Sim |
+| Host dependencies | Sim |
 | Rebuild TWRP no Mint | **OK** — `builds/mint-repro/…level8-mint-repro.img` (12:43, 32 MiB) |
-| Flash | **Não executado** (correto) |
+| Flash | **Not executed** (correct) |
 
 ## Rebuild Mint vs Level 8
 
@@ -83,7 +83,7 @@ Nenhum commit ou push foi feito nesta migração.
 |--|--|--|
 | Tamanho | 33554432 | 33554432 |
 | SHA-256 | `56f58bc9…34af` | `e8e03f06…19d6` |
-| bootimg/cmdline | idênticos em `file(1)` | idem |
-| Flash | não | não |
+| bootimg/cmdline | identical in `file(1)` | idem |
+| Flash | no | no |
 
-Hash diferente é esperado (sync limpo + host diferente + sem ccache). Original preservado.
+Different hash is expected (clean sync + different host + no ccache). Original preserved.

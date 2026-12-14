@@ -1,129 +1,129 @@
-# Roadmap — kernel 4.19 no TokyoPro (referência ellis)
+# Roadmap — kernel 4.19 on TokyoPro (ellis reference)
 
-**Data:** 2026-12-11  
-**Escopo:** planejamento de pesquisa/engenharia. **Não** compilar/instalar Image experimental no aparelho nesta fase.  
-**Workspace pesquisa:** `~/android/research/kernel-419-ellis/`  
+**Date:** 2026-12-11  
+**Scope:** research/engineering planning. ** No** compile/install experimental Image on the device at this stage.  
+**Workspace research:** `~/android/research/kernel-419-ellis/`
 **Docs:** `ELLIS-KERNEL-ANALYSIS.md`, `MT6765-KERNEL-419-PORTABILITY.md`
 
 ---
 
-## Conclusões objetivas
+## Objective conclusions
 
-### 1. O kernel 4.19 do ellis é tecnicamente aproveitável?
+### 1. Is ellis kernel 4.19 technically usable?
 
-**Sim, como base de BSP** — não como Image/DT drop-in.
+**Yes, as BSP base** — not as Image/DT drop-in.
 
-**Fatos:** mesmo SoC MT6765, PowerVR, Trustonic no tree, gen4m in-tree, defconfig/DTS `k62v1_64_bsp` presentes, produto oficial até LOS 24.0.
+**Facts: ** Even SoC MT6765, PowerVR, Trustonic no tree, gen4m in-tree, defconfig/DTS `k62v1 64 bsp` present, official product up to LOS 24.0.
 
-### 2. Qual parte da árvore pode ser reutilizada?
+### 2. What part of the tree can be reused?
 
-| Reutilizável | Não reutilizar direto |
+| Reusable | Do not reuse direct |
 |---|---|
 | `android_kernel_motorola_mt6765` core MT6765 | `ellis.config` / overlays Mot |
-| Connsys **fonte** gen4m/WMT/BT/GPS/FM | Vendor blobs Mot no lugar do TCL |
+| Connsys**source**gen4m/WMT/BT/GPS/FM | Vendor blobs Mot no lugar do TCL |
 | GPU KM path `gpu_rgx` (doma→m1.13) | Assumir UM TCL m1.9 |
-| GUD Trustonic + padrões KM 4.1 (como referência) | tee.img / versão 410 sem validação |
+| GUD Trustonic + KM 4.1 standards (as reference) | tee.img / version 410 without validation |
 | Infra build LLVM (`TARGET_KERNEL_NO_GCC`) | BoardConfig A/B recovery-as-boot |
 | Ideias de `motorola/base_defconfig` (COMBO_6765, MT6357, TEE) | LCM/touch/camera Mot |
 
-Método recomendado: **(estratégia 2)** partir do tree + `k62v1`/`base` configs, criar **`tokyopro.config` + DTS Tokyo**, usando ellis só como prova e checklist.
+Recommended method: **(strategy 2)**from tree + `k62v1`/`base` configs, create **`tokyopro. config` + DTS Tokyo**, using ellis only as proof and checklist.
 
-### 3. Quais drivers são incompatíveis?
+### 3. Which drivers are incompatible?
 
 - **LCM** Tokyo (`tokyo_ft8006*`, `ili9881h/82n`) — ausentes no tree.  
 - **Touch Focaltech `fts_ts`** — ellis usa Himax/Ilitek/NT36.  
 - **Imgsensor** TCL vs Mot — listas disjuntas.  
 - **GPU userspace m1.9** vs KM **m1.13** do tree.  
 - **Trustonic 410** stock vs driver/default **500** / KM 4.1 Mot.  
-- **`.ko` Connsys 4.9** — incompatíveis com 4.19 (rebuild obrigatório).  
+- **`.ko` Connsys 4.9** — incompatible with 4.19 (rebuild mandatory).  
 - **Fingerprints / sensores / audio board** — DT e blobs board-specific.
 
-### 4. Existe fonte suficiente para reconstruir os drivers?
+### 4. Is there enough source to rebuild the drivers?
 
-| Peça | Fonte suficiente? |
+| Ask. | Enough source? |
 |---|---|
 | Kernel SoC + Connsys gen4m + GPU KM m1.13 + Trustonic GUD | **Sim** (repo Lineage) |
-| LCM / touch / camera Tokyo | **Não** no tree ellis — precisa GPL TCL, port do 4.9 OEM, ou engenharia a partir do DTB/IKCONFIG |
+| LCM / touch / camera Tokyo | **No** on tree ellis — precise GPL TCL, 4.9 OEM port, or engineering from DTB/IKCONFIG |
 | UM PowerVR casado com m1.13 | Extract Mot/ellis **ou** outro DDK; TCL m1.9 insuficiente |
-| tee firmware 410 | Binário stock; alinhamento com GUD novo **incerto** |
+| tee firmware 410 | Stock torque; alignment with new GUD**incorrect** |
 
-### 5. Quanto trabalho seria necessário?
+### 5. How much work would it take?
 
-**Bring-up completo de device:** alto / multi-fase (ver estimativa em `MT6765-KERNEL-419-PORTABILITY.md`).  
-Não é atalho em relação a “só trocar system para A15”; é o **pré-requisito pesado** para teto tipo ellis.
+**Bring-up full device: ** High/multi-phase (see estimate at 'MT6765-KERNEL-419-PORTABILITY.md').  
+It is not a shortcut to “just switch system to A15”; it is the ** heavy prerequisite** for roof type ellis.
 
-### 6. É mais viável portar o ellis ou construir sobre outra base MediaTek?
+### 6. Is it more feasible to carry the ellis or build on another MediaTek base?
 
-**Construir sobre a mesma árvore MediaTek 4.19 (repo Lineage), sem herdar board Mot** — é o caminho mais limpo.  
+**Build on the same tree MediaTek 4.19 (repo Lineage), without inheriting board Mot** — is the cleanest way.  
 
 Alternativas:
 
-- Samsung `gta7lite` 4.19.325: também PowerVR/MT6765, mas Keymaster Samsung (pior para Trustonic).  
-- Ficar no 4.9 + backports: bloqueado pela **falta de fonte OEM** TokyoPro.
+- Samsung `gta7lite` 4.19.325: also PowerVR/MT6765, but Samsung Keymaster (worse for Trustonic).  
+- Stay at 4.9 + backports: blocked by the OEM** Lack of source TokyoPro.
 
-**ellis** permanece a **melhor prova de conceito** e fonte de configs Trustonic+PVR+gen4m.
+**ellis** remains the best proof of concept** and source of configs Trustonic+PVR+gen4m.
 
-### 7. O port permitiria Android 15/16 de maneira sustentável?
+### 7. Would the port allow Android 15/16 in a sustainable way?
 
-| Versão | Com 4.19 port maduro + vendor adequado | Só 4.19 + vendor A10 |
+| Version | Com 4.19 port maduro + vendor adequado | Only 4.19 + Seller A10 |
 |---|---|---|
-| **15 (LOS 22)** | **Sim, sustentável em tese** (precedente família MT6765; política LOS aceita 4.19) | Frágil |
-| **16 (LOS 23)** | **Possível** se eBPF/features do tree atenderem exigência LOS; oficialidade depende da Charter | Não |
-| **17 (LOS 24)** | **Há precedente** (ellis); exige vendor/HALs modernos, não só kernel | Não |
+| **15 (LOS 22)** | **Yes, sustainable in thesis** (precedent family MT6765; LOS policy accepts 4.19) | Fragile |
+| **16 (LOS 23)** | ** Possible** if eBPF/tree features meet LOS requirement; officiality depends on Charter | No, no, no. |
+| **17 (LOS 24)** | **There is precedent** (ellis); requires modern vendor/HALs, not only kernel | No, no, no. |
 
-Kernel 4.19 **remove o bloqueio estrutural** que o 4.9.190 impõe à linha A15+ oficial; **não** elimina Trustonic, GPU UM, câmera, RIL nem o trabalho de vendor.
+Kernel 4.19 **removes the structural block** that 4.9.190 imposes on official A15+ line; It eliminates Trustonic, GPU UM, camera, RIL or the work of vendor.
 
 ---
 
 ## Roadmap proposto (sem flash)
 
-### Etapa R1 — Inventário (agora / contínuo)
+### Step R1 — Inventory (now / continuous)
 
 - [x] Clonar kernel + DT ellis  
 - [x] Mapear defconfig / GPU / TEE / gen4m / k62v1  
-- [ ] Extrair do DTB/DTBO/IKCONFIG TokyoPro: pinmux touch, LCM name, regulators → rascunho `tokyopro.dtsi` **só em research/**  
+- [ ] Extract from DTB/DTBO/IKCONFIG TokyoPro: pinmux touch, LCM name, regulators → draft `tokyopro. dtsi` **Research/ only**  
 - [ ] Diff `motorola/base_defconfig` × `/proc/config.gz` TokyoPro (script)
 
-### Etapa R2 — Árvore de trabalho (research only)
+### Step R2 — Work Tree (research only)
 
 - Fork local de `kernel_motorola_mt6765` → branch `tokyopro-wip`  
 - Adicionar `arch/arm64/configs/motorola/tokyopro.config` (LCM/touch/cam placeholders)  
-- **Não** gerar boot.img para o aparelho até autorização explícita
+- * *No**genrate boot.img for the device until explicit authorisation
 
-### Etapa R3 — Decisão go/no-go
+### Step R3 — Go/no-go decision
 
-Critérios para investir em bring-up real:
+Criteria for investing in real ring-up:
 
-1. Plano concreto para LCM+fts (fonte ou port).  
-2. Estratégia PVR UM (Mot vs outro).  
-3. Estratégia Trustonic 410 (manter tee stock vs upgrade).  
-4. Aceitar que vendor A10 não basta para A16/A17.
+1. Concrete plan for LCM+fts (source or port).  
+2. PVR ONE strategy (Mot vs. other).  
+3. Trustonic Strategy 410 (keep tee stock vs upgrade).  
+4. Accepting that seller A10 is not enough for A16/A17.
 
 ### Etapa R4 — Produto Android (paralelo)
 
 Enquanto R1–R3: **ROM A11–A13 no kernel 4.9 stock** (`REVISED-ANDROID-CEILING.md`).  
-4.19 é **trilha de teto**, não bloqueio da primeira ROM.
+4.19 is **ceiling rail**, not blockage of the first ROM.
 
 ---
 
-## Separação fato / hipótese / sem comprovação
+## Separation fact / hypothesis / no proof
 
-| Tipo | Conteúdo |
+| Tipo | Content |
 |---|---|
 | **Fato** | ellis = MT6765 + PowerVR + Trustonic tree + gen4m + LOS 24.0 + kernel 4.19.325 |
-| **Fato** | Tree contém `k62v1_64_bsp_defconfig` / `.dts` |
+| **Fato** | Tree contains `k62v1 64 bsp defconfig` / `.dts` |
 | **Fato** | GPU build `doma` → m1.13; TokyoPro stock = m1.9 |
 | **Fato** | LCM/touch/camera ellis ≠ TokyoPro |
-| **Hipótese** | Port 4.19 + vendor novo → A15 sustentável no TokyoPro |
-| **Hipótese** | tee.img 410 opera com GUD do tree 4.19 |
-| **Sem comprovação** | Image 4.19 já boota display TokyoPro |
-| **Sem comprovação** | Blobs PVR Mot funcionam bit-a-bit no GE8320 TCL |
+| **Hypothesis** | Port 4.19 + new vendor → Sustainable A15 at TokyoPro |
+| **Hypothesis** | tee.img 410 opera com GUD do tree 4.19 |
+| * * No proof * | Image 4.19 already boota display TokyoPro |
+| * * No proof * | Blobs PVR Mot funcionam bit-a-bit no GE8320 TCL |
 
 ---
 
 ## Resposta operacional
 
-- **Aproveitável:** sim, como **base**.  
-- **Próximo passo útil:** inventário DT TokyoPro → `tokyopro.config` no research tree.  
-- **Não fazer agora:** flash de kernel 4.19, misturar vendor Mot, abandonar trilha A12 no 4.9.  
-- **Teto se o port madurar:** Android **15** sustentável como meta realista; **16/17** alinhados ao precedente ellis **somente** com vendor/HALs à altura.
+- **Approvable: ** Yes, as base**.  
+- **Next useful step: ** inventory DT TokyoPro → `tokyopro. config` no search tree.  
+- **Do not do it now: ** kernel flash 4.19, mix vendor Mot, abandon track A12 on 4.9.  
+- **Ceiling if the port matures:** Android **15** sustainable as a realistic goal; **16/17** aligned with the previous ellis **only with vendor/HALs to the height.

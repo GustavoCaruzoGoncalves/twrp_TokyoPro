@@ -1,33 +1,33 @@
 # Level 9.8 — Auditoria persist (stock)
 
-## Montagem efetiva (stock, observação)
+## Effective assembly (stock, observation)
 
 | Campo | Valor |
 |-------|-------|
-| Física | `mmcblk0p22` / `by-name/persist` |
+| Physics | `mmcblk0p22` / `by-name/persist` |
 | Mount | `/mnt/vendor/persist` |
 | FS | ext4 |
-| Opções | **`rw`**,seclabel,nosuid,nodev,noatime,nodelalloc,noauto_da_alloc,commit=1 |
-| tctpersist | `mmcblk0p9` → `/mnt/tctpersist` (também rw) |
+| Options | **`rw`**,seclabel,nosuid,nodev,noatime,nodelalloc,noauto_da_alloc,commit=1 |
+| tctpersist | `mmcblk0p9` → `/mnt/tctpersist` (also rw) |
 
-## Conteúdo (limitação shell)
+## Content (shell limit)
 
 `ls`/`sha256sum`/`stat` em `/mnt/vendor/persist/**` → **Permission denied** (SELinux `shell` vs `mobicore_data_file` / dirs 0771 system).
 
-Referência RO prévia (TWRP L9.5/9.6, root recovery):
+Prior RO reference (TWRP L9.5/9.6, root recovery):
 
-| Ficheiro | Bytes | SHA-256 |
+| File | Bytes | SHA-256 |
 |----------|------:|---------|
 | `mcRegistry/Store_1.tf` | 18432 | `d63acfae12d4e9040ecf0628090abcb7cf67f7f963c4f386a9c3a136a8ecd0fe` |
-| `backup/00000000.authtokcont` | 152 | (tamanho validado; hash não exigido no gate L9.6) |
-| `mcRegistry/failure_records.dat` | 372 | presente na inspeção RO |
+| `backup/00000000.authtokcont` | 152 | (validated size; hash not required on L9.6 gate) |
+| `mcRegistry/failure_records.dat` | 372 | present in RO inspection |
 
 ## Stock vs TWRP
 
 | | Stock | TWRP L9.6 |
 |--|-------|-----------|
-| Opções | **RW** | **RO** |
-| Partição | mesma `p22` | mesma |
+| Options | **RW** | **RO** |
+| Partition | mesma `p22` | mesma |
 | Gate | n/a (fstab first_stage) | `tokyopro.persist.ready` |
 
-**Não** se alterou persist nesta etapa.
+** No** has changed persist at this stage.

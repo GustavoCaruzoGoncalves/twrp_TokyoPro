@@ -1,18 +1,18 @@
-# Pesquisa Android 16 / LineageOS 23 em dispositivos antigos
+# Android Search 16 / LineageOS 23 on old devices
 
-**Data:** 2026-12-11  
-**Pergunta:** alguém chegou a Android 16 com hardware/kernel antigo de forma verificável? Como?
+**Date:** 2026-12-11  
+**Question:** Has anyone reached Android 16 with old hardware/kernel verifiable? How?
 
 ---
 
 ## Resposta curta
 
-| Pergunta | Resposta baseada em evidência |
+| Pergunta | Evidence-based response |
 |---|---|
-| Existe MT6765 com LOS 23 / Android 16? | **Não encontrado** com kernel 4.9. MT6765 oficial (**ellis**) está em **LOS 24.0**, porém com kernel **4.19**. |
-| Existe MediaTek 4.9 em Android 16? | **Nenhum precedente verificável** nesta pesquisa. |
-| Existe *algum* 4.9 em Android 16? | **Sim** — Pixel 3a (`sargo`), Qualcomm, **não oficial**, código publicado. |
-| LineageOS oficial permite 4.9 em A16? | **Não** — só até **22.2**; 23+ exige eBPF ~5.4-equivalent. |
+| Existe MT6765 com LOS 23 / Android 16? | **Not found** with kernel 4.9. MT6765 official (**ellis**) is in **Los 24.0**, but with kernel **4.19**. |
+| Existe MediaTek 4.9 em Android 16? | * *No verifiable precedent** in this research. |
+| Existe *algum* 4.9 em Android 16? | **Yes** — Pixel 3a (`sargo`), Qualcomm, **unofficial**, published code. |
+| LineageOS oficial permite 4.9 em A16? | ** No** — only up to **22.2**; 23+ requires eBPF ~5.4-equivalent. |
 
 ---
 
@@ -25,58 +25,58 @@
 | 1 | Modelo | Google Pixel 3a (`sargo`) |
 | 2 | SoC | Qualcomm SDM670 |
 | 3 | Kernel | **4.9.337** (tree msm-4.9 com backports) |
-| 4 | Vendor | Blobs alinhados a **lineage-22.2** (não GSI pura) |
-| 5 | Android original | até 12 Google |
+| 4 | Vendor | Blobs aligned to **lineage-22.2** (not pure GSI) |
+| 5 | Android original | up to 12 Google |
 | 6 | Device tree | [xbill9/android_device_google_bonito](https://github.com/xbill9/android_device_google_bonito) (bonito/sargo family) |
 | 7 | Kernel | [xbill9/android_kernel_google_msm-4.9](https://github.com/xbill9/android_kernel_google_msm-4.9) tag `lineage-23.2-sargo-20261021` |
-| 8 | GSI vs ROM | **ROM específica** Lineage 23.2 |
-| 9 | Kernel atualizado? | Mesma **major 4.9**, com backports (não GKI 5.10+) |
+| 8 | GSI vs ROM | **Specific ROM** Lineage 23.2 |
+| 9 | Kernel atualizado? | Same ** Major 4.9**, with backports (not GKI 5.10+) |
 | 10 | Backports | Sim — documentados |
 | 11 | HALs adaptadas | DT/netd/camera fixes; vendor 22.2 reutilizado |
-| 12 | O que falta | Calls, data, BT, audio, GPS, NFC, FP **não testados** no write-up |
-| 13 | Diário? | Autor recomenda **22.2** para uso diário; 23.2 = spare/experimental |
+| 12 | O que falta | Calls, date, BT, audio, GPS, NFC, FP**not tested** in write-up |
+| 13 | Journal? | Author recommends **22.2** for daily use; 23.2 = spare/experimental |
 
-Fontes:
+Sources:
 
 - https://dev.to/gde/android-16-on-a-49-kernel-lineageos-232-on-the-pixel-3a-5e79  
 - https://github.com/xbill9/android_kernel_google_msm-4.9/releases/tag/lineage-23.2-sargo-20261021  
-- Wiki oficial sargo: oficial **só até 22.2**
+- Official wiki sargo: official ** Only up to 22.2**
 
 ### Bloqueios A16 que o autor encontrou no 4.9
 
 1. **`MADV_WIPEONFORK`** (userspace A16 ↔ kernel; flag desde Linux 4.14 → backport).  
-2. **Formato / checagem SELinux** incompatível até ajustar policy/kernel path.  
-3. **Opção de mount cgroup** exigida pelo init/netd moderno.
+2. **Format / check SELinux** incompatible until adjustment policy/kernel path.  
+3. **Option of mount cgroup** required by modern init/netd.
 
-Adicionalmente: BPF já estava backported ~nível 5.4 nesse tree (trabalho anterior) — alinhado à exigência LOS de eBPF.
+In addition: BPF was already backported ~level 5.4 in this tree (previous work) — aligned with the LOS requirement of eBPF.
 
-### Diferenciação de qualidade (sargo 23.2)
+### Quality differentiation (sarch 23.2)
 
 | Camada | Estado reportado |
 |---|---|
 | Boot | ✓ SELinux enforcing, slot successful |
 | Framework | ✓ sobe |
 | HALs core (Wi‑Fi, cameras) | ✓ testados no write-up |
-| Rádio / BT / áudio / GPS | ⚠ não testados |
-| Uso diário | ✗ não recomendado pelo autor vs 22.2 |
+| Radio / BT / audio / GPS |  |
+| Daily use |  |
 
-**Tipo de evidência:** confirmada (código + release + artigo técnico). **Não** transferível 1:1 ao MTK.
+**Type of evidence:** confirmed (code + release + technical article). **No**transferable 1:1 to MTK.
 
 ---
 
 ## Caso 2 — Motorola ellis MT6765 em LOS 24.0 (Android 17)
 
-Não é Android 16-on-4.9; é o **teto oficial** da família MT6765+PowerVR.
+It's not Android 16-on-4.9; it's the MT6765+PowerVR family.
 
 | Campo | Valor |
 |---|---|
 | Modelo | moto g pure |
 | SoC / GPU | MT6765 / PowerVR GE8320 |
-| Kernel | **4.19** fonte Lineage |
+| Kernel | **4.19** Lineage font |
 | Vendor | extract Motorola (shipping API 30/31) |
-| Estratégia | **atualizar kernel + rebuild vendor**, não manter 4.9 stock |
+| Strategy | **Updating kernel + rebuild vendor**, do not keep 4.9 stock |
 
-Prova: família TokyoPro **pode** chegar a Android moderno **se** houver fonte de kernel adequada e vendor refeito — o caminho usado pela indústria Lineage **não** foi “framework novo + boot 4.9 stock”.
+Proof: TokyoPro family **can**get to modern Android ** If there is suitable kernel source and row vendor — the path used by the Lineage industry **was “new framework + boot 4.9 stock”.
 
 ---
 
@@ -86,60 +86,60 @@ Confirma A15 em MT6765+PowerVR com:
 
 - Kernel **4.19.325** compilado do tree Samsung.  
 - Vendor Samsung + shims VNDK (`libbinder-v32`, etc.).  
-- Keymaster **Samsung**, não Trustonic.
+- Keymaster**Samsung**, not Trustonic.
 
-Útil como referência de blobs PowerVR e BoardConfig MT6765; não como receita A16-on-4.9.
+Useful as reference for PowerVR blobs and BoardConfig MT6765; not as recipe A16-on-4.9.
 
 ---
 
 ## Caso 4 — Xiaomi certus LOS 20 em 4.9 PowerVR
 
-Teto **confirmado** para P22/PowerVR/**4.9** na comunidade: **Android 13**.  
-Sem evidência de A16.
+Teto **confirmed** for P22/PowerVR/**4.9** in community: **Android 13**.  
+No evidence of A16.
 
 ---
 
-## Como conseguiram avançar (padrões técnicos)
+## How they managed to advance (technical standards)
 
-### Padrão α — Manter 4.9 + backports + vendor relativamente novo (sargo)
+### Standard α — Maintain 4.9 + backports + relatively new vendor (sargo)
 
 - Framework LOS 22/23.  
 - Kernel 4.9 com **anos** de backports BPF/Android.  
-- Vendor não é A10 cru; acompanhou Pixel/LOS.  
-- Trabalho pontual para cada quebra de boot A16.
+- Vendor is not raw A10; accompanied Pixel/LOS.  
+- On time for every A16 boot break.
 
-### Padrão β — Subir kernel para 4.19 + vendor reconstruído (ellis / gta7lite)
+### Standard β — Up kernel to 4.19 + rebuilt vendor (ellis / gta7lite)
 
 - Abre A15–A17 oficiais.  
-- Exige GPL OEM ou tree próximo + port DT/drivers.  
+- Requires OEM GPL or near tree + DT port/drivers.  
 - HALs HIDL ainda presentes (audio 7.0, KM 4.1 no Moto).
 
-### Padrão γ — GSI sobre vendor stock
+### Standard γ — GSI on stock vendor
 
-- Prova Treble; hardware incompleto.  
-- **Não** equivale a LOS 23 sustentável.
+- Treble proof; incomplete hardware.  
+- **No** equals LOS 23 sustainable.
 
 ---
 
-## Relevância para TokyoPro
+## Relevance to TokyoPro
 
 | Elemento A16 | TokyoPro hoje | Gap |
 |---|---|---|
-| eBPF 5.4-eq | 4.9.190+ OEM; BPF parcial (`CGROUP_BPF`) | Alto — sem fonte para portar 1:1 |
-| MADV_WIPEONFORK | Desconhecido no Image stock | Provável backport necessário |
-| binderfs | Ausente | Pode ser necessário em paths novos |
+| eBPF 5.4-eq | 4.9.190+ OEM; Partial BPF ('GCROUP BPF`) | High — no source to bear 1:1 |
+| MADV_WIPEONFORK | Desconhecido no Image stock | Probably necessary backport |
+| binderfs | Ausente | Can be required in new paths |
 | namespaces / cgroup pids | Off | Init moderno pode exigir |
 | Vendor | A10 VNDK29 Trustonic KM4.0 | Longe de vendor ellis/sargo |
-| Fonte kernel | Ausente | Bloqueia α e β |
+| kernel font | Ausente | Bloqueia α e β |
 
-**Hipótese técnica:** um port A16 no TokyoPro só é crível após (1) obter/adaptar fonte 4.9 com backports estilo sargo **ou** (2) portar para 4.19 estilo ellis. Ambos são projetos multi‑mês; (2) tem precedente MT6765+PowerVR oficial.
+**Technical hypothesis:** a port A16 in Tokyo Pro is only believable after (1) obtain/adapt font 4.9 with backports sargo style ** or** (2) port to 4.19 ellis style. Both are multi-month projects; (2) has official MT6765+PowerVR precedent.
 
-**Possibilidade sem comprovação:** “alguém flasheou GSI A16 no TokyoPro e boota launcher” — não pesquisado como prova de ROM diária.
+**Possibility without proof:** “someone flashed GSI A16 in TokyoPro and boota Launcher” — not researched as proof of daily ROM.
 
 ---
 
-## Conclusão desta pesquisa
+## Conclusion of this research
 
 Android 16 em hardware antigo **existe** (sargo 4.9 unoff.; ellis MT6765 com 4.19 em A17).  
-Android 16 em **MT6765 + kernel 4.9** **não** tem precedente verificável.  
-Para TokyoPro, A16 hoje é **R&D**, não meta de produto.
+Android 16 in **MT6765 + kernel 4.9** It has a verifiable precedent.  
+For TokyoPro, A16 today is **R&D**, not product meta.

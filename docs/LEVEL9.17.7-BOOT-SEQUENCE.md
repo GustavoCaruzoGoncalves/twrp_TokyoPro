@@ -1,4 +1,4 @@
-# Level 9.17.7 — Boot sequence
+# Level 917.7 — Boot sequence
 
 ```
 LK → recovery kernel
@@ -7,7 +7,7 @@ LK → recovery kernel
        setprop tokyopro.selinux.target=enforcing
   → init (init)
        write /sys/fs/selinux/enforce 1
-       Trustonic RC import; nível 9.17.7-exp
+       Trustonic RC import; level 9.17.7-exp
   → fs / post-fs
        tokyopro_tee_controller (persist RW → AuthToken → mobicore → tee → KM)
   → recovery GUI thread
@@ -16,10 +16,10 @@ LK → recovery kernel
             de_hidl_unwrap DE/CE
             mount --bind /data/media/0 /sdcard
        Bind_Mount TWRP
-  → UI pronta + storage interno visível em /sdcard
+  → Ready IU + internal storage visible in /sdcard
 ```
 
-## O que foi removido do caminho crítico
+## What was removed from the critical path
 
-- Até 3 tentativas de `Decrypt_DE` com timeout de 20s (~20–40s de atraso)
-- Start automático de `keystore2`
+- Up to 3 'Decrypt DE' attempts with 20s timeout (~20–40s delay)
+- Auto start of 'keystore2'

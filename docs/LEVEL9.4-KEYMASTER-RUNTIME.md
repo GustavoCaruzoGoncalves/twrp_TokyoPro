@@ -9,11 +9,11 @@ I:Keymaster_Ver::Using keymaster version '4.x' for decryption
 [keymaster_ver]: [4.x]
 ```
 
-Sem forçar versão.
+No forced version.
 
 ## TA / open session
 
-Boot auto e restart manual:
+Auto boot and manual restore:
 
 ```
 teeKeyMaster4-package-4.0.2-…
@@ -22,16 +22,16 @@ Limiting API version to 4
 … mcp_cmd: open session: res 4
 ```
 
-**Operação HAL efetiva: não comprovada** (`res 4`).
+** Effective HAL operation: unproven** (`res 4`).
 
 ## Registro HIDL
 
-`lshal` ausente. Processos auto morreram antes da inspeção. Após restart manual: processo KM com `/dev/hwbinder`, mas **sem** prova de `registerAsService` / chamada bem-sucedida.
+'lshal' absent. Auto lawsuits died before the inspection. After manual restoration: KM process with `/dev/hwbinder`, but **without** proof of `registerAsService` / successful call.
 
 ## FBE
 
-`fscrypt_initialize_systemwide_keys` fail ×3 no boot (antes da stack estável). Não se avança decrypt. Sem wipe.
+`fscrypt initiate systemwide keys` fail ×3 on boot. There's no progress on decrypt. Wipe.
 
 ## RPMB (RO)
 
-`res 4` / `result(6)`; depois `daemon not connected`. Sem escrita.
+`res 4` / `result(6)`; then `daemon not connected'. No writing.

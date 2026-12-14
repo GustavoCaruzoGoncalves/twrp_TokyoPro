@@ -2,7 +2,7 @@
 
 ## Hardware alvo
 
-- TECTOY ON / TECTOY_5029Y / Alcatel 3L 2020 (família 5029)
+- TECTOY ON / TECTOY 5029Y / Alcatel 3L 2020 (family 5029)
 - Codinome: TokyoPro / projeto MTK `k62v1_64_bsp`
 - SoC: MT6765 (hardware string mt6762)
 - Kernel: 4.9
@@ -10,35 +10,35 @@
 
 ## Base recomendada
 
-| Opção | Prós | Contras | Decisão |
+| Option | Pros | Contras | Decision |
 |---|---|---|---|
-| Omni twrp-9.0 (repo atual) | Já referenciado no script antigo | APIs antigas; offsets/DT inconsistentes | **Rejeitada** |
-| TWRP AOSP twrp-12.1 | Porta IvanIsOK confirma boot no 5029Y | Precisa WSL + sync | **Escolhida** |
-| TWRP mais novo (14+) | Mais recente | Menos validação neste SoC/kernel 4.9 | Avaliar depois do 1º boot |
+| Omni twrp-9.0 (repo atual) | Already referenced in the old script | APIs antigas; offsets/DT inconsistentes | **Rejeitada** |
+| TWRP AOSP twrp-12.1 | Port IvanIsOK confirms boot no 5029Y | Need WSL + sync | ** Chosen** |
+| TWRP mais novo (14+) | Mais recente | Less validation in this SoC/kernel 4.9 | Evaluate after 1st boot |
 
-## Evidência de porta existente
+## Existing door evidence
 
 IvanIsOK reporta TWRP 3.7.1 funcional no Alcatel 5029Y (mesmo codinome TokyoPro):
 
 - Touch, display, ADB, sideload, mounts, zip install
-- Decrypt /data ainda não validado
+- Decrypt /data not yet validated
 
-Imagem de referência local: `artifacts/ref_IvanIsOK_twrp371_recovery.img`.
+Local reference image: `artifacts/ref IvanIsOK twrp371 recovery.img`.
 
-## Kernel prebuilt deste repo vs referência
+## Kernel prebuild of this repo vs reference
 
-| | Este repo `prebuilt/Image.gz-dtb` | IvanIsOK `prebuilt/kernel` |
+| | This repo `prebuild/Image.gz-dtb` | IvanIsOK `prebuilt/kernel` |
 |---|---|---|
 | Tamanho | 9800629 | 9793194 |
 | SHA-256 | 32A8E905…E1E205 | E0D40B7C…711AD9F |
 | Formato | gzip Image + DTB anexado (magic `1f8b`) | kernel raw usado com dtb.img separado |
 
-**Conclusão:** não são o mesmo artefato. A árvore moderna usa kernel + `dtb.img` + `dtbo.img` separados (header v2 correto).
+**Conclusion: ** are not the same artifact. The modern tree uses separate kernel + `dtb.img` + `dtbo.img' (correct v2 header).
 
 ## Caminho de bring-up (atualizado)
 
-1. ~~Reconectar em LK fastboot~~ — feito (`k62v1_64_bsp`, recovery 32 MiB).
-2. ~~`fastboot boot` IvanIsOK~~ — **transfer OK / Booting OKAY, mas NÃO iniciou TWRP** (voltou ao LK ~45 s). Ver `boot-failure-diagnosis.md`.
-3. Compilar recovery própria twrp-12.1 alinhada a IvanIsOK (`omni_k62v1_64_bsp` / TokyoPro + prebuilts header v2).
-4. Experimento diagnóstico futuro: imagem temporária sem footer AVB “recovery” / assinada como boot — ainda via `fastboot boot`.
-5. Só então considerar flash em `recovery` **após** dump read-only SHA-256 do aparelho (`pre-flash-checklist.md`).
+1. ~~Reconnect to LK fastboot~~ — done (`k62v1 64 bsp`, recovery 32 MiB).
+2. ~~`fastboot boot` IvanIsOK~~ — **transfer OK / Booting OKAY, but NOT started TWRP** (returned to LK ~45 s). See `boot-failure-diagnosis.md'.
+3. Build own recovery twrp-12.1 aligned with IvanIsOK (`omni k62v1 64 bsp` / TokyoPro + prebuilds header v2).
+4. Future diagnostic experiment: temporary image without AVB footer “recovery” / signed as boot — still via fastboot boot.
+5. Only then consider flash in 'recovery' **Dump read-only SHA-256 of the device (`pre-flash-checklist.md`).

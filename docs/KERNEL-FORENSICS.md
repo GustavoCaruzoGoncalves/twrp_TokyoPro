@@ -1,7 +1,7 @@
 # Kernel Forensics — TECTOY 5029Y / TokyoPro
 
-**Data:** 2026-12-11  
-**Política:** somente leitura; nenhum flash; nenhum wipe.  
+**Date:** 2026-12-11  
+**Policy:** read only; no flash; no wipe.  
 **Build stock analisado:** `v4FBP-0` / CUREF `5029Y-GB7TBRF2`  
 **Artefatos:** `artifacts/kernel-forensics/`
 
@@ -9,14 +9,14 @@
 
 ## Veredito (fato comprovado)
 
-O kernel em execução no aparelho **é bit-a-bit o mesmo** embutido no `boot.img` do pacote stock `~/firmware/5029Y-GB7TBRF2_4FBPTYP0`.
+The kernel running on the device **is bit-a-bit the same**embedded in the 'boot.img' stock package `~/firmware/5029Y-GB7TBRF2 4FBPTYP0'.
 
 | Campo | Valor |
 |---|---|
 | Linux version | **4.9.190+** |
 | Release / localversion | `+` (CONFIG_LOCALVERSION vazio) |
 | Build # | `#1 SMP PREEMPT` |
-| Data de compilação | **Mon Dec 12 10:30:53 CST 2022** |
+| Build date | **Mon Dec 12 10:30:53 CST 2022** |
 | Builder | `nobody@android-build` |
 | Compiler | **Android clang 9.0.3** (LLVM 9.0.3svn; toolchain `5484270` / r353983c) |
 | Arch | **aarch64** / `CONFIG_ARM64=y` |
@@ -25,7 +25,7 @@ O kernel em execução no aparelho **é bit-a-bit o mesmo** embutido no `boot.im
 | Branch MediaTek (prop) | `alps-mp-q0.mp1` |
 | Release MediaTek/TCT | `alps-mp-q0.mp1-V1_tct.q0mp1.k61v1.64.bsp_P121` |
 
-### Banner completo (`/proc/version` = string no `Image` stock)
+### Full banner (`/proc/version` = string in `Image` stock)
 
 ```
 Linux version 4.9.190+ (nobody@android-build) (Android (5484270 based on r353983c) clang version 9.0.3 (...clang 745b3352...) (...llvm 60cf23e5...) (based on LLVM 9.0.3svn)) #1 SMP PREEMPT Mon Dec 12 10:30:53 CST 2022
@@ -39,9 +39,9 @@ Linux localhost 4.9.190+ #1 SMP PREEMPT Mon Dec 12 10:30:53 CST 2022 aarch64
 
 ---
 
-## Comparação live × stock
+## Live × Stock Comparison
 
-| Evidência | Live | Stock `boot.img` | Resultado |
+| Evidence | Live | Stock `boot.img' | Result |
 |---|---|---|---|
 | Banner `Linux version 4.9.190+ … Dec 12 10:30:53 CST 2022` | `/proc/version` | embutido em `Image` | **MATCH** |
 | clang 9.0.3 / 5484270 | sim | sim | **MATCH** |
@@ -50,14 +50,14 @@ Linux localhost 4.9.190+ #1 SMP PREEMPT Mon Dec 12 10:30:53 CST 2022 aarch64
 | SHA-256 `Image` descomprimida | — | `3601e3970b59c771c2a39a17ce5bdc34c523f57b7ff146243579abaa4203353d` | baseline |
 | Fingerprint boot | `…/v4FBP-0:user/release-keys` | header os_version 10.0.0 / patch 2022-12 | coerente |
 
-**Conclusão:** não há “kernel de recovery” ou kernel alternativo em execução; o stock restaurado usa o kernel do pacote FOTA/firmware analisado.
+**Conclusion: ** There is no “recovery kernel” or alternative kernel running; restored stock uses the kernel of the analyzed FOTA/firmware package.
 
 ---
 
 ## Boot image stock
 
-Fonte: `~/firmware/5029Y-GB7TBRF2_4FBPTYP0/boot.img`  
-Extração: `artifacts/kernel-forensics/stock-boot/`
+Source: `~/firmware/5029Y-GB7TBRF2 4FBPTYP0/boot.img`
+Extraction: `artifacts/kernel-forensics/stock-boot/`
 
 | Campo header v2 | Valor |
 |---|---|
@@ -79,19 +79,19 @@ Formato do kernel blob: **Image.gz + DTB anexado** (gzip com trailer `d00dfeed`,
 
 ## `/proc/config.gz` (IKCONFIG)
 
-- `CONFIG_IKCONFIG=y` + `CONFIG_IKCONFIG_PROC=y` → config completa disponível.
-- Cópia: `artifacts/kernel-forensics/live/config` (~126 KiB).
-- Título: `Linux/arm64 4.9.190 Kernel Configuration`.
+- `CONFIG IKCONFIG=y` + `CONFIG IKCONFIG PROC=y` → full config available.
+- Copy: `artifacts/kernel-forensics/live/config` (~126 KiB).
+- Title: `Linux/arm64 4.9.190 Kernel Configuration`.
 
-### Interfaces Android críticas
+### Critical Android interfaces
 
-| Opção | Estado | Nota |
+| Option | Estado | Nota |
 |---|---|---|
 | `CONFIG_ANDROID_BINDER_IPC` | y | devices: `binder,hwbinder,vndbinder` |
-| `CONFIG_ANDROID_BINDERFS` | **ausente** | só nós clássicos `/dev/binder*` |
+| `CONFIG_ANDROID_BINDERFS` | **ausente** | just classic nodes `/dev/binder* ` |
 | `CONFIG_ASHMEM` | y | `/dev/ashmem` presente |
-| `CONFIG_NAMESPACES` | **não** | user/pid/net ns desligados |
-| `CONFIG_CGROUP_PIDS` | **não** | cgroups parciais |
+| `CONFIG_NAMESPACES` | ** No | user/pid/net ns desligados |
+| `CONFIG_CGROUP_PIDS` | ** No | cgroups parciais |
 | `CONFIG_CGROUPS` | y | + SCHEDTUNE, BPF, CPUACCT |
 | `CONFIG_SECCOMP` / `FILTER` | y | |
 | `CONFIG_RANDOMIZE_BASE` | y | KASLR |
@@ -104,26 +104,26 @@ Formato do kernel blob: **Image.gz + DTB anexado** (gzip com trailer `d00dfeed`,
 | `CONFIG_DM_VERITY` | y | FEC on; `DM_VERITY_AVB` off |
 | `CONFIG_MODULES` | y | unload on |
 
-### Hardware / proprietário no config
+### Hardware / owner in config
 
-| Componente | Evidência |
+| Componente | Evidence |
 |---|---|
 | GPU | **PowerVR RGX** — `CONFIG_MTK_GPU_VERSION="rgx doma m1.9ED4940716"`; Mali midgard **off** |
-| TEE | **Trustonic** `CONFIG_TRUSTONIC_TEE_SUPPORT=y` versão `"410"` |
+| TEE | **Trustonic** 'CONFIG TRUSTONIC TEE SUPPORT=y` version `"410"` |
 | PMIC | MT6357 |
 | Display | `CONFIG_MTK_FB`, LCM, AAL, PQ |
 | Camera ISP | `CONFIG_MTK_CAMERA_ISP`, imgsensor, DPE, FD |
-| Connectivity | Connsys; WLAN gen4m (módulo) |
+| Connectivity | Connsys; WLAN gen4m (module) |
 | DTBO | `CONFIG_MTK_DTBO_FEATURE=y` |
-| A/B | `CONFIG_MTK_AB_OTA_UPDATER` **off** (não A/B) |
+| A/B | ‘CONFIG MTK AB OTA UPDATER’ **off** (not A/B) |
 
-Userspace GPU confirmado: `libIMGegl.so`, `libPVROCL.so`, `libPVRScopeServices.so`, `libmpvr.so`; `ro.hardware.egl=mtk`.
+Userspace GPU confirmed: `libIMGegl.so`, `libPVROCL.so`, `libPVRScopeServices.so`, `libmpvr.so`; `ro.hardware. egl=mtk`.
 
 ---
 
-## Módulos carregados (`/proc/modules`)
+## Loaded modules (`/proc/modules`)
 
-| Módulo | Tamanho (aprox.) | Função |
+| Module | Tamanho (aprox.) | Function |
 |---|---:|---|
 | `wmt_drv` | 1.2 MiB | Connsys / WMT (base BT/Wi‑Fi/GPS/FM) |
 | `wlan_drv_gen4m` | ~1.9 MiB | Wi‑Fi gen4m |
@@ -133,7 +133,7 @@ Userspace GPU confirmado: `libIMGegl.so`, `libPVROCL.so`, `libPVRScopeServices.s
 | `fmradio_drv` | 184 KiB | FM |
 | `fpsgo` | 792 KiB | FPSGO (perf/sched MTK) |
 
-Demais drivers (display, touch, modem CCCI, Trustonic, PowerVR, etc.) estão **built-in** no `Image`, não como `.ko` listados.
+Too many drivers (display, touch, CCCI modem, Trustonic, PowerVR, etc.) are **build-in** on `Image`, not as `.ko` listed.
 
 ---
 
@@ -142,39 +142,39 @@ Demais drivers (display, touch, modem CCCI, Trustonic, PowerVR, etc.) estão **b
 ### Boot DTB (header v2)
 
 - Tabela ADT big-endian, 1 entrada, payload 104342 bytes (= trailer do Image.gz).
-- Compatible SoC: `mediatek,MT6765` e nós `mediatek,mt6765-*` (pinctrl, USB20, sdcard, gpufreq, consys, etc.).
+- Compatible SoC: `mediatek,MT6765` and nodes `mediatek,mt6765-*` (pinctrl, USB20, sdcard, gpufreq, consy, etc.).
 - Chosen cmdline no DTB inclui `androidboot.hardware=mt6765`.
 
 ### DTBO stock
 
-- SHA-256 arquivo: `ce6740d3b08f9598710c82345808dd57229cc5f5f9d4bcc91cd22cdee39a5810`
+- SHA-256 file: `ce6740d3b08f9598710c82345808d57229cc5f5f9d4bcc91cd22cdee39a5810`
 - ADT BE: 1 overlay, size 51550, page 2048.
-- Extraído: `artifacts/kernel-forensics/stock-boot/dtbo_entry0.dtb`
+- Extracted: `artifacts/kernel-forensics/stock-boot/dtbo entry0. dtb`
 
 ### Runtime
 
 - `/sys/firmware/devicetree/base` populado (SoC MT6765).
-- `ro.hardware` / boot: `mt6762` (nome de board comum na família); plataforma efetiva **MT6765**.
+- `ro.hardware` / boot: `mt6762` (common board name in the family); effective platform **MT6765**.
 
 ---
 
-## Segurança do kernel (observado)
+## Kernel security (observed)
 
 **Presente:** SELinux, seccomp-filter, KASLR, stack-protector strong, PAN/UAO, hardened usercopy, dm-verity (+FEC), FBE/fscrypt paths (EXT4/F2FS).
 
-**Ausente / limitado vs kernels Android modernos:** binderfs, namespaces, cgroup pids, vários hardenings GKI (CFI/BTI/MTE N/A nesta geração).
+**Absent/limited vs kernels Modern Android: ** Binderfs, namesspaces, cgroup pids, various GKI (CFI/BTI/MTE N/A) matchings.
 
-**Nota:** patch de segurança mensal no userspace (`ro.build.version.security_patch=2022-12-05`) **não** implica LTS completo do 4.9.190; o `+` indica árvore OEM com patches locais, não necessariamente tip da linha 4.9 estável atual.
+**Note:** Monthly security patch on userspace (`ro.build.version. security patch=2022-12-05`) **No** implies complete LTS of 4.9.190; `+` indicates OEM tree with local patches, not necessarily tip of current stable line 4.9.
 
 ---
 
-## Fontes consultadas
+## Sources consulted
 
-1. Aparelho live via `adb` (serial `EYDYTOAQAYLROBWO`), Android 10 stock `v4FBP-0`.
-2. `~/firmware/5029Y-GB7TBRF2_4FBPTYP0/boot.img` + `dtbo.img`.
+1. Live device via `adb` (serial `EYDYTOAQAYLROBWO`), Android 10 stock `v4FBP-0`.
+2. `~/firmware/5029Y-GB7TBRF2 4FBPTYP0/boot.img` + `dtbo.img`.
 3. `artifacts/kernel-forensics/summary.json`.
 
-## Hipóteses (não comprovadas)
+## Hypothesis (unproven)
 
-- O sufixo TCT `k61v1.64.bsp` no `ro.mediatek.version.release` vs path `k62v1_64_bsp` sugere **reuso de branch BSP TCT** com produto k62 — comum em plataformas ALPS; não prova incompatibilidade.
-- Defconfig exato de build (`*_defconfig`) não está no binário; apenas o `.config` efetivo via IKCONFIG.
+- The TCT suffix `k61v1.64. bsp` no `ro.mediatek. version.release` vs path `k62v1 64 bsp` suggests **reuse of branch BSP TCT** with product k62 — common on ALPS platforms; does not prove incompatibility.
+- Exact build defconfig (`* defconfig`) is not in binary; only the effective `.config` via IKCONFIG.

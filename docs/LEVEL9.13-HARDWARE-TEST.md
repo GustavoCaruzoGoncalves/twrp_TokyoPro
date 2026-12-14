@@ -2,7 +2,7 @@
 
 ## Smoke TWRP
 
-| Item | Resultado |
+| Item | Result |
 |------|-----------|
 | Level | `9.12-exp` |
 | ADB | recovery OK |
@@ -13,11 +13,11 @@
 
 ## Persist gate
 
-PASS: available=1, ready=1, SFS4 diag, RO físico, sem dependência 18432.
+PASS: available=1, ready=1, SPS4 diag, physical RO, without dependence 18432.
 
 ## Trustonic
 
-| Estágio | Resultado |
+| Stage | Result |
 |---------|-----------|
 | Bootstrap start | PASS |
 | Daemon | PASS (processo); depois D em MCP |
@@ -25,9 +25,9 @@ PASS: available=1, ready=1, SFS4 diag, RO físico, sem dependência 18432.
 | SWd format | FAIL (RO) |
 | MCP | res 32/8 + 50s timeout |
 | TEE HALTED | **SIM** |
-| KM4 usable | **NÃO** (`tee.km=0`) |
+| KM4 usable | ** NO** (`tee.km=0`) |
 
-## Escrita
+## Writing
 
-Nenhuma partição além de `recovery` gravada nesta sessão.  
-Persist/RPMB/userdata/metadata: sem escrita host comprovada (Store hash estável; mount RO).
+No partition other than 'recovery' saved in this session.
+Persist/RPMB/userdata/metadata: no proven host writing (Store hash stable; mount RO).

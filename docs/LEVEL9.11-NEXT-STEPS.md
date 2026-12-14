@@ -1,36 +1,36 @@
-# Level 9.11 — Próximos passos (sem RW nesta fase)
+# Level 9.11 — Next steps (no RW at this stage)
 
 ## Fechado
 
-- Hash pós-stock no disco persist (via TWRP RO)  
+- Post-stock hash on persist disk (via TWRP RO)
 - Estrutura SFS4 do Store atual  
-- Lacuna: sem binário 18432 preservado; sem hash ADB stock live  
-- Gate L9.6 incompatível com Store atual  
-- Daemon MATCH; atualização stock **inferida**
+- Lacuna: no binary 18432 preserved; no hash ADB stock live
+- Gate L9.6 incompatible with current Store
+- Daemon MATCH; Stock Update **Inferred**
 
-## Corrigível **sem** escrever na persist
+## Correct ** without** write on persist
 
-1. Atualizar `EXPECT_STORE_BYTES` / política do gate para o tamanho/hash **atuais** (ou validar “existe + SFS4 + auth 152” sem cravar 18432).  
+1. Update `EXPECT STORE BYTES` / gate policy to the current size/hash** (or validate "exist + SFS4 + auth 152" without nail 18432).
 2. Alinhar lista `-r` ao stock.  
-3. Alinhar ordem init/auth paths (sem tocar conteúdo persist).
+3. Align order init/auth paths (without playing content persist).
 
 ## Dados em falta antes de autorizar teste **RW**
 
-| Dado | Porquê |
+| Dado | Why? |
 |------|--------|
-| Critérios PASS/FAIL explícitos | evitar “experimento aberto” |
+| Criteria PASS/FAIL Explicit | evitar “experimento aberto” |
 | Aceite de que o daemon **pode** reescrever Store | risco consciente |
-| Plano de observação (`Mounting partition 1`, MCP, KM) | atribuir causa |
-| Política de **não** restaurar 18432 | evidência histórica only |
-| Auth explícita do utilizador | obrigatória |
+| Observation Plan (`Mounting Partition 1`, MCP, KM) | atribuir causa |
+| Policy to restore 18432 | historical evidence only |
+| User explicit Auth | mandatory |
 
-## Explicitamente fora de escopo até nova auth
+## Explicitly out of scope until new auth
 
 - Montar persist RW  
 - Restaurar Store 18432  
-- Flash / rollback  
+- Flash/rollback
 - RPMB write / provisionamento  
 
 ## Estado a manter
 
-Recovery **L9.6** · sem rollback automático · persist RO em coletas TWRP.
+Recovery **L9.6** · no automatic rollback · persist RO in TWRP collections.

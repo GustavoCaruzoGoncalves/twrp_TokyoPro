@@ -1,16 +1,16 @@
-# Análise Vendor / Treble — stock v4FBP-0
+# Vendor / Treble Analysis — Stock v4FBP-0
 
-**Data:** 2026-12-11  
-**Fontes:** aparelho live + `vendor.img` stock (`simg2img` → ext4 → `debugfs`)  
+**Date:** 2026-12-11  
+**Sources:** live + `winder. img` stock (`simg2img` → ext4 → `debugfs`)
 **Artefatos:** `artifacts/kernel-forensics/vendor-extract/`, `artifacts/kernel-forensics/live/`
 
 ---
 
-## Resumo
+## Summary
 
-O vendor stock é **Android 10 / API 29 / VNDK 29**, Project Treble **habilitado**, com isolamento VNDK (`namespace.default.isolated = true` em `/system/etc/ld.config.29.txt` seção `[vendor]`). HALs são predominantemente **HIDL** (hwbinder). TEE **Trustonic**; GPU **PowerVR**; RIL/câmera/Wi‑Fi fortemente **MediaTek**.
+The stock vendor is **Android 10 / API 29 / VNDK 29**, Project Treble **enabled**, VNDK isolation (`namespace. default.isolated = true` in `/system/etc/ld.config.29. txt` section `[solder]`). HALs are predominantly HIDL** (hwbinder). TEE **Trustonic**; GPU **PowerVR**; RIL/camera/Wi-Fi strongly **MediaTek**.
 
-Isso favorece **framework-only upgrades** (GSI / system custom) **desde que** o vendor permaneça íntegro — experiência já observada no projeto (GSI sobe; vendor quebrado derruba HALs).
+This favors **framework-only upgrades** (GSI/system custom) ** Since** the vendor remains intact — experience already observed in the project (GSI rises; broken vendor knocks down HALs).
 
 ---
 
@@ -35,7 +35,7 @@ Isso favorece **framework-only upgrades** (GSI / system custom) **desde que** o 
 | `ro.hardware.egl` | mtk |
 | `ro.vendor.wlan.gen` | gen4m |
 | Dynamic partitions | true |
-| A/B | não (`slot_count` 0) |
+| A/B | no (`slot count` 0) |
 
 Fabricante vendor: **TCL**; marca comercial: **TECTOY**.
 
@@ -47,23 +47,23 @@ Fabricante vendor: **TCL**; marca comercial: **TECTOY**.
 
 - **51 HALs** declaradas (HIDL / hwbinder, mapper passthrough).
 - `<sepolicy><version>29.0</version></sepolicy>`
-- Sem `target-level` FCM moderno explícito no manifest vendor (padrão A10).
+- No target-level Modern explicit FCM in the vendor manifest (standard A10).
 
 ### Compatibility matrix device
 
-`compatibility_matrix.xml` vendor exige frameworks HIDL básicos + **vendor-ndk 29** + **system-sdk 29**.
+`compatibility matrix. xml` vendor requires frameworks Basic HIDL + ==References====External links==
 
 ### ODM overlays
 
-`/odm/etc/vintf/` contém dezenas de manifests por SKU (5028/5029/5128/5129, EEA, RU, TECTOY, etc.), inclusive `manifest_5029Yeu5029ytectoy_dsds.xml` — família multi-SKU compartilhada.
+‘/odm/etc/vintf/’ contains dozens of manifestations by SKU (5028/5029/5128/5129, EEA, RU, TECTOY, etc.), including ‘manifest 5029Yeu5029ytectoy dsds.xml’ — shared multi-SKU family.
 
 ---
 
-## Inventário HAL (preservar × adaptar)
+## HAL Inventory (preserve × adapt)
 
 ### AOSP HIDL — preservar com framework novo (Treble)
 
-| HAL | Versão | Notas |
+| HAL | Version | Notas |
 |---|---|---|
 | audio / effect | 5.0 | MTK service |
 | bluetooth / bt.audio | 1.0 / 2.0 | |
@@ -73,7 +73,7 @@ Fabricante vendor: **TCL**; marca comercial: **TECTOY**.
 | gnss | 1.1 + 2.0 | |
 | graphics allocator/composer/mapper | 2.0 / 2.1 / 2.1 | PowerVR stack |
 | health | 2.0 | |
-| keymaster | **4.0 Trustonic** | Crítico FBE/TEE |
+| keymaster | **4.0 Trustonic** | Critical FBE/TEE |
 | light / memtrack / vibrator | 2.0 / 1.0 / 1.0 | |
 | power | 1.3 | + HALs MTK power |
 | sensors | 2.0 | |
@@ -83,7 +83,7 @@ Fabricante vendor: **TCL**; marca comercial: **TECTOY**.
 | fingerprint | 2.1 | + Focaltech/Goodix/SW vendors |
 | media.omx | 1.0 | |
 
-### Vendor MediaTek / TCL / Trustonic — preservar; framework deve tolerar
+### Vendor MediaTek / TCL / Trustonic — preserve; framework must tolerate
 
 | HAL | Papel |
 |---|---|
@@ -93,56 +93,56 @@ Fabricante vendor: **TCL**; marca comercial: **TECTOY**.
 | `vendor.focaltech` / `goodix` / `sw.swfingerprint` | Biometria |
 | NFC / secure_element (ODM/services) | ST (`st21nfc` no I2C) |
 
-### Serviços `/vendor/bin/hw` (amostra comprovada via debugfs)
+### Services `/seller/bin/hw` (debugfs proven sample)
 
 Inclui: `android.hardware.keymaster@4.0-service.trustonic`, `camerahalserver`, `android.hardware.audio@5.0-service-mediatek`, Wi‑Fi lazy MTK, graphics 2.x, gatekeeper, health, USB, sensors, `vendor.trustonic.*`, `vendor.mediatek.hardware.mtkpower@1.0-service`, etc. (44 entradas em `/vendor/bin/hw`).
 
 ---
 
-## O que um framework mais novo exige do vendor
+## What a younger framework requires from the vendor
 
-| Tema | Situação TokyoPro | Impacto |
+| Tema | TokyoPro Situation | Impacto |
 |---|---|---|
-| HIDL → AIDL migration (A12+) | Vendor **só HIDL** | Frameworks novos ainda falam HIDL via adapters; **OK** se FCM/GSI permitir |
-| VNDK 29 | Presente; isolation true | GSI mais nova **pode** ser usada (critério Google GSI); VNDK APEX no system |
-| Graphics | Composer 2.1 / Allocator 2.0 | Suficiente até faixas A11–A13 típicas; A14+ pode exigir patches PHH |
+| HIDL → AIDL migration (A12+) | Vendor **HIDL only** | Frameworks novos ainda falam HIDL via adapters; **OK** se FCM/GSI permitir |
+| VNDK 29 | Presente; isolation true | Newer GSI **can** be used (Google GSI criteria); VNDK APEX in the system |
+| Graphics | Composer 2.1 / Allocator 2.0 | Enough up to typical A11–A13 tracks; A14+ can require PHH patches |
 | Keymaster 4.0 Trustonic | Sem StrongBox/AIDL KeyMint | A13+ KeyMint: depende de wrappers; risco em attestation/FBE edge cases |
 | Camera 2.4 HIDL | Sem AIDL camera | GSI/Lineage costuma funcionar com quirks MTK |
-| Radio | HIDL + `mtkradioex` | RIL é ponto frágil em GSI MTK |
-| SEPolicy | 29.0 | Framework mais novo traz sepolicy própria; vendor labels antigas → denials |
+| Radio | HIDL + `mtkradioex` | RIL is fragile point in GSI MTK |
+| SEPolicy | 29.0 | Newer framework brings sepolicy itself; old vendor labels → denials |
 
 ---
 
 ## Preservar vs reconstruir
 
-| Camada | Recomendação |
+| Camada | Recommendation |
 |---|---|
 | `vendor` + `odm` stock | **Preservar** como baseline da ROM |
-| HALs Trustonic / keymaster / gatekeeper | **Não substituir** sem stack TEE completo |
-| Graphics PowerVR | **Preservar** blobs; sem fonte |
-| Wi‑Fi/BT `.ko` + HALs | Preservar; rebuild só com kernel source casado |
-| Framework `system`/`product` | Substituível (GSI ou DT Lineage) |
-| `boot` kernel | Manter stock na 1ª ROM |
+| HALs Trustonic / keymaster / gatekeeper | * * Do not replace** without complete stack TEE |
+| Graphics PowerVR | ** Preserve** blobs; no font |
+| Wi‑Fi/BT `.ko` + HALs | Preserve; Rebuild only with married kernel source |
+| Framework `system`/`product` | Replaceable (GSI or DT Lineage) |
+| kernel boot | Manter stock na 1ª ROM |
 
-**Reconstruir vendor do zero** só se houver BSP MediaTek novo + blobs recompiláveis — fora do alcance atual.
+**Rebuild vender from zero** only if there is new BSP MediaTek + recompilable blobs — out of current reach.
 
 ---
 
-## Treble: GSI ≠ ROM utilizável
+## Treble: GSI 
 
-**Fato histórico do projeto:** GSI no `system` já inicializou componentes com vendor inválido → prova Treble parcial, **não** prova ROM diária.
+**Project History Fact:** GSI in system already started components with invalid vendor → proof Partial treble, not daily ROM test.
 
-Checklist mínimo para “utilizável” com vendor A10:
+Minimum checklist for “usable” with A10 vendor:
 
-1. Vendor/ODM íntegros (hash vs firmware).
+1. Integrity Vendor/ODM (hash vs firmware).
 2. Boot stock (kernel 4.9.190+).
 3. Keymaster/gatekeeper/TEE up → FBE.
-4. RIL, Wi‑Fi, áudio, display, touch, GPS.
-5. Sem denials SELinux críticos em boot completo.
+4. RIL, Wi-Fi, audio, display, touch, GPS.
+5. No denials SELinux full boot criticisms.
 
 ---
 
-## Evidências de arquivos
+## File Evidence
 
 - `artifacts/kernel-forensics/vendor-extract/files/etc/vintf/manifest.xml`
 - `.../compatibility_matrix.xml`

@@ -1,16 +1,16 @@
 # Level 9.6 — RPMB (trilha separada)
 
-## Política
+## Policy
 
-Sem escrita, provisionamento ou alteração de chaves nesta etapa (nem na validação RO de persist).
+Without writing, provisioning or changing keys in this step (nor in the RO validation of persist).
 
 ## L9.5 (contexto)
 
 - Falhas MCP partilhadas com o ecossistema TEE.
-- Com daemon estável, RPMB chegou a `mc_ret=0` enquanto KM ficou em res 4.
-- Não usar sucesso RPMB como prova de Keymaster.
+- With stable daemon, RPMB reached `mc ret=0` while KM remained in res 4.
+- Do not use PRMB success as Keymaster proof.
 
 ## L9.6
 
-Nenhuma alteração de código específica de RPMB.  
-Reavaliação de sessões GP fica para runtime pós-flash autorizado, ainda em modo observação.
+No specific RPMB code change.
+Reassessment of GP sessions is for post-flash approved runtime, still in observation mode.

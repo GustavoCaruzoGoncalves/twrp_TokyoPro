@@ -1,20 +1,20 @@
 # RESTORE-IMPLEMENTATION — 9.18.x
 
-## Validação prévia obrigatória
+## Compulsory prior validation
 
-Antes de qualquer escrita (futuro HW):
+Before writing (future HW):
 
 1. Device match (`TokyoPro` / `TECTOY_5029Y`)
 2. Partition name allowlist
 3. Declared size == partition size
 4. SHA-256 do artefacto
-5. Backup completo (ficheiro existe)
+5. Full backup (file exists)
 6. Tipo de imagem coerente
 
 ## Bloqueios absolutos
 
-persist, nvram, nvdata, nvcfg, tee1/tee2, lk/lk2, RPMB, Store_1.tf, frp (política)
+persist, nvram, nvdata, nvcfg, tee1/tee2, lk/lk2, RPMB, Store 1.tf, frp (politics)
 
-## Esta fase
+## This phase
 
-Apenas validação HOST — **zero** writes em block devices.
+HOST validation only — **zero** write in block devices.

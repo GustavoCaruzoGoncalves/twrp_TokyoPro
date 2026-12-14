@@ -5,28 +5,28 @@
 
 ## Suites
 
-| Suite | Ficheiro | Cobertura |
+| Suite | File | Cobertura |
 |-------|----------|-----------|
-| Gate RW | `test_persist_rw_gate.py` | Store ausente/vazio/truncado/magic/align; RO vs RW; tmpfs; partição errada; auth; SFS4 diag; may_start_trustonic |
-| Deferred init | `test_deferred_init.py` | Sem trigger ready; serviços disabled; `-r`; idempotência; sem sleep longo; sem ADB; stock-disabled; microtrust |
-| Audit | `audit_level915.py` | Scripts + RC + vendor + level 9.15 + L9.12 preservada + evidence-pre-rw |
+| Gate RW | `test_persist_rw_gate.py` | Store absent/empty/truncated/magic/align; RO vs RW; tmpfs; wrong partition; auth; SPS4 diag; may start trustonic |
+| Deferred init | `test_deferred_init.py` | No trigger ready; services disabled; `-r`; idempotence; no long sleep; no ADB; stock-disabled; microtrust |
+| Audit | `audit_level915.py` | Scripts + RC + vendor + level 9.15 + L9.12 preserved + evidence-pre-rw |
 
-## Cenários mapeados à especificação
+## Mapped scenarios to specification
 
-| Cenário | Esperado |
+| Scene | Esperado |
 |---------|----------|
 | Persist ausente | authorize=0 |
-| Partição incorreta | authorize=0 |
+| Incorrect partition | authorize=0 |
 | tmpfs | authorize=0 |
-| Montagem RO | authorize=0 (**inversão L9.12**) |
-| Montagem RW + SFS4 | authorize=1 |
+| RO assembly | authorize=0 (**inversion L9.12**) |
+| Assembly RW + SPS4 | authorize=1 |
 | Store ausente / vazio / erro leitura | authorize=0 |
-| Reinício / execução duplicada controlador | idempotente |
+| Restart/run duplicate controller | idempotente |
 | `trustonic_start` direto | REFUSED sem auth |
-| Restart automático via property ready | **inexistente** |
-| Triggers boot alternativos | só controller em fs/post-fs |
+| Automatic restoration via property ready | **inexistente** |
+| Alternative triggers boot | controller only in fs/post-fs |
 
-## Pós-build
+## Post-build
 
 ```bash
 python3 tests/level9.15/audit_level915.py \

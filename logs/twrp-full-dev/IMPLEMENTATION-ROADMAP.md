@@ -1,8 +1,8 @@
 # IMPLEMENTATION-ROADMAP — 9.18.0-FULL-DEV
 
-**Princípio:** HOST-first. Sem flash até autorização. Não regressar MTP/ADB/GUI/Touch/Persist RO.
+** Principle:** HOST-first. No flash until clearance. Do not return MTP/ADB/GUI/Touch/Persist RO.
 
-Artefactos imutáveis: 9.17.11, 9.17.12, 9.17.13, stock `b3d2457f…`.
+Unchangeable artifacts: 9.17.11, 9.17.12, 9.17.13, stock `b3d2457f...`.
 
 ---
 
@@ -12,48 +12,48 @@ Artefactos imutáveis: 9.17.11, 9.17.12, 9.17.13, stock `b3d2457f…`.
 - [x] Stock + PIN PASS  
 - [x] Auditoria matriz + FBE  
 
-## Fase 1 — Detecção crypto honesta (offline)
+## Phase 1 — Honest Crypto Detection (offline)
 
-1. Separar fstab **recovery policy** de **detecção runtime** (`ro.crypto.state` do last OS, presença `user_keys`, políticas fscrypt).  
-2. Evitar marcar `Is_Decrypted` só porque o mount F2FS abriu em volume unencrypted.  
-3. Testes unitários/scripts offline com fixtures: unencrypted / FBE locked / FBE unlocked.  
-4. **Não** mostrar ecrã de senha se `unencrypted`.  
+1. Separate fstab**recovery policy**from runtime detection**(`ro.crypto. state` of last OS, presence `user keys`, fscrypt policies).
+2. Avoid marking `Is Decrypted' just because mount F2FS opened in unencrypted volume.
+3. Unit tests/offline scripts with fixtures: unencrypted / FBE locked / FBE unlocked.
+4. **Do not** show password screen if `unencrypted`.
 
-**Entrega:** patch candidato + relatório; build `9.18.0-FULL-DEV` sem flash.
+* *Delivery:** candidate patch + report; build `9.18.0-FULL-DEV' without flash.
 
-## Fase 2 — Qualidade USB (regressão MTP)
+## Phase 2 — USB quality (MTP regression)
 
-1. Suavizar loop `run() returned` pós-sessão (backoff / wait UDC).  
-2. Reconexão cabo documentada.  
+1. Smooth loop `run() returned` post-session (backoff/wait UDC).
+2. documented cable reconnection.
 3. Offline sims + (futuro) um HW test controlado.
 
 ## Fase 3 — Backup / Restore
 
-1. Inventário partições flasháveis vs logical super.  
-2. Backup boot/recovery/super slices conforme suportado.  
-3. Userdata: só com política crypto clara.  
+1. Inventory flashable vs logical super partitions.
+2. Backup boot/recovery/super slices as supported.
+3. Userdata: Only with clear crypto policy.
 4. Hash/verify.  
 5. Restore seletiva com guards de tamanho/nome.  
 
-Offline: dry-run em imagens dump; HW só com auth.
+Offline: dry-run on dump images; HW with only auth.
 
-## Fase 4 — Instalação
+## Phase 4 — Installation
 
-1. ZIP installer smoke com ZIP de teste descartável (em HW futuro).  
+1. ZIP installer smoke with disposable test ZIP (in future HW).
 2. ADB sideload.  
-3. Flash img com validação size ≤ partition.  
+3. Flash img with size ≤ partition validation.
 4. Logs completos.
 
 ## Fase 5 — FBE real (bloqueado)
 
-**Gate:** autorização explícita + aceite de wipe + TEE verde.
+**Gate:** explicit authorization + accepted wipe + green TEE.
 
-1. Plano reversível já em `baseline-freeze-20261214/fbe/`.  
-2. Implementação unlock **sem** stubs de sucesso.  
-3. Prompt só quando `encrypted` real.  
-4. Validação CE media + MTP refresh.  
+1. Reversible plan already in 'baseline-freeze-20261214/fbe/'.
+2. Unlock Implementation **No successful stubs.
+3. Prompt only when 'encrypted' real.
+4. CE average validation + MTP refresh.
 
-Até lá: manter stub REFUSED na linha RO-inspect / builds sem auth FBE.
+Until then: keep stub REFUSED in line RO-inspect / builds without auth FBE.
 
 ## Fase 6 — Ferramentas opcionais
 
@@ -62,11 +62,11 @@ Até lá: manter stub REFUSED na linha RO-inspect / builds sem auth FBE.
 
 ## Ordem sugerida de builds offline
 
-| Tag | Conteúdo |
+| Tag | Content |
 |---|---|
-| `9.18.0-FULL-DEV` | branch docs + detecção crypto + MTP reconnect polish |
+| `9.18.0-FULL-DEV` | branch docs + crypto detection + MTP reconnect polish |
 | `9.18.1-BACKUP-DEV` | backup/restore gates |
 | `9.18.2-INSTALL-DEV` | zip/sideload |
-| `9.19.x-FBE-DEV` | só após auth FBE |
+| `9.19.x-FBE-DEV` | only after auth FBE |
 
 Cada um: size 32 MiB, SHA-256, manifest, regression checklist MTP/ADB/GUI.

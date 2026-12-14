@@ -15,7 +15,7 @@
 | Magisk | 28.1 |
 | Module | `tokyopro_tee_fix` |
 | TEE | HALTED = 0; Mobicore / Trustonic KM / Gatekeeper OK |
-| PIN | `POST-9.18.1-ROLLBACK-PIN: PASS` |
+| PIN | ‘POST-9.18.1-ROLBACK-PIN: PASS’ |
 | Userdata crypto (baseline) | Physically mountable without active FBE; props may contradict |
 
 ## Validated TWRP flash procedure
@@ -25,14 +25,14 @@
 3. `dd` → `/dev/block/by-name/recovery` only  
 4. Readback + SHA-256  
 5. `adb reboot recovery`  
-6. **Mandatory rollback** to stock at end of session  
+6. **Mandatory rollback** to stock at end of session
 
-`fastboot boot`: **NOT SUPPORTED** in this flow.
+'fastboot boot': **NOT SUPPORTED** in this flow.
 
 ## TWRP reference baselines (latest complete HW)
 
-- **9.17.13** — MTP-FULL-PASS + rollback PIN  
-- **9.18.1** — boot backup + sideload TEST-ONLY + MTP + rollback PIN  
+- **9.17.13** — MTP-FULL-PASS + rollback PIN
+- **9.18.1** — boot backup + sideload TEST-ONLY + MTP + rollback PIN
 
 Both images remain in the inventory; the device stays on **stock**.
 EOF

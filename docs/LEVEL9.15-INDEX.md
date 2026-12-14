@@ -1,33 +1,33 @@
-# Level 9.15 — Índice (Trustonic deferred start + persist RW gate)
+# Level 9.15 — Index (Trustonic deferred start + persist RW gate)
 
-**Estado:** implementação + build experimental — **SEM FLASH**  
+* ==References====External links==
 **Logs:** `logs/level9.15/` · **Testes:** `tests/level9.15/`  
 **Imagem:** `builds/experimental/twrp-TokyoPro-LEVEL9.15-exp.img`  
 **Base:** L9.12-exp (`a84c7306…b37940`) — **intacta**
 
 ## Documentos
 
-| Doc | Conteúdo |
+| Doc | Content |
 |-----|----------|
-| [INIT-AUDIT](LEVEL9.15-INIT-AUDIT.md) | Triggers e caminhos de inicialização |
-| [DEFERRED-START](LEVEL9.15-DEFERRED-START.md) | Controlador único e sequência |
-| [PERSIST-RW-GATE](LEVEL9.15-PERSIST-RW-GATE.md) | Gate físico RW |
-| [READINESS](LEVEL9.15-READINESS.md) | Propriedades e semântica |
+| [INIT-AUDIT](LEVEL9.15-INIT-AUDIT.md) | Triggers and boot paths |
+| [DEFERRED-START](LEVEL9.15-DEFERRED-START.md) | Single controller and sequence |
+| [PERSIST-RW-GATE](LEVEL9.15-PERSIST-RW-GATE.md) | Physical Gate RW |
+| [READINESS](LEVEL9.15-READINESS.md) | Properties and semantics |
 | [TESTS](LEVEL9.15-TESTS.md) | Cobertura de testes |
 | [BUILD](LEVEL9.15-BUILD.md) | Artefacto + SHA-256 |
 | [NEXT-STEPS](LEVEL9.15-NEXT-STEPS.md) | Flash posterior (auth separada) |
 
 ## Problema L9.14 (causa)
 
-Persist montada RO → Trustonic auto-start (~5,7s) → format partition 1 falha → TEE HALTED → remount RW tardio (ADB ~11s) não recupera.
+Persist Mounted RO → Trustonic auto-start (~5.7s) → format partition 1 failure → TEE HALTED → remount late RW (ADB ~11s) does not recover.
 
-## Solução L9.15
+## Solution L9.15
 
-`on fs/post-fs` → **somente** `tokyopro_tee_controller` → monta persist **RW** → prova física → SFS4 diag → `bootstrap_authorized=1` → inicia Trustonic **uma vez**.
+`on fs/post-fs` → **only** `tokyopro tee controller` → mounts persist **RW** → physical proof → SFS4 diag → `bootstrap authorized=1` → starts Trustonic **once**.
 
 Removido: `on property:tokyopro.persist.ready=1 → start trustonic_*`.
 
-## Critérios (resumo)
+## Criteria (summary)
 
 | # | Pergunta | Resposta |
 |---|----------|----------|
@@ -35,8 +35,8 @@ Removido: `on property:tokyopro.persist.ready=1 → start trustonic_*`.
 | 2 | Caminhos alternativos bloqueados? | **Sim** (disabled + stock-disabled + auth gate) |
 | 3 | Persist RW antes do Trustonic? | **Sim** (controlador) |
 | 4 | Controlador idempotente? | **Sim** (`bootstrapped` + `ctl.busy`) |
-| 5 | Risco restart loop? | **Baixo** (serviços disabled; sem trigger ready; supervisão init padrão se crash pós-start) |
-| 6 | SFS4 diagnóstico? | **Sim** (`diag_sfs4_magic`) |
+| 5 | Risco restart loop? | **Low**(services disabled; no trigger ready; standard init supervision if crash post-start) |
+| 6 | SFS4 diagnosis? | **Sim** (`diag_sfs4_magic`) |
 | 7 | Independente do ADB? | **Sim** |
 | 8 | Testes passaram? | **Sim** (23+11 + AUDIT_OK) |
 | 9 | Ramdisk auditado? | **Sim** (tree + imagem) |
@@ -46,7 +46,7 @@ Removido: `on property:tokyopro.persist.ready=1 → start trustonic_*`.
 
 ## Garantias desta etapa
 
-- L9.12 permanece a recovery no aparelho (nenhum flash L9.15)
-- Nenhuma partição gravada
+- L9.12 remains recovery on the device (no flash L9.15)
+- No partition saved
 - Backup host `logs/level9.14-rw-initialization/evidence-pre-rw/` intacto
-- Sem escrita RPMB / userdata / metadata / AVB
+- Without RPMB / userdata / metadata / AVB

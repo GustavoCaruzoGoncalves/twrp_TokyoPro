@@ -3,4 +3,4 @@
 Fase exclusivamente HOST: backup/restore gates, ZIP installer, ADB sideload, GSI Google Android 17 GMS analysis.  
 **Sem flash.**
 
-Ver `FEATURE-MATRIX.md` para o resumo.
+See 'FEATURE-MATRIX.md' for the summary.

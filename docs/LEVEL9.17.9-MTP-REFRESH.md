@@ -2,29 +2,29 @@
 
 ## Escolha
 
-**Remove + Add** do storage já registrado via pipe MTP (`MTP_MESSAGE_REMOVE_STORAGE` / `MTP_MESSAGE_ADD_STORAGE`).
+**Remove + Add** from storage already registered via pipe MTP (`MTP MESSAGE REMOVE STORAGE` / `MTP MESSAGE ADD STORAGE`).
 
-Não usar Alternativa B (`Disable_MTP`/`Enable_MTP`): `Disable_MTP` faz `sys.usb.config=adb`, mata o processo MTP e derruba a sessão host.
+Do not use Alternative B (`Disable MTP`/`Enable MTP`): `Disable MTP` does `sys. usb.config=adb`, kills the MTP process and drops the host session.
 
 ## APIs TWRP 12.1 usadas
 
-| API | Arquivo |
+| API | File |
 |-----|---------|
 | `Add_Remove_MTP_Storage(Part, REMOVE/ADD)` | `partitionmanager.cpp` |
 | `mtppipe_thread` → `remove_storage` / `addStorage` | `mtp/ffs/mtp_MtpServer.cpp` |
 | `MtpServer::sendStoreRemoved` / `sendStoreAdded` | `mtp/ffs/MtpServer.cpp` |
 | `MtpStorage::createDB()` | rescan do path |
 
-## Função nova
+## New function
 
 `TWPartitionManager::Refresh_MTP_Storage_After_FBE()`
 
 Gates:
 
 1. `tokyopro.fbe.ce=1` e `tokyopro.fbe.sdcard=1`
-2. Marcadores plaintext: existência de `DCIM` / `Android` / `Download` sob `/data/media/0` ou `/sdcard` (sem logar nomes de usuário)
-3. `mtppid` e `mtp_write_fd` válidos; senão `tokyopro.mtp.refresh_pending=1`
-4. Idempotência: `tokyopro.mtp.refreshed=1` → no-op sucesso
+2. Plaintext markers: existence of `INNM` / `Android` / `Download` under `/data/media/0` or `/sdcard` (without login user names)
+3. `mtppid` and `mtp write fd` valid; otherwise `tokyopro. mtp.refresh pending=1`
+4. Impotence: `tokyopro. mtp.refreshed=1` → no-op success
 
 ## Logs
 
@@ -33,4 +33,4 @@ Falhas: `MTP_REFRESH_FAILED reason=…`
 
 ## Race Add_All vs refresh
 
-Em `mtp_MtpServer.cpp`, ADD com storage ID já existente faz `remove_storage` antes do novo `addStorage` (evita storages duplicados).
+In `mtp MtpServer.cpp`, ADD with existing storage ID does `remove storage` before the new `addStorage` (evita duplicate storages).

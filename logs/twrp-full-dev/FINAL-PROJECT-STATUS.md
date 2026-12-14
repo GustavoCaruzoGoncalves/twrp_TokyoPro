@@ -35,7 +35,7 @@
 | Crypto | PARTIAL (`DETECTION_ERROR`) |
 | Stock rollback | PASS |
 | Android / Magisk 28.1 / Trustonic / TEE=0 | PASS |
-| `POST-9.18.1-ROLLBACK-PIN` | **PASS** |
+| ‘POST-9.18.1-ROLBACK-PIN’ | **PASS** |
 
 Detailed report: `logs/twrp-full-dev/9.18.1/DEVICE-TEST-REPORT.md` (and `docs/HARDWARE-VALIDATION-9.18.1.md`)
 

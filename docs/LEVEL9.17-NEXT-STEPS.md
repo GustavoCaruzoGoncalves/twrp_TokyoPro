@@ -1,14 +1,14 @@
-# Level 9.17 — Próximos passos
+# Level 9.17 — Next steps
 
 ## Estado
 
 Com **9.17.2** (`MC_AUTH` + `user system` + tmpfs `/data/vendor/mcRegistry`, `DATA_MCR=1`):
 
-- TEE/KM/RPMB continuam PASS por boot
-- Partition 1 **ainda** `failed to mount` → `corrupted` → `formatted` em **todo** boot
+- TEE/KM/RPMB continue PASS per boot
+- Partition 1 ** 'failed to mount' → 'corrupted' → 'formatted' in ** all** boot
 - TWRP formata inclusive Store deixado pelo Android stock
 
-## Automação (não pedir manual)
+## Automation (do not ask manual)
 
 `scripts/tokyopro-device.sh`:
 
@@ -22,11 +22,11 @@ Sempre: settle ≥12s no LK; nunca flash recovery no fastbootd.
 
 1. `logwrapper` no `mobicore` → provar `Found AuthToken` / `Failed to pass Auth Token to Kinibi`
 2. Comparar ioctl RPMB / `androidboot.rpmb_status` stock vs recovery
-3. Avaliar se STH2 exige drivers `-r` extras **só após** mount (sem esgotar sessões no boot)
-4. CE decrypt (credencial) — separado da persistência STH2
+3. Evaluate whenher STH2 extra requirements '-r' drivers **only after**mount (no sessions run out on boot)
+4. EC decrypt (credential) — separate from persistence STH2
 
-## Não fazer às cegas
+## Do not do it blind
 
-- Não voltar lista `-r` completa sem plano anti-res4
-- Não restaurar backups Store
-- Não declarar PASS só porque TEE sobe após format
+- Do not return complete list `-r` without anti-res4 plan
+- Do not restore Store backups
+- Do not declare PASS just because TEE goes up after format

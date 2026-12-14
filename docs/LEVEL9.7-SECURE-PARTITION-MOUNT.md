@@ -1,30 +1,30 @@
-# Level 9.7 — Montagem da partição segura
+# Level 9.7 — Secure partition assembly
 
 ## Origem de `Mounting partition 1…`
 
-| Item | Evidência |
+| Item | Evidence |
 |------|-----------|
-| Presente em ELF NWd / drbin vendor? | **Não** (scan `strings` em `recovery/root/vendor`) |
-| Canal de log | `tee_log` — formato `SID(prio)\|msg` típico t-base SWd |
+| Presente em ELF NWd / drbin vendor? | **No**(scan `strings` in `recovery/root/vendor`) |
+| Canal de log | `tee_log` — formato `SID(prio)\| typical t-base SWd |
 | Mapeamento NWd | `mcDriverDaemon --P1 /mnt/vendor/persist/mcRegistry` |
-| Ficheiro | `Store_1.tf` (`Store_%1X.tf` com x=1) |
+| File | `Store_1.tf` (`Store_%1X.tf` com x=1) |
 
-**Conclusão:** montagem **lógica** do filesystem seguro Trustonic (índice 1), **não** `mount(2)` da partição GPT `persist`.
+* *Conclusion:** assembling ** assembling the secure filesystem Trustonic (index 1), ** not** `mount(2)` of the GPT partition `persist`.
 
-## Relação com persist Android
+## Relationship with persist Android
 
 | Android | Trustonic |
 |---------|-----------|
 | Block `mmcblk0p22` montado em `/mnt/vendor/persist` | Host path para `--P1` |
-| `mcRegistry/Store_1.tf` | Conteúdo da secure partition 1 |
+| `mcRegistry/Store_1.tf` | Secure partition content 1 |
 | `backup/00000000.authtokcont` | Auth token (lido pelo daemon; strings `mcRegistryReadAuthToken`) |
 
-## Escrita
+## Writing
 
-Daemon: múltiplas mensagens `mcRegistry store So.*` / `fwrite error`.  
+Daemon: multiple messages `mcRegistry store So.*` / 'fwrite error'.
 Stock fstab: persist **sem** `ro`.  
-L9.6: persist **RO** — política deliberada.
+L9.6: persist **RO** — deliberate policy.
 
-Se o SWd/daemon precisarem atualizar `Store_1.tf` durante “Mounting partition 1”, RO provoca falha ou hang. **Não se remove RO nesta investigação.** Regista-se como bloqueio a discutir com autorização explícita.
+If SWd/daemon need to update `Store 1.tf` during "Mounting partition 1", RO causes failure or hang. **Do not remove RO in this investigation.** It registers as a block to be discussed with explicit permission.
 
-Não houve prova dinâmica `open(O_RDWR)` (sem strace no evento); a evidência é estática + contraste stock + fault após a mensagem.
+There was no dynamic proof `open(O RDWR)` (without stroke in the event); the evidence is static + stock + fault contrast after the message.

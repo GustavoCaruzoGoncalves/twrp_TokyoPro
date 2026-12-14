@@ -1,27 +1,27 @@
-# Level 9.12 — Análise SFS4
+# Level 9.12 — Analysis SPS4
 
-## Evidência disponível
+## Evidence available
 
-| Fonte | Resultado |
+| Source | Result |
 |-------|-----------|
-| Host file pós-stock | Magic ASCII **`SFS4`** nos primeiros 4 bytes |
+| Host file post-stock | Magic ASCII **`SFS4`** nos primeiros 4 bytes |
 | `mcDriverDaemon` strings | `Store_%1X.tf`, `--Px PARTITION`, **sem** string `SFS4` |
 | `libMcClient.so` | sem `SFS4` |
-| Headers/docs no workspace | **nenhum** layout SFS4 documentado |
+| Headers/docs no workspace | ** None* documented SPS4 layout |
 
-## Interpretação (níveis)
+## Interpretation (levels)
 
-1. **Strings/host:** ficheiro de partição segura no path `--P1` parece contentor **SFS** (Secure File System) versão **4** no magic.  
-2. **Estático NWd:** formatação/validação profunda provavelmente no **Secure World**, não no daemon userspace.  
-3. **Não comprovado:** offsets de tamanho, checksums, records, EOF markers.
+1. **Strings/host:** safe partition file in path `--P1` looks container **SFS** (Secure File System) version **4** in magic.
+2. **Static NWd:**Deep formatting/validation probably in **Secure World**, not in the userspace daemon.
+3. * * Unproven: ** Size offsets, checksums, records, EOF markers.
 
-## Política L9.12
+## Policy L9.12
 
-Parser em modo **diagnóstico**:
+Parser in diagnostic mode**:
 
 - reconhece magic `SFS4`;
 - aplica limites de tamanho **observados** (min 4096, max 65536, align 512);
-- **não** declara estrutura válida / secure storage válido;
+- ** declares valid structure / secure storage valid;
 - `store_struct=diag_sfs4_magic`.
 
-Magic sozinho **não** autoriza escrita nem claims de TEE.
+Magic alone ** does not authorize writing or TEE clans.

@@ -1,23 +1,23 @@
-# Checklist obrigatório antes de qualquer flash permanente
+# Required checklist before any permanent flash
 
-## 1. Partição alvo (confirmada no LK deste aparelho)
+## 1. Target partition (confirmed in LK of this device)
 
 | Item | Valor |
 |---|---|
-| Nome | `recovery` (alternativa `recovery2` — não usar sem motivo) |
+| Nome | ‘recovery’ — do not use without reason |
 | Tamanho | `0x2000000` = **33554432 bytes** |
-| A/B | não (`slot-count: 0`) |
-| Visível em | **LK fastboot** (`is-userspace: no`) |
-| Visível em fastbootd | **não** |
+| A/B | no (`slot-count: 0`) |
+| Visible in | **LK fastboot** (`is-userspace: no`) |
+| Fastbootd visible | ** No |
 
-## 2. Backup verificável (CONCLUÍDO 2026-12-11)
+## 2. Verifiable backup (CONCLUDED 2026-12-11)
 
 Pastas:
 
 - `artifacts/device_dump_20261211-124527/`
 - espelho: `D:\TWRP-TokyoPro\backups\TokyoPro_20261211-124527\`
 
-| Partição | Bytes | SHA-256 |
+| Partition | Bytes | SHA-256 |
 |---|---:|---|
 | recovery | 33554432 | b3d2457f0b01732243a9c419678df977428ebbedc11b1adf68bc81855a6361e6 |
 | recovery2 | 33554432 | b3d2457f0b01732243a9c419678df977428ebbedc11b1adf68bc81855a6361e6 (=recovery) |
@@ -28,50 +28,50 @@ Pastas:
 | vbmeta_vendor | 8388608 | 0d51f563ef132e04bcdb4f6d5ae08edf59532d6aef82804012f29f7071cbcd10 |
 | dtbo | 8388608 | ce6740d3b08f9598710c82345808dd57229cc5f5f9d4bcc91cd22cdee39a5810 |
 
-Método: WSL + usbipd + mtkclient BROM/kamakiri, **somente leitura**. Ver `METHOD.txt` no dump e `docs/permanent-install-authorization.md`.
+Method: WSL + usbipd + mtkclient BROM/kamakiri, **read only**. See `METHOD.txt' in dump and `docs/permanent-install-authorization.md`.
 
-## 3. Método de restauração (com backup físico)
+## 3. Restore method (with physical backup)
 
-| Cenário | Método |
+| Scene | Method |
 |---|---|
 | Recovery ruim mas LK OK | `fastboot flash recovery artifacts/device_dump_20261211-124527/recovery.img` |
-| Fastboot inacessível | mtkclient `w recovery` com o dump acima (pipeline WSL/usbipd comprovado em leitura; escrita não testada) |
+| Fastboot inaccessible | mtkclient `w recovery` with dump above (pipeline WSL/usbipd proven in reading; untested writing) |
 | Soft-brick leve | Mobile Upgrade S / Gotu2 Alcatel (oficial) — a validar download |
-| Dump GitHub eng | **não** usar |
+| Dump GitHub eng | ** Use |
 
-`recovery2` on-device permanece stock se **não** for flashada — mitigação adicional.
+‘recovery2’ on-device remains stock if **not** is flashed — additional mitigation.
 
-## 4. Comparação imagem original × candidata
+## 4. Comparison original image × candidate
 
 Antes do flash:
 
 - [ ] SHA stock `recovery` ≠ candidata (esperado)
-- [ ] header_version, page_size, base/offsets compatíveis
+- [ ] header version, page size, compatible base/offsets
 - [ ] tamanho candidata ≤ `partition-size:recovery`
-- [ ] cmdline contém `bootopt=64S3,32N2,64N2`
+- [ ] cmdline contains `bootopt=64S3.32N2.64N2`
 - [ ] DTB referencia MT6765
-- [ ] Decidir política AVB (`--disable-verity/--disable-verification` em vbmeta **só** com backup)
+- [ ] Decide AVB policy (`--disable-verity/--disable-verification` in vbmeta ** only with backup)
 
 ## 5. Hardware correto
 
-Candidata deve declarar / conter:
+Candidate must declare / contain:
 
 - platform `mt6765` / board `MT6765` / device `k62v1_64_bsp` ou `TokyoPro`
-- kernel 4.9 MTK prebuilt da família 5029
+- 4.9 family prebuild MTK kernel 5029
 - recovery size 32 MiB
 
 ## 6. Riscos AVB
 
-- Aparelho: `unlocked: yes`, LK `secure: no`, mas props de sistema antigos mostravam verity enforcing.
+- Apparatus: `unlocked: yes`, LK `secure: no`, but old system props showed verity hanging.
 - Flash de recovery custom **pode** ser revertido pelo stock ou falhar verify.
-- IvanIsOK documenta necessidade possível de vbmeta com verification disabled.
-- Risco: brick de recovery; mitigação = backup + LK fastboot ou mtkclient restore.
+- IvanIsOK documents possible vbmeta need with disabled verification.
+- Risk: recovery brik; mitigation = backup + LK fastboot or mtkclient restore.
 
-## 7. Decisão go/no-go
+## 7. Decision go/no-go
 
-Flash permanente **somente** se:
+Permanent flash**only if:
 
-1. Backup SHA-256 do aparelho físico existir e estiver arquivado.
-2. Método de restore testado **pelo menos** até o ponto de ter os arquivos e comandos prontos (sem executá-los à toa).
-3. Alternativas temporárias (`fastboot boot` / rebuild sem AVB-as-boot) já avaliadas.
-4. Usuário ciente de que Vol+ após `fastboot reboot` é o fluxo XDA — e de que `fastboot reboot recovery` é arriscado.
+1. SHA-256 backup of the physical device exists and is archived.
+2. Restore method tested ** at least** until the point of having files and commands ready (without running them for nothing).
+3. Temporary alternatives (`fastboot boot` / rebuild without AVB-as-boot) already evaluated.
+4. User aware that Vol+ after 'fastboot reboot' is the flow XDA — and that 'fastboot rebound' is risky.

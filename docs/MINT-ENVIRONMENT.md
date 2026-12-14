@@ -14,46 +14,46 @@
 | Arch | x86_64 |
 | CPU | AMD Ryzen 7 5700X (8C/16T) |
 | RAM | 31 GiB (+ 2 GiB swap) |
-| Root FS | `/dev/sdd2` **ext4** — 457 GiB (≈410 GiB livres após setup) |
+| Root FS | ‘/dev/sdd2’ **ext4** — 457 GiB ( |
 
-## Discos mapeados (não formatados)
+## Mapped disks (not formatted)
 
-| Dispositivo | Label / UUID | Tipo | Montagem típica | Conteúdo relevante |
+| Device | Label / UUID | Tipo | Typical assembly | Relevant content |
 |-------------|--------------|------|-----------------|--------------------|
 | `/dev/sdd2` | (Mint root) | ext4 | `/` | Workspace nativo |
 | `/dev/sda3` | UUID `409A993C9A993000` | NTFS | Windows C: | Repo antigo + WSL `ext4.vhdx` |
 | `/dev/nvme0n1p1` | `SSD NVME` | NTFS | `/media/gustavo/SSD NVME` | Antigo `D:\TWRP-TokyoPro` (firmware) |
 | `/dev/sdc1` | `SSD` | NTFS | `/media/gustavo/SSD` | Games / sem projeto |
-| `/dev/sdb1` | `HD 2TB` | NTFS | `/media/gustavo/HDD` | Arquivo frio |
+| `/dev/sdb1` | `HD 2TB` | NTFS | `/media/gustavo/HDD` | Cold file |
 
-> Nota: o volume C: pode ficar ocupado pelo Cursor se o workspace ainda apontar para o caminho NTFS antigo. Reabrir o projeto em `~/android/twrp_TokyoPro`.
+> Note: Volume C: can be occupied by Cursor if workspace still points to the old NTFS path. Reopen the project at `~/android/twrp TokyoPro`.
 
 ## Caminhos definitivos (Mint)
 
 | Recurso | Path |
 |---------|------|
 | Projeto Git / device tree TWRP | `~/android/twrp_TokyoPro` |
-| Árvore de build TWRP (`repo`) | `~/android/twrp-src` |
+| TWRP Build Tree (`repo`) | `~/android/twrp-src` |
 | Workspace Custom ROM | `~/android/rom` |
 | Firmware FOTA stock | `~/firmware/5029Y-GB7TBRF2_4FBPTYP0` |
-| Dumps do aparelho | `~/android/device_dumps` |
+| Equipment dumps | `~/android/device_dumps` |
 | Logs de host | `~/android/logs` |
 | Env shell | `~/android/env-tokyopro.sh` |
 | `repo` | `~/bin/repo` |
 
-## Aceleração / capacidade de build
+## Acceleration / build capacity
 
-- AVX/AVX2, AES, VAES disponíveis.
+- AVX/AVX2, AES, VAS available.
 - 16 threads — adequado para `mka -j$(nproc)`.
-- 31 GiB RAM — confortável para TWRP; AOSP full recomenda ≥32 GiB (ok).
-- Espaço ext4: planejar ≥200 GiB livres antes de sync Lineage/AOSP completo.
-- `/dev/kvm` / virtualização: CPU flags SVM presentes (útil para emuladores; não necessário para recovery).
+- 31 GiB RAM — comfortable for TWRP; AOSP full recommends ≥32 GiB (ok).
+- Ext4 space: plan ≥200 free GiB before complete sync Lineage/AOSP.
+- `/dev/kvm` / virtualization: CPU SVM flags present (useful for emulators; not necessary for recovery).
 
-## Dependências instaladas (apt, 2026-12-11)
+## Installed dependencies (apt, 2026-12-11)
 
 Ver log: `~/android/logs/tool-versions.txt`
 
-| Ferramenta | Versão observada |
+| Ferramenta | Observed version |
 |------------|------------------|
 | Git | 2.43.0 + Git LFS 3.4.1 |
 | OpenJDK | 8 / 11 / **17** (default 17) |
@@ -71,9 +71,9 @@ Ver log: `~/android/logs/tool-versions.txt`
 | qemu-utils + libguestfs | para VHDX/imagens |
 | f2fs-tools, e2fsprogs | sim |
 
-`libncurses5` clássico pode estar indisponível no Noble; `libncurses-dev` está instalado. Se um tree antigo exigir `.so.5`, documentar workaround pontual.
+Classic 'libncurses5' may be unavailable in Noble; 'libncurses-dev' is installed. If an old tree requires `.so.5`, document punctual workaround.
 
-## Variáveis de ambiente
+## Environment variables
 
 ```bash
 source ~/android/env-tokyopro.sh
@@ -83,7 +83,7 @@ Principais: `TOKYO_PROJECT`, `TOKYO_TWRP_ROOT`, `TOKYO_FIRMWARE`, `JAVA_HOME`, `
 
 ## Scripts
 
-| Script | Função |
+| Script | Function |
 |--------|--------|
 | `scripts/setup-mint-build-env.sh` | Reinstala pacotes + env em Mint novo |
 | `scripts/build-recovery-mint.sh` | Build TWRP → `builds/mint-repro/` |
@@ -93,10 +93,10 @@ Principais: `TOKYO_PROJECT`, `TOKYO_TWRP_ROOT`, `TOKYO_FIRMWARE`, `JAVA_HOME`, `
 ## USB / MediaTek
 
 Udev: `/etc/udev/rules.d/51-android-mtk.rules` (`0e8d`, `18d1`).  
-Usuário no grupo `plugdev`.
+User in group `plugdev'.
 
-## Política
+## Policy
 
-- Builds **somente** em ext4 (`~/android/...`).
-- NTFS/Windows/WSL = arquivo frio; **não apagar**.
-- Sem flash sem autorização explícita.
+- Builds**only in ext4 (`~/android/...`).
+- NTFS/Windows/WSL = cold file; ** Do not delete**.
+- No flash without explicit authorization.

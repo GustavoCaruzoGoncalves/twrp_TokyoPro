@@ -1,30 +1,30 @@
 # Level 9.4 — Trustonic em runtime
 
-## Import (objetivo principal) — **OK**
+## Import — **OK**
 
-| Check | Evidência |
+| Check | Evidence |
 |-------|-----------|
 | `ro.hardware` | `mt6762` |
 | `init.recovery.mt6762.rc` | `import /init.recovery.trustonic.rc` presente |
-| Serviço registado | `init.svc.tokyopro_trustonic_start=[stopped]` (oneshot correu) |
+| Registered service | `init.svc.tokyopro_trustonic_start=[stopped]` (oneshot correu) |
 | Contraste L9.3 | L9.3: `Could not find 'tokyopro_trustonic_start'` |
 
-## Auto-start — **parcial**
+## Auto-start — Partial**
 
-Evidência de arranque **automático** (sem comando manual):
+Start-up evidence**automatic** (no manual control):
 
 - dmesg ~4.1s: `mcDriverDaemon` TGID 404  
 - ~8.9s: banner `teeKeyMaster4` + PID keymaster  
-- Logs `/tmp/tokyopro-*.log` criados no boot  
+- Logs `/tmp/tokyopro-*.log` created on boot
 
 Depois (~23s+): `daemon not connected after 10s/20s/30s` — daemon **morreu**.  
-No momento da inspeção (~30s+): só `hwservicemanager` vivo.
+At the time of inspection (~30s+): only live hwservicemanager.
 
-Conclusão: o **import e o start automático funcionam**; a **persistência** da stack no boot early ainda falha (processos não ficam de pé).
+Conclusion: **import and automatic start work**; **persistence** of stack in early boot still fails.
 
-## Pós-evidência (diagnóstico)
+## Post-evidence (diagnosis)
 
-Reinício manual do script (após registo do estado auto): stack sobe e permanece (`ps` OK). Sessão TEE continua `res 4`.
+Manual script restart (after auto status record): stack goes up and stays (`ps` OK). TEE session continues 'res 4'.
 
 ## Nodes
 

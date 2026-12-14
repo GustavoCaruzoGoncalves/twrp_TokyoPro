@@ -6,7 +6,7 @@
 |------|--------|
 | FBE unlock / CE decrypt | Unencrypted baseline; `tokyopro_fbe_unlock` REFUSED; Android PIN ≠ CE |
 | Google Android 17 ARM64+GMS GSI boot | Vendor API 29; system.img 3.72 GiB > system logical ~2.33 GiB; HAL/RIL/SELinux risk |
-| `fastboot boot` recovery | Not used in the validated flow (ADB+`dd` to `mmcblk0p4`) |
+| 'fastboot boot' recovery | Not used in the validated flow (ADB+`dd` to `mmcblk0p4`) |
 | Restore of persist / RPMB / Store_1.tf / tee / lk / nvram | Absolute security policy |
 | Treating GSI ZIP as a TWRP installer | Distribution with `system.img` only — no `update-binary` |
 
@@ -31,7 +31,7 @@
 
 - GUI, Touch, ADB, MTP (9.17.13 + 9.18.1)  
 - Persist RO in recovery  
-- Stock rollback + PIN  
+- Stock rollback + PIN
 - MTP exclusive-open (`reusing fd`)  
 
 Do not try to resolve these automatically.

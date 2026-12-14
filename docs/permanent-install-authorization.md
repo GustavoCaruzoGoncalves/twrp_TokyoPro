@@ -1,33 +1,33 @@
-# Ponto de autorização — instalação permanente (NÃO EXECUTADO)
+# Point of authorisation — permanent installation (NO EXECUTED)
 
-**Status:** backup físico validado · imagem candidata aprovada tecnicamente · **aguardando confirmação explícita do usuário antes de qualquer `flash`.**
+**Status:** validated physical backup · technically approved candidate image · **waiting explicit user confirmation before any `flash`.**
 
-## 1. Backup da recovery original (concluído)
+## 1. Backup of the original recovery (completed)
 
 | Campo | Valor |
 |---|---|
-| Origem | Partição física `recovery` do aparelho `EYDYTOAQAYLROBWO` (TECTOY ON / TokyoPro) |
-| Método | **Somente leitura** mtkclient via WSL2 + usbipd (BROM USB `0e8d:0003`) + kamakiri MT6765 |
-| Arquivo | `artifacts/device_dump_20261211-124527/recovery.img` |
-| Cópia independente | `D:\TWRP-TokyoPro\backups\TokyoPro_20261211-124527\recovery.img` |
+| Origin | ‘recovery’ physical partition of the device ‘EYDYTOAQAYLROBWO’ (TECTOY ON / TokyoPro) |
+| Method | * *Only read** mtkclient via WSL2 + usbipd (BROM USB `0e8d:0003`) + kamakiri MT6765 |
+| File | `artifacts/device_dump_20261211-124527/recovery.img` |
+| Independent copy | `D:\TWRP-TokyoPro\backups\TokyoPro_20261211-124527\recovery.img` |
 | Tamanho | **33554432** bytes (`0x2000000`) |
 | SHA-256 | `b3d2457f0b01732243a9c419678df977428ebbedc11b1adf68bc81855a6361e6` |
-| Validação partição | Tamanho = `partition-size:recovery` do LK; header boot v2; cmdline `JRD_VERSION_MARK_R4FBP0P0CX00`; DTB MT6765 |
-| `recovery2` | **Mesmo SHA-256** (espelho idêntico on-device) |
+| Partition Validation | Size = LK partition-size:recovery; head boot v2; cmdline `JRD VERSION MARK R4FBP0P0CX00`; DTB MT6765 |
+| `recovery2` | **Even SHA-256** (identical mirror on-device) |
 
-Demais dumps (mesma sessão, mesmas pastas): `boot`, `boot2`, `vbmeta`, `vbmeta_system`, `vbmeta_vendor`, `dtbo` — ver `manifest.json` / `SHA256SUMS.txt`.
+In addition to dumps (same session, same folders): `boot`, `boot2`, `vbmeta`, `vbmeta system`, `vbmeta vendor`, `dtbo` — see `manifest.json` / `SHA256SUMS. txt`.
 
-## 2. Recuperação — o que é (e não é) garantia
+## 2. Recovery — what is (and is not) guarantee
 
 ### Caminho real de restore (preferencial)
 
-Com **LK fastboot** acessível (`is-userspace: no`):
+With **LK fastboot** accessible (`is-userspace: no`):
 
 ```text
 fastboot -s EYDYTOAQAYLROBWO flash recovery artifacts/device_dump_20261211-124527/recovery.img
 ```
 
-Opcional (só se `recovery2` também for alterada):
+Optional (only if `recovery2` is also changed):
 
 ```text
 fastboot -s EYDYTOAQAYLROBWO flash recovery2 artifacts/device_dump_20261211-124527/recovery2.img
@@ -35,23 +35,23 @@ fastboot -s EYDYTOAQAYLROBWO flash recovery2 artifacts/device_dump_20261211-1245
 
 ### Caminho emergencial
 
-- mtkclient **write** via o mesmo pipeline WSL/usbipd/kamakiri (comprovado para **leitura**; escrita **não testada** nesta fase).
-- Ferramenta oficial Alcatel/TCL (Mobile Upgrade) — não validada aqui.
+- mtkclient **write** via the same pipeline WSL/usbipd/kamakiri (proven for **reading**; writing **not tested** at this stage).
+- Official Alcatel/TCL (Mobile Upgrade) tool — not validated here.
 
-### Limitações (não negociáveis)
+### Limitations (non-negotiable)
 
-- Backup **não** inclui `preloader`, `lk`, `lk2`, `tee*`, `nvram`, `seccfg`, GPT completa.
-- Se o LK deixar de enumerar e o BROM/kamakiri falhar, este conjunto **não** é brick-recovery total.
-- Dump GitHub eng **não** substitui estes arquivos.
-- Ter `recovery2` idêntico à stock **no aparelho** é mitigação extra **somente enquanto não flasharmos `recovery2`**.
+- Backup **not** includes `preloader`, `lk`, `lk2`, `tee*`, `nvram`, `seccfg`, GPT complete.
+- If the LK fails to enumerate and the BROM/kamakiri fails, this set **not** is total brik-recovery.
+- Dump GitHub ng **not** replaces these files.
+- Having ‘recovery2’ identical to the stock ** on the appliance** is extra mitigation ** Only until we flash `recovery2`**.
 
-## 3. Validação da imagem candidata
+## 3. Validation of the candidate image
 
-Arquivo: `builds/twrp-TokyoPro-20261211-122451-unofficial.img`  
-SHA-256 confirmado: `358e80f1bbf8a214df0f78c68c6890188266e666827e074122dd799cdd3d2f18`  
-Tamanho: **33554432** (= partição `recovery`).
+File: `builds/twrp-TokyoPro-20261211-122451-unofficial. img`
+SHA-256 confirmed: `358e80f1bbf8a214d f0f78c68c6890188266e666827e074122dd799cdd3d2f18`  
+Size: **33554432** (= 'recovery' partition).
 
-| Item | Stock físico | Nossa imagem | IvanIsOK | Veredito |
+| Item | Physical Stock | Nossa imagem | IvanIsOK | Veredito |
 |---|---|---|---|---|
 | Header | v2 | v2 | v2 | OK |
 | page_size | 2048 | 2048 | 2048 | OK |
@@ -59,48 +59,48 @@ Tamanho: **33554432** (= partição `recovery`).
 | ramdisk_addr | 0x51b00000 | 0x51b00000 | 0x51b00000 | OK |
 | tags_addr | 0x47880000 | 0x47880000 | 0x47880000 | OK |
 | cmdline bootopt | 64S3,32N2,64N2 | igual | igual | OK |
-| JRD mark | R4FBP0P0CX00 | R4FAY0Y0CX00 | R4FAY0Y0CX00 | aceitável (porta 5029Y) |
-| Kernel SHA | 32a8e905… (stock) | e0d40b7c… (=Ivan) | e0d40b7c… | porta TWRP, não stock |
-| DTB SHA | a7fc23fd… | a7fc23fd… | a7fc23fd… | **idêntico ao stock** |
-| DTBO SHA | a654adf7… | a654adf7… | a654adf7… | **idêntico ao stock** |
+| JRD mark | R4FBP0P0CX00 | R4FAY0Y0CX00 | R4FAY0Y0CX00 | acceptable (door 5029Y) |
+| Kernel SHA | 32a8e905… (stock) | e0d40b7c… (=Ivan) | e0d40b7c… | TWRP port, not stock |
+| DTB SHA | a7fc23fd… | a7fc23fd… | a7fc23fd… | **Identical to stock** |
+| DTBO SHA | a654adf7… | a654adf7… | a654adf7… | **Identical to stock** |
 | Ramdisk | ~6.8 MiB stock | ~18.6 MiB TWRP | ~18.3 MiB TWRP | esperado |
 | AVB footer | sim (avbtool 1.1.0) | sim (1.2.0) | sim (1.2.0) | presente |
-| Cabe na partição | 32 MiB | 32 MiB | 32 MiB | OK |
+| Fits on partition | 32 MiB | 32 MiB | 32 MiB | OK |
 
-`fastboot boot` falhou em runtime para IvanIsOK e para a nossa (H1/H2). Isso **não** invalida flash em `recovery` + Vol+.
+fastboot boot failed in runtime for IvanIsOK and for our (H1/H2). This ** does not** invalidates flash in `recovery` + Vol+.
 
-## 4. Procedimento de instalação (MediaTek / este unit)
+## 4. Installation procedure (MediaTek / this unit)
 
-### Partição correta
+### Correct partition
 
 - **Alvo:** `recovery` (LK), tamanho `0x2000000`.
-- **Não** usar `boot` / `boot2` para TWRP permanente neste layout.
-- **`recovery2`:** espelho stock; **não flashar** na primeira tentativa (mantém cópia stock no eMMC).
-- Visível em LK (`is-userspace: no`); **não** em fastbootd.
+- **No** use `boot` / `boot2' for permanent TWRP in this layout.
+- **'recovery2`:** stock mirror; **Don't flash** on the first attempt (keeps stock copy on eMMC).
+- Visible in LK (`is-userspace: no`); **not** in fastbootd.
 
 ### AVB
 
-- Aparelho: `unlocked: yes`, `secure: no`.
+- Apparatus: `unlocked: yes`, `secure: no`.
 - SBC/SLA/DAA ativos no BROM (por isso o dump precisou de kamakiri).
-- Flash de recovery custom **pode** exigir vbmeta com verification disabled em alguns units; backups de `vbmeta*` estão prontos.
-- **Primeira tentativa:** só `recovery`, sem tocar vbmeta.
+- Flash recovery custom **may** require vbmeta with verification disabled in some units; backups of `vbmeta*` are ready.
+- **First try:** just `recovery', without playing vbmeta.
 
-### Boot na recovery física
+### Boot in physical recovery
 
-1. Após flash: `fastboot reboot` (ou Power off).
+1. After flash: 'fastboot reboot' (or Power off).
 2. Entrar com **Vol+ + Power** (procedimento documentado XDA / `docs/recovery-procedure.md`).
-3. **Não** usar `fastboot reboot recovery` se a imagem falhar (risco de loop difícil).
+3. **No** use 'fastboot rebound' if the image fails (hard loop risk).
 
 ### Alinhamento XDA / 5029Y
 
 - Porta IvanIsOK (Alcatel 3L 2020 / 5029Y / TokyoPro) recomenda flash em `recovery` + Vol+.
-- Este unit: mesmo codinome LK `k62v1_64_bsp`, serial TECTOY, mark `R4FBP0P0CX00` — família correta; não é genérico “qualquer MT6765”.
+- This unit: same codename LK `k62v1 64 bsp`, serial TECTOY, mark `R4FBP0P0CX00` — correct family; not generic “any MT6765”.
 
-## 5. Comando exato de instalação (NÃO EXECUTAR até autorização)
+## 5. Exact installation control (DO NOT EXECUT UNTIL AUTHORIZATION)
 
-Pré-requisitos no momento do flash:
+Prerequisites at flash time:
 
-- Aparelho em **LK fastboot** (`fastboot getvar is-userspace` → `no`)
+- Apparatus in **LK fastboot**(`fastboot getvar is-userspace` →`no`)
 - Serial `EYDYTOAQAYLROBWO`
 - Backup e mirror intactos (SHA acima)
 
@@ -114,9 +114,9 @@ Depois (entrada manual):
 fastboot -s EYDYTOAQAYLROBWO reboot
 ```
 
-Imediatamente segurar **Vol+** (com Power conforme necessário) até a recovery.
+Immediately hold **Vol+** (with Power as needed) until recovery.
 
-### Restore de emergência (se TWRP não iniciar)
+### Emergency return (if TWRP does not start)
 
 ```text
 fastboot -s EYDYTOAQAYLROBWO flash recovery C:\Users\Administrator\Documents\twrp_TokyoPro\artifacts\device_dump_20261211-124527\recovery.img
@@ -125,4 +125,4 @@ fastboot -s EYDYTOAQAYLROBWO reboot
 
 ---
 
-**Aguardando autorização explícita do usuário para executar o `flash`.**
+**Waiting for explicit user authorization to run 'flash'.**

@@ -1,24 +1,24 @@
 # ADB-SIDELOAD-ANALYSIS — 9.18.x
 
-## Código
+## Code
 
 - `twrpinstall/adb_install.cpp` → `twrp_sideload`
 - USB config `sideload`; FUSE sideload host path
-- Após recepção chama `TWinstall_zip`
-- Interação MTP: sideload muda config USB — risco de conflito com MTP (já estabilizado em 9.17.13/9.18.0 reconnect)
+- After receiving call `TWinstall zip`
+- MTP interaction: sideload changes USB config — risk of conflict with MTP (already stabilized on 9.17.13.9.18.0 reconnect)
 
 ## Fluxo auditado (HOST)
 
-1. Recepção → staging  
+1. Reception → staging
 2. SHA-256  
-3. Validação estrutura ZIP  
+3. Validation ZIP structure
 4. Hand-off conceptual ao installer  
-5. **Sem** escrita em `/dev/block/*`
+5. ** Without** written in `/dev/block/*`
 
 ## Estado
 
-| Item | Classificação |
+| Item | Classification |
 |---|---|
-| Implementação base TWRP | Presente |
+| TWRP base implementation | Presente |
 | Testes offline | PASS (simulador) |
-| Teste em aparelho | **NOT TESTED** / proibido nesta fase |
+| Device test | **NOT TESTED** / prohibited at this stage |

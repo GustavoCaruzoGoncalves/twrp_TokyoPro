@@ -1,13 +1,13 @@
-# Level 9.12 — Índice (SFS4-aware persist gate)
+# Level 9.12 — Index (SFS4-aware persist gate)
 
-**Escopo:** código + testes + build experimental. **Sem flash.** Sem persist RW / RPMB / restore Store.  
+**Scope:**code + tests + experimental build. ** No flash. ** No persist RW / RPMB / restore Store.
 **Logs:** `logs/level9.12/` · **Testes:** `tests/level9.12/`  
 **Imagem:** `builds/experimental/twrp-TokyoPro-LEVEL9.12-exp.img`  
 **SHA-256:** `a84c7306eeb646fa5b073640416c857246162541170ce05408554cfb49b37940`
 
 ## Documentos
 
-| Doc | Conteúdo |
+| Doc | Content |
 |-----|----------|
 | [PERSIST-GATE](LEVEL9.12-PERSIST-GATE.md) | Fluxo + props |
 | [SFS4-ANALYSIS](LEVEL9.12-SFS4-ANALYSIS.md) | Limites do parser |
@@ -20,26 +20,26 @@
 
 | # | Pergunta | Resposta |
 |---|----------|----------|
-| 1 | Porquê 18432? | Fingerprint do Store RO medido em L9.5 neste serial |
+| 1 | Why 18432? | Fingerprint do Store RO medido em L9.5 neste serial |
 | 2 | Origem da constante? | `EXPECT_STORE_BYTES=18432` em `tokyopro_persist_mount.sh` L9.6 |
-| 3 | O que é SFS4? | Magic do contentor host da secure partition; SFS v4 **inferido**; layout completo **não** no NWd |
-| 4 | Estrutura validável? | **Não** com confiança no userspace — modo `diag_sfs4_magic` |
-| 5 | 4096 consistente? | Magic SFS4 + align 512 + bounds — **diagnosticamente** sim; validade SWd **não** provada |
-| 6 | Remover tamanho fixo seguro? | Substituído por **bounds+magic+RO**; remover só o tamanho **sem** outros checks seria **inseguro** |
+| 3 | What is SPS4? | Magic of the secure partition host container; SPS v4**inferred**; full layout **no** on NWd |
+| 4 | Validable structure? | **No** with confidence in userspace — mode `diag sfs4 magic` |
+| 5 | 4096 consistente? | Magic SPS4 + allign 512 + bundles — **diagnostically** yes; SWd validity **not proven** |
+| 6 | Remover tamanho fixo seguro? | Replaced by **bounds+magic+RO**; removing only size **without** other checks would be unsafe** |
 | 7 | Estados? | `persist.available/ready/store_*` ≠ `tee.daemon/swd/km` |
-| 8 | Função `-r`? | Carregar secure drivers no start (strings daemon) |
-| 9 | Bootstrap? | Gate novo; `-r` inalterado; swd/km não reivindicados |
+| 8 | Function `-r'? | Carregar secure drivers no start (strings daemon) |
+| 9 | Bootstrap? | New gate; ‘-r’ unchanged; unclaimed swd/km |
 | 10 | Testes? | **PASS** (23) + AUDIT_OK |
 | 11 | Imagem? | **Sim**, experimental |
 | 12 | SHA-256? | `a84c7306eeb646fa5b073640416c857246162541170ce05408554cfb49b37940` |
-| 13 | Escrita no device? | **Nenhuma** nesta etapa |
+| 13 | Writing on the device? | **None** nesta etapa |
 
-## Confirmações de restrição
+## Restriction confirmations
 
-| Restrição | Estado |
+| Restriction | Estado |
 |-----------|--------|
-| Recovery no aparelho | **L9.6** (não flasheada L9.12) |
-| Persist RO / sem write | sim (sem operações device de escrita) |
-| RPMB | sem escrita |
+| Recovery on device | **L9.6** (not flashed L9.12) |
+| Persist RO / sem write | yes (no writing device operations) |
+| RPMB | unwritten |
 | userdata / metadata / outras | intactas |
-| Provisionamento | nenhum |
+| Provisionamento | none |

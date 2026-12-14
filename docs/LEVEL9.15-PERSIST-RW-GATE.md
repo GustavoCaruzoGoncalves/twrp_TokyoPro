@@ -1,37 +1,37 @@
 # Level 9.15 — Persist RW gate
 
-## Partição
+## Partition
 
 | Item | Valor |
 |------|-------|
 | by-name | `/dev/block/by-name/persist` |
-| físico obrigatório | `/dev/block/mmcblk0p22` |
+| compulsory physical | `/dev/block/mmcblk0p22` |
 | mountpoint | `/mnt/vendor/persist` |
 | fstype | `ext4` |
-| opção efetiva | **rw** |
+| effective option | **rw** |
 
-## Verificações (todas obrigatórias)
+## Checks (all mandatory)
 
 1. by-name existe e resolve para `mmcblk0p22`
 2. filesystem ext4
-3. montagem RW (remonta se RO/tmpfs/errado)
-4. linha em `/proc/mounts` com origem física + `rw`
+3. RW assembly (removal if RO/tmpfs/wrong)
+4. line in `/proc/mounts` with physical origin + `rw`
 5. linha em `/proc/self/mountinfo`
 6. origem ≠ tmpfs
 7. `touch`/`rm` probe `.tokyopro_rw_probe`
-8. `Store_1.tf` ficheiro (não dir), legível
+8. `Store 1.tf` file (not dir), readable
 9. `backup/00000000.authtokcont` = 152 bytes
 10. Store: 4096–65536, alinhado 512, magic `SFS4` → **`diag_sfs4_magic`**
-11. só então: `persist.rw=1`, `available=1`, `ready=1`, `bootstrap_authorized=1`
+11. only then: `persist.rw=1`, `available=1`, `ready=1`, `bootstrap authorized=1`
 
 ## Em falha
 
-- **Não** inicia Trustonic
+- ** Don't start Trustonic
 - Regista `store_struct` / log `FAIL[code]`
-- **Não** formata
-- **Não** faz fallback silencioso para RO
-- Preserva conteúdo da persist
+- ** No** format
+- ** No** makes silent fallback for RO
+- Preserves persist content
 
 ## SFS4
 
-Continua **diagnóstico**. Reconhecer magic ≠ armazenamento seguro estruturalmente validado.
+Continues**diagnosis**. Recognizing magic 

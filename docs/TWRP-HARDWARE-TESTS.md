@@ -1,42 +1,42 @@
 # Plano e registro de testes de hardware — TWRP TokyoPro
 
 **Atualizado:** 2026-12-11  
-**Aparelho:** EYDYTOAQAYLROBWO · TECTOY_5029Y · TokyoPro  
-**Recovery instalada:** Level 6 (não substituir sem autorização)  
-**Política:** testes não destrutivos por padrão; sem wipe/format/flash sem ordem explícita  
+**EYDYTOAQAYLROBWO · TECOY 5029Y · TokyoPro
+**Installed Recovery:** Level 6 (not replace without authorization)  
+**Policy: ** Non-destructive testing by default; no wipe/format/flash without explicit order  
 
 ## Ambientes de teste
 
 | Ambiente | Uso |
 |----------|-----|
 | A — TWRP L6 atual | Smoke e storage RO, USB, diag |
-| B — Android stock `v4FBP-0` | Referência crypto/TEE/drivers |
-| C — Nova recovery (L8/L9) | Só após autorização de flash + plano de rollback |
+| B — Android stock `v4FBP-0` | Crypto/TEE/drivers reference |
+| C — Nova recovery (L8/L9) | Only after permission of flash + rollback plan |
 
-## Procedimentos sem alterar partições (Ambiente A)
+## Procedures without changing partitions (Environment A)
 
-### A1. Boot e UI
+### A1. Boot and UI
 1. Vol+ + Power → TWRP.
-2. Confirmar `getprop ro.twrp.version`, serial, model.
+2. Confirm `getprop ro.twrp.version', serial, model.
 3. Navegar menus; ajustar brilho.
 4. Registrar: OK / falha + `logs/twrp-hw-YYYYMMDD/`.
 
-**Status atual:** Confirmado em L5/L6 (histórico).
+**Current status:** Confirmed in L5/L6 (historical).
 
-### A2. Bloco e lógicas (RO)
+### A2. Block and logic (RO)
 ```bash
 adb shell ls -l /dev/block/by-name /dev/block/mapper
 adb shell mount -t ext4 -o ro /dev/block/mapper/system /tmp/sys
 # repetir vendor/product/odm; umount
 ```
-**Status atual:** Confirmado pós-restore stock.
+**Current status:** Confirmed post-restore stock.
 
 ### A3. Metadata / cache / data (sem format)
 ```bash
 adb shell mount -t ext4 -o ro /dev/block/by-name/md_udc /tmp/meta
 adb shell mount -t f2fs -o ro /dev/block/by-name/userdata /tmp/data   # pode falhar se FBE
 ```
-**Status atual:** md_udc OK; userdata FBE → expect fail até decrypt.
+**Current status: ** md udc OK; userdata FBE → expect fail until decrypt.
 
 ### A4. USB ADB
 ```bash
@@ -44,97 +44,97 @@ adb devices -l
 adb shell echo ok
 adb push /tmp/tiny /tmp/tiny && adb pull /tmp/tiny
 ```
-**Status atual:** Confirmado.
+**Current status:** Confirmed.
 
-### A5. MicroSD (requer cartão)
+### A5. MicroSD (require card)
 Paths: `/devices/platform/externdevice/mmc_host/mmc1`
 
-1. Inserir cartão (FAT/exFAT/ext4 conhecido).
+1. Insert card (FAT/exFAT/ext4 known).
 2. `ls /dev/block/mmcblk1*`; `cat /proc/partitions`.
-3. Mount RO → listar → umount → remover → confirmar ausência.
-4. **Não** formatar o cartão do usuário nos testes iniciais.
+3. Mount RO → list → umound → remove → confirm absence.
+4. **No** Format user card in initial tests.
 
-**Status atual:** Não testado (sem mídia). Host sysfs Confirmado.
+**Current status:** Not tested (no media). Host sysfs confirmed.
 
 ### A6. OTG (requer pendrive)
 Paths: `/devices/platform/mt_usb/musb-hdrc/usb1`
 
 1. Conectar OTG + pendrive.
 2. `ls /dev/block/sd*`; dmesg tail.
-3. Mount RO → ler arquivo → umount.
+3. Mount RO → read file → umound.
 
-**Status atual:** Não testado (sem mídia). Host sysfs Confirmado.
+**Current status:** Not tested (no media). Host sysfs confirmed.
 
 ### A7. MTP
-1. Em TWRP, alternar modo USB para MTP (UI) se disponível.
+1. In TWRP, switch USB mode to MTP (IU) if available.
 2. Observar se host enumera storage (limitado sem `/data`).
 
-**Status atual:** Parcial (gadget presente; transferência real limitada).
+**Current status:** Partial (present gadget; limited real transfer).
 
-## Ambiente B — Android stock (referência)
+## Environment B — Android stock (reference)
 
-Já amostrado 2026-12-11:
+Already sampled 2026-12-11:
 - `mobicore`, `tee-1-0`, `teeregistry-1-0`, `gatekeeperd` **running**
 - `ro.crypto.type=file`, `filenames_mode=aes-256-cts`
 - fstab vendor: `fileencryption=aes-256-xts` em userdata
-- Display 720×1520; touch `fts_ts`/`mtk-tpd`; câmeras/sensores OK
+- Display 720×1520; touch `fts ts`/`mtk-tpd`; cameras/sensors OK
 
 Usar B para diff de libs/init/props vs ramdisk TWRP (ver `TRUSTONIC-RECOVERY-INTEGRATION.md`).
 
-## Ambiente C — Flash de nova recovery (só com autorização)
+## Environment C — Flash of new recovery (with permission only)
 
-### Pré-requisitos
-- [ ] Imagem em `builds/experimental/` com nome único
+### Prerequisites
+- [ ] Picture in 'builds/experimental/' with a unique name
 - [ ] SHA-256 verificado
-- [ ] Rollback: L6 img + `fastboot flash recovery <L6>` **ou** dump stock recovery
-- [ ] `recovery2` **não** será tocado
-- [ ] Critérios de sucesso escritos abaixo
-- [ ] Autorização explícita do usuário
+- [ ] Rollback: L6 img + `fastboot flash recovery <L6>` ** or** dump stock recovery
+- [ ] 'recovery2' * No, it'll be touched *
+- [ ] Success criteria written below
+- Explicit user authorisation
 
-### Critérios de sucesso (smoke)
-1. Boot Vol+ → UI TWRP < 30 s
+### Success criteria (smoke)
+1. Boot Vol+ → TWRP IU < 30 s
 2. Touch + brilho OK
 3. ADB `device` recovery + serial correto
 4. `ro.twrp.version` = tag esperada
 5. Mount RO system/vendor OK
-6. Sem alteração de userdata/nvram
+6. No userdata/nvram change
 
-### Critérios Trustonic (fase seguinte)
+### Trustonic Criteria (next phase)
 7. `/dev/mobicore*` presentes
-8. `ctl.start mobicore` não crasha recovery
+8. ‘ctl.start mobicore’ not crasha recovery
 9. keymaster_ver ≠ vazio (meta)
 10. Tentativa decrypt **sem** pedir format
 
 ### Rollback
 ```bash
-# Em LK fastboot (is-userspace: no), serial confirmado:
+# Em LK fastboot (is-userspace: no), serial confirmed:
 fastboot -s EYDYTOAQAYLROBWO flash recovery builds/experimental/twrp-TokyoPro-20261211-131523-level6-exp.img
 ```
 
 ### Riscos
-- Médio: libs Trustonic quebram UI/init
-- Baixo brick: só `recovery`; `recovery2` stock intacto
+- Medium: libs Trustonic break UI/init
+- Bass brick:only `recovery`;`recovery2`stock intact
 
-## Registro de sessões
+## Session log
 
-| Data | Ambiente | Teste | Resultado | Log |
+| Data | Ambiente | Teste | Result | Log |
 |------|----------|-------|-----------|-----|
-| 2026-12-11 | A L5/L6 | Boot/UI/touch/ADB | Confirmado | `logs/twrp-runtime-*`, `level6-runtime-*` |
-| 2026-12-11 | A L6 | SD/OTG paths | Host OK; mídia pendente | `docs/microsd-otg-validation.md` |
-| 2026-12-11 | B stock | TEE/FBE props | Confirmado | `logs/stock-restore-*/34-android-validation.txt` |
-| 2026-12-11 | C L9-prep | Flash recovery + smoke | Confirmado (paridade L6) | `logs/level9-flash-20261211/` |
-| 2026-12-11 | C L9-prep | Trustonic/FBE | Parcial / decrypt fail | `docs/LEVEL9-HARDWARE-VALIDATION.md` |
-| — | A/C | SD R/W | Não testado | — |
-| — | A/C | OTG R/W | Não testado | — |
+| 2026-12-11 | A L5/L6 | Boot/IU/touch/ADB | Confirmed | `logs/twrp-runtime-*`, `level6-runtime-*` |
+| 2026-12-11 | A L6 | SD/OTG paths | Host OK; pending media | `docs/microsd-otg-validation.md` |
+| 2026-12-11 | B stock | TEE/FBE props | Confirmed | `logs/stock-restore-*/34-android-validation.txt` |
+| 2026-12-11 | C L9-prep | Flash recovery + smoke | Confirmed (parity L6) | `logs/level9-flash-20261211/` |
+| 2026-12-11 | C L9-prep | Trustonic/FBE | Partial / decrypt fail | `docs/LEVEL9-HARDWARE-VALIDATION.md` |
+| — | A/C | SD R/W | Not tested | — |
+| — | A/C | OTG R/W | Not tested | — |
 
-## Checklist rápido pré-flash (copiar)
+## Quick checklist pre-flash (copy)
 
 ```
 [ ] Hash imagem
 [ ] Serial EYDYTOAQAYLROBWO
-[ ] Modo LK fastboot (não fastbootd)
+[ ] LK fastboot mode (not fastbootd)
 [ ] Bateria > 40%
-[ ] L6 rollback à mão
-[ ] recovery2 não selecionado
-[ ] Autorização do usuário colada no log
+[ ] L6 rollback by hand
+[ ] recovery2 not selected
+[ ] Authorization of user pasted on log
 ```

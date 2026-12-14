@@ -1,30 +1,30 @@
-# Migração para Linux Mint 22.x (Ubuntu 24.04 base)
+# Migration to Linux Mint 22.x (Ubuntu 24.04 base)
 
-**Documento canônico pedido:** `LINUX-MINT-MIGRATION.md` (neste FS case-insensitive: `linux-mint-migration.md`).  
-**Objetivo:** Custom ROM / TWRP em ext4 nativo, sem depender de WSL2 nem NTFS para árvores de build.  
-**Regra:** **não** apagar WSL2 nem `D:\TWRP-TokyoPro` até validação completa no Mint.
+* *Canonical document request:** `LINUX-MINT-MIGRATION.md` (in this FS case-insensitive: `linux-mint-migration.md`).
+**Objective:** Custom ROM / TWRP in native ext4 without depending on WSL2 or NTFS for build trees.
+** Rule:** ** not** delete WSL2 or `D:\TWRP-TokyoPro` until full validation in Mint.
 
-## Fontes a migrar
+## Sources to migrate
 
-| Origem | Conteúdo | Destino sugerido Mint |
+| Origin | Content | Suggested destination Mint |
 |---|---|---|
 | `C:\Users\Administrator\Documents\twrp_TokyoPro` | Git, docs, scripts, builds L5–L8 | `~/android/twrp_TokyoPro` |
-| `\\wsl$\Ubuntu\home\twrp\android` | Árvore TWRP/`out/` | `~/android/` (ext4; preferir re-sync) |
+| `\\wsl$\Ubuntu\home\twrp\android` | TWRP tree/`out/` | `~/android/` (ext4; preferir re-sync) |
 | `D:\TWRP-TokyoPro\firmware_stock\` | FOTA ~5 GiB | `~/firmware/5029Y-GB7TBRF2_4FBPTYP0/` |
 | `D:\TWRP-TokyoPro\backups\` | dumps device | `~/android/device_dumps/` + keep D: cold |
 
-## Inventário de ambiente
+## Environment inventory
 
-### Obrigatório
+### Mandatory
 
 | Item | Mint 22 / Ubuntu 24.04 |
 |---|---|
 | Git ≥ 2.x | `apt install git` |
 | repo | `~/bin/repo` (Google) |
-| OpenJDK 17 (A14+) / 11 (A11–13) | conforme target |
+| OpenJDK 17 (A14+) / 11 (A11–13) | as target |
 | Python 3 | `python3` + pip / venv |
 | Make, Ninja, bison, flex, gperf | `build-essential`, `ninja-build` |
-| Clang/LLVM | host básico; AOSP usa prebuilts |
+| Clang/LLVM | basic host; AOSP uses prebuilds |
 | ADB / Fastboot | platform-tools |
 | ccache | opcional |
 
@@ -48,7 +48,7 @@
 
 ## Script base
 
-`scripts/setup-mint-build-env.sh` (criar no Mint se ainda não existir):
+`scripts/setup-mint-build-env.sh':
 
 ```bash
 #!/usr/bin/env bash
@@ -78,21 +78,21 @@ sudo udevadm control --reload-rules
 ## Checklist
 
 1. Disco Mint ≥ 200 GiB livres (ideal 400 GiB+ SSD ext4).  
-2. `git status` no Windows; copiar árvore **com** `.git` (rsync/`git clone --mirror` + fetch).  
+2. 'git status' on Windows; copy tree **with**`.git` (rsync/`git clone --mirror` + fetch).
 3. rsync firmware D: → Mint; conferir manifesto SHA-256.  
-4. `repo sync` TWRP no Mint (não confiar em `out/` vindo de NTFS/WSL).  
+4. 'repo sync' TWRP in Mint (do not trust 'out/' coming from NTFS/WSL).
 5. Smoke: rebuild Level 5 / Level 8; hashes documentados.  
 6. Validar adb/fastboot/mtkclient USB nativo.  
-7. Manter WSL + D: como arquivo frio (**não apagar**).
+7. Keep WSL + D: as cold file (**do not delete**).
 
-## Não fazer
+## Do Not Do
 
 - Apagar WSL/Windows.  
 - Migrar `out/` gigante via NTFS.  
 - Depender de `/mnt/c` ou `/mnt/d` para builds.
 
-## Critério de sucesso
+## Success criterion
 
 - Build recovery no Mint com hash documentado.  
 - Firmware SHA alinhado a `FIRMWARE-INTEGRITY.md`.  
-- `git rev-parse HEAD` coerente com o histórico preservado.
+- ‘git rev-parse HEAD’ consistent with the preserved history.

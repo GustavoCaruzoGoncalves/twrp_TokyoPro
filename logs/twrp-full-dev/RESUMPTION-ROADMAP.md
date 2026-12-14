@@ -31,8 +31,8 @@ TWRP changes only when they are a documented blocker for install/recovery.
 - [ ] Flash candidate + readback  
 - [ ] GUI / Touch / ADB / MTP / Persist RO  
 - [ ] Honest crypto props  
-- [ ] Stock rollback + readback  
-- [ ] `POST-*-ROLLBACK-PIN: PASS`  
+- [ ] Stock rollback + readback
+- [ ] 'POST-*-ROLBACK-PIN: PASS'
 
 ## Context pointers
 

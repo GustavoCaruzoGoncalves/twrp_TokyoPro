@@ -1,8 +1,8 @@
-# Instruções de build (planejadas)
+# Build instructions (planned)
 
-> Bloqueado até WSL ativo (reboot do Windows) e aparelho reconectado para validação.
+> Locked to active WSL (Windows reboot) and reconnected device for validation.
 
-## 1. Pós-reboot do host
+## 1. Host post-reboot
 
 ```powershell
 wsl --install -d Ubuntu-24.04
@@ -28,7 +28,7 @@ repo sync -c -j$(nproc) --fetch-submodules --no-clone-bundle --no-tags
 
 ## 3. Device tree
 
-Copiar/adaptar este repositório para `device/TCL/TokyoPro` (ou `device/tcl/k62v1_64_bsp` alinhado à referência), com prebuilts header v2.
+Copy/adapt this repository to `device/TCL/TokyoPro` (or `device/tcl/k62v1 64 bsp` aligned to reference), with prebuilds header v2.
 
 ## 4. Build
 

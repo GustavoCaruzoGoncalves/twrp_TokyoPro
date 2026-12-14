@@ -1,9 +1,9 @@
-# Level 9.2 — diagnóstico RPMB (somente leitura)
+# Level 9.2 — RPMB diagnosis (read only)
 
-**Política:** zero escrita/provisionamento/alteração de chaves no RPMB.  
-**Pós-flash L9.2:** `logs/level9.2-flash-20261211/09-manual-trustonic.txt`, `12-fbe-rpmb.txt`.
+** Policy:** Zero writing/provisioning/change of keys in the RPMB.
+** Post-flash L9.2:** `logs/level9.2-flash-2026121/09-manual-trustonic.txt`, `12-fbe-rpmb.txt`.
 
-## Nós (recovery L9.2)
+## We (recovery L9.2)
 
 | Node | Presente |
 |------|----------|
@@ -21,31 +21,31 @@ Threads: `[rpmb_open]` (estado D, retries), `[mmcqd/0rpmb]`.
 [rpmb_open] rpmb_gp_open_session, mc_open_session failed, result(6), times(N)
 ```
 
-Sequência observada após start manual do daemon:
+Sequence observed after daemon manual start:
 
 1. `res 32` (primeiro open, rpmb_open)  
 2. `res 8` (`mcDriverDaemon`)  
 3. `res 4` / `result(6)` repetido  
-4. Banner `teeKeyMaster4` + versão TA 0400  
+4. Banner `teeKeyMaster4` + TA version 0400
 5. KM userspace: mesmo `open session: res 4`
 
 ## Stock vs recovery (atualizado)
 
-| Aspecto | Stock v4FBP-0 | Recovery L9.2 (após script) |
+| Aspecto | Stock v4FBP-0 | Recovery L9.2 (after script) |
 |---------|---------------|------------------------------|
 | `mcDriverDaemon` | running | running |
 | KM Trustonic | HAL OK | processo up; session **falha** |
-| RPMB open | funcional (históric) | `res 4` / `result(6)` |
-| Escrita RPMB nos testes | não | **não** |
+| RPMB open | functional (historical) | `res 4` / `result(6)` |
+| RPMB writing in tests | no | ** No |
 
-## Conclusões
+## Conclusions
 
-- VINTF L9.2 **não** alterou o bloqueio RPMB.  
-- Daemon conectado não basta: open session GP/RPMB continua a falhar.  
-- Hipóteses em aberto (só RO): timing `rpmb_open` vs daemon no boot recovery; auth token / persist paths; diferença GUD/kernel recovery vs boot stock; SELinux/perms em `/dev/rpmb0` (permissive mas relevante para stock parity).
+- VINTF L9.2 ** did not change the RPMB block.
+- Connected Daemon is not enough: open session GP/RPMB continues to fail.
+- Open hypothesis (RO only): timing `rpmb open` vs daemon no boot recovery; auth token / persistent paths; GUD/kernel recovery vs boot stock; SELinux/perms in `/dev/rpmb0` (permissive but relevant for stock parity).
 
-## Próximos passos RO (9.3+)
+## Next steps RO (9.3+)
 
-- Capturar dmesg stock no mesmo aparelho em paralelo (já feito parcialmente pré-flash)  
+- Capture dmesg stock on the same apparatus in parallel (already partially pre-flashed)
 - Comparar ordem de start `rpmb_gp_Dci` vs recovery  
-- **Não** provisionar nem regravar RPMB
+- * *No** provide or record RPMB

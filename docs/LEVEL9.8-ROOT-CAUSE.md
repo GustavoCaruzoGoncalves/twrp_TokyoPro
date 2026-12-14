@@ -1,25 +1,25 @@
 # Level 9.8 — Root cause (stock vs TWRP)
 
-## Evidência consolidada
+## Consolidated evidence
 
 1. Trustonic **funciona** no Android 10 stock (daemon + Kinibi KM4).  
-2. Persist stock = **RW**; TWRP L9.6 = **RO** (política consciente).  
-3. Binários Trustonic TWRP = extract stock (MATCH).  
+2. Persist stock = **RW**; TWRP L9.6 = **RO** (conscious policy).
+3. Trustonic binaries TWRP = extract stock (MATCH).
 4. Init stock ≠ TWRP: fstab RW, `start` nativo, lista `-r` completa, auth token sob `/data/vendor`.  
 5. Falha TWRP: SWd `Mounting partition 1` → MCP 50s → **TEE HALTED**.
 
-## Causa raiz (hipótese principal)
+## Root Cause (main hypothesis)
 
-**Secure World mount de Secure Storage falha no ambiente TWRP** sob combinação de:
+** Secure World mount of Secure Storage fails in the TWRP environment** under combination of:
 
-1. **Persist RO** (diferença #1 vs stock) — bloqueia escritas host que o stock permite durante bootstrap TEE.  
+1. **Persist RO** (difference #1 vs stock) — blocks host writings that the stock allows during bootstrap TEE.
 2. **Bootstrap/race** — script + sleep vs `start mobicore` nativo + early_hal KM.  
-3. **Lista `-r` incompleta** — drivers SWd em falta (secundário; fault uuid 0705 é comum).
+3. **List `-r` incomplete** — missing SWd drivers (secondary; default uuid 0705 is common).
 
-Não é “Trustonic quebrado no device”: stock prova o contrário.
+It is not “Trustonic broken in device”: stock proves otherwise.
 
-## O que NÃO é
+## What IS NOT
 
-- Corrupção óbvia dos binários no tree TWRP.  
+- Obvious binary corruption in the TWRP tree.
 - Necessidade de fabricar Store/authtok.  
-- Prova de RPMB write necessária para explicar (ainda não medido com Store hash pós-stock).
+- RPMB writing test required to explain (not yet measured with post-stock Store hash).

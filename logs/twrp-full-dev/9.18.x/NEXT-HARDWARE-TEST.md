@@ -1,24 +1,24 @@
-# NEXT-HARDWARE-TEST — aguarda autorização explícita
+# NEXT-HARDWARE-TEST — Expects explicit authorisation
 
-## NÃO executar automaticamente
+## DO NOT perform automatically
 
-### Pré-requisitos
-1. Autorização escrita para flash da 9.18.1 **ou** fastboot boot.
-2. Stock recovery + script de rollback prontos.
-3. Confirmar PIN/Trustonic baseline ainda válida.
+### Prerequisites
+1. Written permission for 9.18.1 flash ** Fastboot boot.
+2. Stock recovery + rollback script ready.
+3. Confirm PIN/Trustonic baseline still valid.
 
-### Plano proposto (quando autorizado)
-1. `fastboot boot` 9.18.1 (preferível a flash permanente).
+### Proposed plan (when authorised)
+1. fastboot boot 9.18.1 (preferable to permanent flash).
 2. Smoke: GUI, touch, ADB, MTP, exclusive-open, reconnect.
-3. Crypto props: deve reportar UNENCRYPTED honestamente.
-4. Listar partições; **não** backup userdata completo na primeira passagem.
-5. Backup selectivo boot (para /sdcard) + verify SHA — só se autorizado.
-6. ZIP TEST-ONLY via Install — só se autorizado (pacote não escreve partições).
-7. Sideload TEST-ONLY — só se autorizado.
+3. Crypto props: report Honestly.
+4. List partitions; **No**full userdata backup in the first pass.
+5. Selective backup boot (for /sdcard) + verify SHA — only if authorised.
+6. ZIP TEST-ONLY via Install — only if authorized (package does not write partitions).
+7. Sideload TEST-ONLY — only if authorised.
 8. **Nunca** nesta ronda: GSI flash, Format Data, persist write, FBE convert.
-9. Rollback stock + `POST-*-ROLLBACK-PIN` checklist.
+9. Rollback stock + `POST-*-ROLBACK-PIN' checklist.
 
-### Explicitamente fora de escopo até nova missão
+### Explicitly out of scope until new mission
 - Instalar GSI Android 17
 - Tratar GSI ZIP como instalador TWRP
 - Unlock FBE / CE

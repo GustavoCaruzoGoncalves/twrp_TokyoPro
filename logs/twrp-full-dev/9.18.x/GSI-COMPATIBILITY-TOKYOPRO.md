@@ -1,6 +1,6 @@
 # GSI-COMPATIBILITY-TOKYOPRO
 
-## Inventário dispositivo (evidência HOST)
+## Device Inventory (HOST evidence)
 
 | Prop / recurso | TokyoPro stock v4FBP-0 |
 |---|---|
@@ -17,32 +17,32 @@
 
 ## GSI Android 17 GMS
 
-| Requisito | Resultado |
+| Requisito | Result |
 |---|---|
-| ARM64 | Compatível (ABI) |
-| Treble genérico | Dispositivo Treble=yes |
-| Cabe em `system` logical | **NÃO** (3.72 GiB > 2.33 GiB) |
+| ARM64 | Compatible (ABI) |
+| Generic Treble | Treble=yes Device |
+| Cabe em `system` logical | ** NO** (3.72 GiB > 2.33 GiB) |
 | Cabe em `super` / main group | Sim em bytes brutos |
 | Vendor API 29 + framework 37 | **Alto risco** |
 | Binder / HIDL vs AIDL novos | Interfaces vendor 10 vs framework 17 — incompatibilidade esperada |
-| SELinux policy | Domínios novos vs vendor antigo |
+| SELinux policy | New domains vs old vendor |
 | GMS services | Dependem de HALs/codecs/RIL presentes no vendor |
-| Kernel | GSI 17 tipicamente exige kernel/bindings mais novos |
+| Kernel | GSI 17 typically requires newer kernel/bindings |
 
 ## Veredito
 
-**NÃO declarar bootável no TokyoPro.**  
-Arquitectura ARM64 + Treble são necessários mas **insuficientes**.  
-Para eventual tentativa futura (só com autorização explícita): exigiria redesenho dynamic (ex.: absorver product), `vbmeta` disable verification, e ainda assim falhas de HAL/RIL/Trustonic/GMS são prováveis.
+**Do not declare bootable on TokyoPro.**
+Architecture ARM64 + Treble are necessary but **insufficient**.
+For any future attempt (only with explicit authorization): would require dynamic redesign (e.g. absorb product), ‘vbmeta’ disable verification, and still HAL/RIL/Trustonic/GMS failures are likely.
 
 ## Riscos Android 17 em vendor Android 10
 
 1. Crash em `hwservicemanager` / interfaces em falta.  
-2. RIL / IMS MediaTek não expõem HAL esperado pelo framework 17.  
-3. Graphics / SurfaceFlinger / gralloc versões desalinhadas.  
+2. RIL / IMS MediaTek do not expose HAL expected by framework 17.
+3. Graphics / SurfaceFlinger/gralloc misaligned versions.
 4. Keymaster/Gatekeeper/Trustonic — comportamento indefinido com system novo.  
 5. SELinux denials massivos.  
 6. GMS (Play Services) pode exigir features de platform ausentes.  
-7. Oversize: flash “system only” impossível sem redimensionar logical.
+7. Oversize: flash “system only” impossible without resizing logic.
 
-Classificação boot: **NOT SUPPORTED** / **NOT TESTED** (proibido nesta fase).
+Boot rating: **NOT SUPPORTED** / **NOT TESTED** (forbidden at this stage).

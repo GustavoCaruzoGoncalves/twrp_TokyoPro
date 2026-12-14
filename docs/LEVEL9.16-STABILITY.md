@@ -1,7 +1,7 @@
 # Level 9.16 — Estabilidade
 
-**Método de reboot:** `adb reboot bootloader` → settle 3s → `fastboot reboot-recovery`  
-(`adb reboot recovery` **pendura** neste host/device; não usar.)
+**Reboot method:**`adb reboot bootloader` →set 3s →`fastboot reboot-recovery`
+('adb rebound recovery') ** Hangs** on this host/device; do not use.)
 
 **Logs:** `logs/level9.16/stability/`
 
@@ -17,13 +17,13 @@ Todos: `9.15.3-exp`, persist RW `mmcblk0p22`, stack running, RPMB `mc_ret=0`.
 
 ## Achado
 
-**Partition 1 é reformatada em todo boot** (`Partition 1 successfully formatted`).  
+**Partition 1 is reformatted throughout boot**(`Partition 1 successively formatted`).
 Hashes Store mudam (ex.: `08832bc8…` → `3b429542…` → `864c6355…`).  
-Tamanho oscila 4096/18432. **Não** é falha de TEE health imediata, mas **quebra persistência** do SFS.
+Size oscillates 4096/18432. **No** is immediate TEE health failure, but **breaks persistence** of the SPS.
 
-## Critérios de ciclo
+## Cycle criteria
 
-- Sem inicialização antecipada Trustonic: **PASS** (controller → RW → start)
-- Sem restart loop Trustonic: **PASS** (keystore2 loop à parte)
+- No early start Trustonic: **PASS** (controller → RW → start)
+- Unrestarted Loop Trustonic: **PASS** (keystore2 loop apart)
 - Sem HALTED / res4 / ERROR -16 / format **fail**: **PASS**
-- Sem format inesperado: **FAIL** (format sucesso recorrente)
+- No unexpected format: **FAIL** (recurrent success format)

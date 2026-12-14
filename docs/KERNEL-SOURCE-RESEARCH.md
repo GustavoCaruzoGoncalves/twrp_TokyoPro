@@ -1,23 +1,23 @@
-# Pesquisa de código-fonte do kernel — TokyoPro / 5029Y
+# kernel source search — TokyoPro / 5029Y
 
-**Data:** 2026-12-11  
-**Objetivo:** localizar fonte OEM correspondente ao kernel **4.9.190+** / `alps-mp-q0.mp1` / `k62v1_64_bsp` do stock `v4FBP-0`.  
-**Política:** pesquisa e comparação; **sem** download indiscriminado nem substituição de kernel no aparelho.
+**Date:** 2026-12-11  
+* *Objective:** locate OEM source corresponding to kernel **4.9.190+** / `alps-mp-q0.mp1` / `k62v1 64 bsp` of stock `v4FBP-0`.
+**Politics:** research and comparison; **No indiscriminate download or kernel replacement on the device.
 
 ---
 
-## Resultado principal
+## Main result
 
 | Pergunta | Resposta |
 |---|---|
-| Fonte OEM **exata** do TokyoPro / 5029Y-GB7TBRF2 publicada? | **Não encontrada** (até esta data) |
-| GPL Alcatel/TCL com pacote `5029Y` / `TokyoPro`? | **Não listado** no SourceForge Alcatel Mobile |
-| Base ALPS 4.9 próxima existe? | **Sim** (vários trees comunitários MT6761/62/65) |
-| Pode-se assumir que “qualquer MT6765 4.9” serve? | **Não** |
+| Source OEM **Exact** of TokyoPro / 5029Y-GB7TBRF2 published? | **Not found** (until this date) |
+| GPL Alcatel/TCL com pacote `5029Y` / `TokyoPro`? | **Not listed** on SourceForge Alcatel Mobile |
+| Next ALPS base exists? | **Yes** (various Community trees MT6761/65) |
+| Pode-se assumir que “qualquer MT6765 4.9” serve? | ** No** |
 
 ---
 
-## Identidade que a fonte precisa casar
+## Identity the source needs to marry
 
 Comprovado em `docs/KERNEL-FORENSICS.md`:
 
@@ -29,96 +29,96 @@ Comprovado em `docs/KERNEL-FORENSICS.md`:
 - Release: `alps-mp-q0.mp1-V1_tct.q0mp1.k61v1.64.bsp_P121`
 - GPU PowerVR RGX `m1.9ED4940716`
 - Trustonic TEE 410
-- DTBO feature; não A/B
-- Módulos: `wlan_drv_gen4m`, WMT, fpsgo
+- DTBO feature; not A/B
+- Modules: `wlan drv gen4m`, WMT, fpsgo
 
-Qualquer candidato deve ser validado contra: **defconfig/IKCONFIG**, **DTS/DTBO**, **versão GPU/TEE**, **drivers de touch/câmera**, **ABI dos `.ko` Connsys**.
+Any candidate must be validated against: **defconfig/IKCONFIG**, **DTS/DTBO**, **GPU/TEE** version, **Touch/Camera drives**, **ABI of `.ko` Connys**.
 
 ---
 
-## Repositórios / fontes investigadas
+## Repository / sources investigated
 
 ### 1. Alcatel Mobile (SourceForge) — OEM oficial esperado
 
 - URL: https://sourceforge.net/projects/alcatel/files/
 - Mantenedores: `jrdcom`, `tctdeveloper`
-- **Fato:** listagem pública **não contém** `5029Y`, `TokyoPro`, `k62v1` nem pacote datado alinhado a `v4FBP-0` (2022-12).
-- Há releases de outros modelos (ex.: 5048Y, 5003, 5033…), o que prova que TCL/Alcatel **já publicou** kernels GPL para alguns SKUs — mas **não** o nosso.
+- * *Fact:** public listing **does not contain**`5029Y`, `TokyoPro`, `k62v1` or package dated to `v4FBP-0` (2022-12).
+- There are releases from other models (e.g.: 5048Y, 5003, 5033...), which proves that TCL/Alcatel** has published** GPL kernels for some SKUs — but ** not ours.
 
 ### 2. TCL Mobile (SourceForge)
 
 - Projeto associado ao mesmo ecossistema TCT.
-- **Sem evidência** de pacote 5029Y/TokyoPro na varredura por nome nesta sessão.
+- **No evidence** package 5029Y/TokyoPro in the name scan in this session.
 
-### 3. Dumps de firmware `k62v1_64_bsp` (não são fonte)
+### 3. firmware dumps `k62v1 64 bsp` (not source)
 
-| Repo | O que é | Utilidade |
+| Repo | What is it? | Utilidade |
 |---|---|---|
-| [Android-FW-Dumps/alps_k62v1_64_bsp_dump](https://github.com/Android-FW-Dumps/alps_k62v1_64_bsp_dump) | Dump eng ALPS A10 | Formato/partições; **não** kernel source |
-| [Redmi-MT6765/alps_k62v1_64_bsp_dump](https://github.com/Redmi-MT6765/alps_k62v1_64_bsp_dump) | Idem | Referência de plataforma |
+| [Android-FW-Dumps/alps_k62v1_64_bsp_dump](https://github.com/Android-FW-Dumps/alps_k62v1_64_bsp_dump) | Dump eng ALPS A10 | Format/partitions; **not** kernel source |
+| [Redmi-MT6765/alps_k62v1_64_bsp_dump](https://github.com/Redmi-MT6765/alps_k62v1_64_bsp_dump) | Idem | Platform reference |
 
-Fingerprint típico desses dumps: `alps/full_k62v1_64_bsp/.../mp1V91221` — **≠** `TECTOY/.../v4FBP-0`.
+Fingerprint typical of these dumps: `alps/full k62v1 64 bsp/.../mp1V91221` — **
 
 ### 4. Trees kernel 4.9 MT676x (candidatos de base)
 
-| Candidato | Escopo | Compatibilidade com TokyoPro |
+| Candidato | Scope | Compatibilidade com TokyoPro |
 |---|---|---|
-| [mediatek-android-development/android_kernel_mediatek_mt6761-62-4.9](https://github.com/mediatek-android-development/android_kernel_mediatek_mt6761-62-4.9) | ALPS 4.9 MT6761/63/65 | **Base possível**; não é build TCT 2022-12; revisar DTS/GPU/TEE |
-| [deletescape/mtk-t-alps-release-q0-kernel-4.9](https://github.com/deletescape/mtk-t-alps-release-q0-kernel-4.9) | ALPS Q0 4.9 | Branch **q0** alinhada ao nome `alps-mp-q0.mp1`; ainda assim **não** é o drop TCT `P121` |
-| [deadman96385/android_kernel_zte_mt6761](https://github.com/deadman96385/android_kernel_zte_mt6761) | ZTE MT6761 + DTS k61v1 | Família próxima no nome TCT `k61v1`; SoC/board **diferentes** — só referência |
+| [mediatek-android-development/android_kernel_mediatek_mt6761-62-4.9](https://github.com/mediatek-android-development/android_kernel_mediatek_mt6761-62-4.9) | ALPS 4.9 MT6761/63/65 | * *Possible base**; not built TCT 2022-12; review DTS/GPU/TEE |
+| [deletescape/mtk-t-alps-release-q0-kernel-4.9](https://github.com/deletescape/mtk-t-alps-release-q0-kernel-4.9) | ALPS Q0 4.9 | Branch **q0** aligned to the name `alps-mp-q0.mp1`; yet **not** is the TCT drop `P121` |
+| [deadman96385/android_kernel_zte_mt6761](https://github.com/deadman96385/android_kernel_zte_mt6761) | ZTE MT6761 + DTS k61v1 | Next family name TCT `k61v1`; SoC/board**different** — reference only |
 | GPL Alcatel 5059D (MT6739 4.4) | Outro SoC | Irrelevante como base |
 
-### 5. Device tree / TWRP comunitário
+### 5. Device tree / Community TWRP
 
-- [IvanIsOK/Alcatel3L-TokyoPro-5029y-TWRP-](https://github.com/IvanIsOK/Alcatel3L-TokyoPro-5029y-TWRP-) — **recovery prebuilt**, não publica kernel source OEM.
-- Útil para recovery; **não** resolve GPL do kernel de sistema.
+- [IvanIsOK/Alcatel3L-TokyoPro-5029y-TWRP-](https://github.com/IvanIsOK/Alcatel3L-TokyoPro-5029y-TWRP-) — **recovery prebuild** does not publish kernel source OEM.
+- Useful for recovery; ** does not solve GPL of the system kernel.
 
 ### 6. AOSP / Android Common Kernel
 
-- `android-4.9` / merges até 4.9.190 existem na história ACK.
-- **Não** incluem BSP MediaTek (display, CCCI, Connsys, Trustonic, PowerVR, imgsensor).
-- Servem para **diff de CVE/LTS**, não como drop-in.
+- `android-4.9` / merges up to 4.9.190 exist in ACK history.
+- **No** include BSP MediaTek (display, CCCI, Connsys, Trustonic, PowerVR, imgsensor).
+- Serves for **diff of CVE/LTS**, not as drop-in.
 
 ---
 
-## Critérios de aceitação de um candidato
+## Criteria for acceptance of a candidate
 
-Antes de compilar ou flashear (futuro, só com autorização):
+Before compiling or flashing (future with permission only):
 
-1. `uname`/banner reconstruído ≈ `4.9.190+` + data próxima **ou** justificada.
+1. ‘uname’/reconstructed banner  + Next date ** or** justified.
 2. Diff de `/proc/config.gz` stock vs `.config` candidato (especialmente GPU, TEE, FBE, binder, Connsys).
-3. DTS/DTBO: overlay stock (`dtbo_entry0.dtb`) aplicável ou equivalente.
-4. Módulos `wlan_drv_gen4m` / `wmt_drv` linkam contra símbolos do novo `Image`.
+3. DTS/DTBO: overlay stock (`dtbo entry0.dtb`) applicable or equivalent.
+4. Modules `wlan drv gen4m` / `wmt drv` link against symbols of the new `Image'.
 5. Trustonic 410 + keymaster Trustonic continuam operacionais.
-6. Não reutilizar blobs de outro SKU (5028/5129) sem validar sensores/LCM/NFC.
+6. Do not reuse blobs from another SKU (5028/5129) without validating sensors/LCM/NFC.
 
 ---
 
-## Estratégia recomendada (fonte)
+## Recommended strategy (source)
 
 **Ordem:**
 
 1. **Solicitar / monitorar** release GPL TCL/Alcatel para 5029Y (SourceForge + suporte).
-2. Enquanto isso, tratar como base de trabalho um tree **ALPS Q0 4.9** + port **seletivo** de DTS a partir do DTB/DTBO stock (engenharia reversa de device tree), **sem** substituir o boot do aparelho até validação em build host.
+2. Meanwhile, treat as a work base a tree **ALPS Q0 4.9** + port **selective** of DTS from the DTB/DTBO stock (reverse device tree engineering), **without** replace the device boot until validation in build host.
 3. Usar o kernel **prebuilt stock** para a primeira Custom ROM (framework + vendor stock).
-4. Só investir em rebuild do kernel quando houver objetivo concreto (backport, fix, módulo) e suite de regressão.
+4. Only invest in kernel build when there is concrete goal (backport, fix, module) and regression suite.
 
 ---
 
-## Fatos vs hipóteses
+## Facts vs. hypotheses
 
-| Tipo | Conteúdo |
+| Tipo | Content |
 |---|---|
-| Fato | Não há pacote 5029Y na listagem SourceForge Alcatel consultada |
+| Fato | There is no 5029Y package on the SourceForge Alcatel list consulted |
 | Fato | Kernel stock casa com branch naming `alps-mp-q0.mp1` + produto `k62v1_64_bsp` |
-| Hipótese | Um tree Q0 genérico + DT do stock pode gerar Image bootável após esforço médio–alto |
-| Hipótese | TCL pode ainda publicar o drop sob outro nome de arquivo/SKU regional |
-| Risco | Portar de Redmi/ZTE MT6765 “parecido” quebra PowerVR/Trustonic/câmera silenciosamente |
+| Hypothesis | A generic Q0 + DT tree from stock can generate Boostable image after medium–high effort |
+| Hypothesis | TCL can also publish drop under another regional file name/SKU |
+| Risco | Portar de Redmi/ZTE MT6765 “parecido” breaks PowerVR/Trustonic/camera silently |
 
 ---
 
-## Próximos passos não destrutivos
+## Next non-destructive steps
 
-- [ ] Catalogar strings de drivers (touch, LCM, imgsensor) no `Image` stock vs trees candidatos (diff de símbolos).
-- [ ] Pedir fonte GPL formalmente à TCL/TECTOY citando modelo + CUREF.
-- [ ] Manter `artifacts/kernel-forensics/` como oracle de comparação.
+- [ ] Catalog drivers strings (touch, LCM, imgsensor) in ‘Image’ stock vs three candidates (diff of symbols).
+- [ ] Request GPL source formally from TCL/TECTOY citing model + CUREF.
+- [ ] Maintain `artifacts/kernel-forensics/` as comparison oracle.

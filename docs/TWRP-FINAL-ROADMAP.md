@@ -1,20 +1,20 @@
 # Roadmap TWRP definitivo — TokyoPro (TECTOY ON)
 
-**Data:** 2026-12-11  
-**Fase:** finalização — **L9-prep instalado**; smoke OK; FBE/Trustonic HAL pendentes  
+**Date:** 2026-12-11  
+**Phase:**finalisation — **L9-prep installed**; OK smoke; FBE/Trustonic HAL pending
 **Recovery instalada:** Level 9-prep (`5531b619…d65f`)  
-**Android:** stock `v4FBP-0` bootável  
-**Validação device:** `docs/LEVEL9-HARDWARE-VALIDATION.md`  
+**Android:** stock `v4FBP-0` bootable
+* *Validation device:**`docs/LEVEL9-HARDWARE-VALIDATION. md`
 **Artefato:** `builds/experimental/twrp-TokyoPro-LEVEL9-prep.img`  
 
-Documentos irmãos:
+Brother documents:
 - `docs/TWRP-FEATURE-MATRIX.md`
 - `docs/TWRP-HARDWARE-TESTS.md`
 - `docs/TRUSTONIC-RECOVERY-INTEGRATION.md`
 
 ---
 
-## 1. Auditoria resumida da árvore
+## 1. Short tree audit
 
 | Item | Estado atual (device tree Mint) |
 |------|----------------------------------|
@@ -22,132 +22,132 @@ Documentos irmãos:
 | Platform | `mt6765`, bootloader name `MT6762`, arch arm64+arm |
 | Kernel | **prebuilt** IvanIsOK/`k62v1` (`prebuilt/kernel`) header v2 |
 | DTB / DTBO | `prebuilt/dtb.img`, `prebuilt/dtbo.img` |
-| Super | dinâmico; lista `system vendor product odm`; não A/B |
-| fstab | lógicas + `md_udc` como `/metadata`; FBE flags; SD/OTG paths reais |
+| Super | dynamic; 'system vendor product odm' list; not A/B |
+| fstab | logics + `md udc` as `/metadata`; FBE flags; real SD/OTG path |
 | Crypto flags | `TW_INCLUDE_CRYPTO{,_FBE}`, `FBE_METADATA_DECRYPT`, `TW_USE_FSCRYPT_POLICY=2` |
 | USB | `TW_EXCLUDE_DEFAULT_USB_INIT`; init MTK usb/configfs |
 | Trustonic | `recovery/root/vendor/` (~6,1 MiB, 54 arquivos) + `init.recovery.trustonic.rc` (**disabled**) |
-| Version string | `TW_DEVICE_VERSION := TokyoPro-level8-exp` (tree já em estado L8) |
-| Exclusões | nano/bash/python/TWRP app/SuperSU off; toolbox on |
+| Version string | 'TW DEVICE VERSION := TokyoPro-level8-exp' (tree already in L8 state) |
+| Exclusions | nano/bash/python/TWRP app/SuperSU off; toolbox on |
 
-Kernel/DTB **não** mudam entre Levels 5–8 — as diferenças são ramdisk/flags/fstab/blobs.
+Kernel/DTB ** do not change between Levels 5–8 — the differences are ramdisk/flags/fstab/blobs.
 
 ---
 
 ## 2. Comparativo Levels 5–8
 
-| Critério | L5 | L6 | L7 | L8 |
+| Criteria | L5 | L6 | L7 | L8 |
 |----------|----|----|----|----|
 | Artefato | milestone | experimental **instalado** | experimental | experimental |
-| Boot UI/touch/ADB | **Confirmado** | **Confirmado** | Não testado em device | Não testado em device |
-| fstab FBE + SD/OTG paths | parcial/legado | **OK** | = L6 + comentários | = L7 |
-| Flags BoardConfig FBE | mínimo | **OK** | = L6 | = L6 |
-| Diag `tokyopro_diag.sh` | não | não | sim | sim |
-| Blobs Trustonic stock | não | não | não | **empacotados, disabled** |
-| Decrypt userdata | falhou (sem stack + data ruim) | falhou (flags OK, sem TEE HAL) | n/a | **não provado** |
-| Risco de regressão UI | baixo (baseline) | baixo (em produção) | baixo | médio (libs HIDL) |
-| Papel | rollback de emergência | **recovery operacional atual** | ponte diag | candidata crypto |
+| Boot UI/touch/ADB | ** Confirmed** | ** Confirmed** | Not tested on device | Not tested on device |
+| fstab FBE + SD/OTG paths | Partial/legacy | **OK** | = L6 + comments | = L7 |
+| Flags BoardConfig FBE | minimum | **OK** | = L6 | = L6 |
+| Diag `tokyopro_diag.sh` | no | no | sim | sim |
+| Blobs Trustonic stock | no | no | no | **empacotados, disabled** |
+| Decrypt userdata | failed (without stack + bad date) | failed (Flags OK, without TEE HAL) | n/a | ** Unproven** |
+| Risk of regression IU | baixo (baseline) | low (in production) | baixo | medium (HIDL libs) |
+| Papel | emergency rollback | **recovery operacional atual** | ponte diag | candidata crypto |
 
-### Escolha da base para a versão definitiva
+### Choice of the basis for the definitive version
 
-**Não escolher L8 só por ser o mais novo.**
+* * Do not choose L8 just because he is the youngest. **
 
 | Papel | Escolha | Motivo |
 |-------|---------|--------|
-| Baseline de estabilidade comprovada | **Level 6** | Única além de L5 com runtime validado no hardware; fstab/SD/OTG/FBE flags corretos |
-| Rollback de emergência | **Level 5** | Milestone congelado, hash estável |
-| Carga útil Trustonic | **Level 8 (seletiva)** | Única com stack stock empacotada; ainda **não** validada em device |
-| Level 7 | Absorvido | Diag + docs; sem ganho estrutural além de L6 |
+| Baseline de estabilidade comprovada | **Level 6** | Unique beyond L5 with hardware validated runtime; fstab/SD/OTG/FBE correct flags |
+| Emergency Rollback | **Level 5** | Milestone frozen, hash stable |
+| Trustonic payload | **Level 8 (seletiva)** | Single stock packaged; not yet ** validated in device |
+| Level 7 | Absorvido | Diag + docs; no structural gain beyond L6 |
 
-**Estratégia técnica:** construir a série **Level 9 / stable-candidate** como:
+* *Technical strategy:**building the series **Level 9 / stable-candidate** as:
 
-> **Level 6 (comportamento comprovado) + payload Trustonic Level 8 (mínimo, opt-in) + alinhamento pós-stock-restore**
+> **Level 6 (proven behavior) + payload Trustonic Level 8 (minimum, opt-in) + post-stock-restore alignment**
 
-Ou seja: o *device tree atual* (já L8) é o código de partida, mas o *critério de promoção* é “não regredir L6” e só então “habilitar crypto de verdade”.
+That is: the current *device tree* (already L8) is the starting code, but the *promotion criteria* is “not regress L6” and only then “enable real crypt”.
 
 ---
 
-## 3. Estratégia técnica (antes de mudanças grandes)
+## 3. Technical strategy (before major changes)
 
-### Princípios
+### Principles
 
 1. **Confiabilidade > features.** Nada entra no “final” sem estado na matriz.
 2. **Compatibilidade com stock `v4FBP-0`.** Fingerprint, FBE, Trustonic e dynamic partitions reais.
-3. **Decrypt legítimo** via Keymaster/TEE — sem bypass.
-4. **L6 permanece instalado** até autorização explícita de flash.
-5. Artefatos anteriores **intocados**; cada build com versão/data/SHA/changelog.
+3. ** Legitimate decrypt** via Keymaster/TEE — no bypass.
+4. **L6 remains installed** until explicit flash authorization.
+5. Previous artifacts**untouched**; each build with version/data/SHA/changelog.
 
 ### Fases
 
-#### Fase A — Documentação e alinhamento DT
+#### Phase A — Documentation and alignment DT
 - ~~Matriz + planos de teste~~
-- ~~fstab comentários vs stock v4FBP-0~~
-- ~~Inventário stock TEE/Keymaster~~
+- ~~fstab comments vs stock v4FBP-0~~
+- ~ ~TEE/Keymaster stock inventory~
 
 #### Fase B — Build Mint “L9-prep” **sem flash**
 - ~~Compilado 2026-12-11~~ — `twrp-TokyoPro-LEVEL9-prep.img` / SHA `5531b619…d65f`
-- Kernel prebuilt idêntico; Trustonic disabled; L5–L8 preservados
-- Relatório: `docs/LEVEL9-PREP-STATUS.md`
+- Kernel prebuild identical; Trustonic disabled; L5–L8 preserved
+- Report: 'docs/LEVEL9-PREP-STATUS. md`
 
-#### Fase C — Validação L9-prep *(feita 2026-12-11)*
+#### Phase C — Validation L9-prep *(made 2026-12-11)*
 1. ~~Flash recovery L9-prep~~ OK  
 2. ~~Smoke paridade L6~~ OK  
-3. ~~TEE daemon opt-in~~ parcial (`mcDriverDaemon` OK; HALs falham)  
-4. ~~FBE decrypt sem wipe~~ **falhou** (Keymaster)  
-5. Rollback L6: **não necessário**
+3. ~~TEE daemon opt-in~~ partial (`mcDriverDaemon` OK; HALs fail)
+4. ~~FBE decrypt without wipe~ ** Failed** (Keymaster)
+5. Rollback L6: **not necessary**
 
 #### Fase D — Level 9.1 *(build pronta, sem flash)*
-- SHA `18c21881…f17d` — validação: `docs/LEVEL9.1-FINAL-VALIDATION.md`
+- SHA `18c21881...f17d` — validation: `docs/LEVEL9.1-Final-VALIDATION. md`
 
 #### Fase D2 — Level 9.2 *(build pronta, sem flash)*
 - Artefato: `builds/experimental/twrp-TokyoPro-LEVEL9.2-exp.img`  
   SHA `6975c5cf…76d1` — `docs/LEVEL9.2-STATUS.md`
-- VINTF KM 4.0 + interfaces init + start `on fs` (sem `keymaster_ver` forçado)  
-- Próximo: flash autorizado → confirmar descoberta + HAL + RPMB RO + fscrypt  
+- VINTF KM 4.0 + interfaces init + start `on fs` (without `keymaster ver` forced)
+- Next: authorized flash → confirm discovery + HAL + RPMB RO + fscrypt
 
 #### Fase E — Congelar “TWRP Final / stable”
-- Matriz: decrypt + backup críticos em **Confirmado**  
+- Matrix: decrypt + critical backup in ** Confirmed**
 - Milestone em `builds/milestones/`
 
 ---
 
-## 4. Prioridades (ordem do usuário)
+## 4. Priorities (user order)
 
-1. Confiabilidade (não regredir L6)
+1. Reliability (do not regress L6)
 2. Compatibilidade stock `v4FBP-0`
-3. FBE decrypt legítimo (Trustonic)
+3. Legitimate FBE decrypt (Trustonic)
 4. Backup / restore
 5. ADB / MTP
 6. MicroSD / OTG
 7. ZIP / imagens / GSI-aware
-8. Preparação Custom ROM (fastbootd, dynamic, AVB consciente)
+8. Custom ROM Preparation (fastbootd, dynamic, conscious AVB)
 
 ---
 
-## 5. O que **não** fazer agora
+## 5. What to do now
 
-- Flash de L7/L8/L9 sem autorização
+- Flash of L7/L8/L9 without authorization
 - Wipe / format / erase userdata
-- Auto-start agressivo de todos os serviços Android no recovery
+- Aggressive auto-start of all Android services on recovery
 - Descartar L5–L8
 - Declarar MicroSD/OTG/decrypt como OK sem teste real
 
 ---
 
-## 6. Próximo passo concreto
+## 6. Next concrete step
 
-**Aguarda autorização explícita de flash** do L9-prep.
+**Waits for explicit flash authorization** from L9-prep.
 
-Enquanto isso: MicroSD/OTG com mídia (em L6) e diff HIDL runtime podem avançar sem trocar recovery.
+Meanwhile: MicroSD/OTG with media (in L6) and diff HIDL runtime can advance without changing recovery.
 
 ---
 
 ## 7. Riscos
 
-| Risco | Mitigação |
+| Risco | Mitigation |
 |-------|-----------|
-| Regressão UI ao puxar libs Trustonic | Serviços disabled; smoke L6-parity antes de start |
-| HIDL/framework missing no ramdisk | Comparar NEEDED ELF vs libs TWRP; empacotar mínimo |
-| FBE policy mismatch stock vs TWRP | Validar contra userdata **nova** pós-restore (chaves stock) |
-| BCB `boot-fastboot` / recovery loop | Já documentado no restore; cuidado com `reboot fastboot` |
-| Estouro 32 MiB | Manter exclusões; Trustonic seletivo |
+| UI return when pulling Trustonic libs | Services disabled; L6-parity smoke before start |
+| HIDL/framework missing no ramdisk | Compare NEEDED ELF vs libs TWRP; minimal packaging |
+| FBE policy mismatch stock vs TWRP | Validate against userdata**new**post-restore (stock keys) |
+| BCB `boot-fastboot` / recovery loop | Already documented in restore; care for ‘reboot fastboot’ |
+| Estouro 32 MiB | maintain exclusions; Selective Trustonic |

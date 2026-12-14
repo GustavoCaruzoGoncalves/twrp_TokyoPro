@@ -10,4 +10,4 @@ Start here:
 4. `RECOVERY-BASELINE.md`
 5. `RESUMPTION-ROADMAP.md`
 
-Latest HW test: `9.18.1/DEVICE-TEST-REPORT.md` — includes `POST-9.18.1-ROLLBACK-PIN: PASS`.
+Latest HW test: `9.18.1/DEVICE-TEST-REPORT.md` — including `POST-9.18.18.1-ROLBACK-PIN: PASS'.

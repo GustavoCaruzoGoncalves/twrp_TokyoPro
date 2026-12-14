@@ -1,21 +1,21 @@
-# Level 9.13 — Próximos passos (proposta L9.14 — sem implementação aqui)
+# Level 9.13 — Next steps (proposal L9.14 — without implementation here)
 
 ## Fechado
 
-- L9.12 flash + readback + boot  
+- L9.12 flash + readback + boot
 - Gate SFS4 diag funciona em hardware  
-- Trustonic avança até mount/format SFS e **HALTED** sob RO  
+- Trustonic advances up to mount/format SPS and **HALTED** under RO
 
-## Proposta L9.14 (requer auth explícita)
+## Proposal L9.14 (explicit auth requires)
 
-1. Teste controlado de persist **RW temporário** só para bootstrap TEE, com:
-   - critérios PASS/FAIL;
-   - aceitação de possível rewrite do Store;
-   - observação se “Formatting partition 1” completa e se HALTED desaparece;
+1. Persist Controlled Test ** Temporary RW** only for bootstrap TEE, with:
+   - criteria PASS/FAIL;
+   - acceptance of possible rewrite of the Store;
+   - observation if “Formatting partition 1” completes and if HALTED disappears;
    - **sem** restore manual do Store 18432.  
 2. Em paralelo (sem RW): alinhar `-r` ao stock e retestar sob RO.  
-3. Não declarar KM ready sem HIDL/consulta não destrutiva.
+3. Do not declare KM ready without HIDL/non-destructive consultation.
 
-## Estado a manter até auth
+## Status to maintain until auth
 
-Recovery **L9.12** · persist RO default · sem flash extra · sem código alterado neste nível.
+Recovery **L9.12** · persist RO default · no extra flash · no code changed at this level.

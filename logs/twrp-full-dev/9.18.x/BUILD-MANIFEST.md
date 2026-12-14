@@ -2,15 +2,15 @@
 
 | Campo | Valor |
 |---|---|
-| Ficheiro | `builds/TWRP-TokyoPro-LEVEL9.18.1-FULL-DEV.img` |
+| File | `builds/TWRP-TokyoPro-LEVEL9.18.1-FULL-DEV.img` |
 | SHA-256 | `c0e0c1a9dcf2be3ac3afe55bffeabc5b4908ea6460b80b18b4cbfa1c564a0b16` |
 | Tamanho | 33554432 (32 MiB) |
-| Versão props | `9.18.1-FULL-DEV` / `TokyoPro-level9.18.1-FULL-DEV` |
+| Pros version | `9.18.1-FULL-DEV` / `TokyoPro-level9.18.1-FULL-DEV` |
 | Base | TWRP 3.7.1_12 |
-| Autorização flash | **NÃO — EXPERIMENTAL** |
+| Flash authorization | ** NO — EXPERIMENTAL ** |
 | Data | 2026-12-14 |
 
-## Imutáveis preservados
+## Unchangeable preserved
 
 | Artefacto | SHA-256 |
 |---|---|

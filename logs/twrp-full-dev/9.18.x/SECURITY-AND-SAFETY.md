@@ -2,15 +2,15 @@
 
 ## Cumprido
 
-- Sem flash / fastboot boot / wipe / Format Data
-- Sem install GSI / ZIP / sideload no aparelho
-- Sem write userdata / persist / NVRAM / boot / vbmeta / LK
-- GSI mantida imutável (read-only)
+- No flash / fastboot boot / wipe / Format Data
+- No installation GSI / ZIP / sideload on the device
+- No writer userdata / persist / NVRAM / boot / vbmeta / LK
+- GSI kept unchangeable (read-only)
 - TEST-ONLY zip claramente marcado
-- Restore gates recusam áreas protegidas
+- Restore gates refuse protected areas
 
 ## Crypto
 
 - Baseline UNENCRYPTED
 - FBE unlock NOT SUPPORTED
-- Regressão crypto state machine: 8/8 PASS
+- Crypto state machine regression: 8/8 PASS

@@ -1,6 +1,6 @@
 # Level 9.6 — Trustonic runtime
 
-## Ordem automática (sem restart manual)
+## Automatic order (no manual restore)
 
 1. `tokyopro_persist_mount` → ready=1  
 2. `tokyopro_trustonic_start` → `start hidl_memory_l91` + `start mobicore`  
@@ -9,21 +9,21 @@
 5. ~50s sem resposta MCP → **TEE HALTED**  
 6. `mobicore` SIGALRM (14) @ ~65s → init **restart loop** (exit 1)
 
-## Serviços
+## Services
 
-| Serviço | Estado observado |
+| Service | Estado observado |
 |---------|------------------|
-| hidl_memory_l91 | running (estável) |
+| hidl_memory_l91 | running (stable) |
 | mobicore | running breve → restarting loop |
-| trustonic_tee / teeregistry / keymaster / gatekeeper | **ausentes** de `init.svc` (bootstrap provavelmente saiu após race de 1s em `start_svc mobicore`) |
+| trustonic_tee / teeregistry / keymaster / gatekeeper | ** Absent** from `init.svc` (bootstrap probably left after race of 1s in `start svc mobicore`) |
 | tokyopro.trustonic.bootstrapped | vazio |
 
 ## Lifecycle vs L9.5
 
-- **Melhoria:** daemons já não são filhos de oneshot com `&`; init supervisiona `mobicore`.  
-- **Problema novo:** após TEE HALT, init reinicia `mobicore` em loop (status 1). Loop parado com `stop mobicore` **após** captura de logs (não destrutivo).  
-- `daemon not connected` reaparece como consequência da morte/fecho do admin após HALT — não como causa primária.
+- **Improvement:**daemons are no longer children of oneshot with `&`; init supervises `mobicore`.
+- * New problem: ** After TEE HALT, init restarts `mobicore' in loop (status 1). Loop stopped with `stop mobicore` ** capture of logs (not destructive).
+- ‘daemon not connected’ reappears as a consequence of the death/close of the admin after HALT — not as a primary cause.
 
-## Hipótese
+## Hypothesis
 
-Persist RO + “Mounting partition 1” no SWd → hang/fault (uuid ligada a driver `0705…`). Diferente de L9.5 (`res 32` com Store tmpfs). **Não** se montou RW para “corrigir”.
+Persist RO + “Mounting partition 1” in SWd → hang/fault (uuid connected to driver `0705...`). Unlike L9.5 (`res 32` with Store tmpfs). **No**RW set up to “correct”.

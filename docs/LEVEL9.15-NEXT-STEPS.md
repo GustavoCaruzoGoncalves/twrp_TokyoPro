@@ -1,21 +1,21 @@
-# Level 9.15 — Próximos passos (flash = auth separada)
+# Level 9.15 — Next steps (flash = separate auth)
 
-## Esta etapa NÃO faz flash
+## This step does NOT flash
 
-A recovery no aparelho continua **L9.12**. Imagem L9.15 é só experimental no host.
+The recovery on the device continues **L9.12**. Image L9.15 is only experimental in the host.
 
-## Procedimento de teste em hardware (após autorização de flash)
+## Hardware testing procedure (after flash authorization)
 
-Atenção: o Android stock restaura recovery via `init.svc.flash_recovery`.  
-**Não** inicializar Android stock entre o flash e o boot da TWRP.
+Attention: Android stock restores recovery via `init.svc.flash recovery`.
+** No** boot Android stock between TWRP flash and boot.
 
-1. Com Android stock ainda acessível: `adb reboot bootloader`
-2. Confirmar LK fastboot (`is-userspace: no`) e serial
+1. With Android stock still accessible: `adb reboot bootloader`
+2. Confirm LK fastboot (`is-userspace: no`) and serial
 3. `fastboot flash recovery builds/experimental/twrp-TokyoPro-LEVEL9.15-exp.img`
-4. Readback / SHA da partição recovery
-5. **`fastboot reboot-recovery`** (hífen; funciona neste LK)
-6. **Não** usar `fastboot reboot recovery`
-7. **Não** `fastboot reboot` para Android
+4. Readback / SHA of recovery partition
+5. **`fastboot reboot-recovery`**(hyphen; works on this LK)
+6. ** No** use 'fastboot rebound'
+7. ** No** `fastboot reboot' for Android
 
 ### Smoke esperado
 
@@ -24,10 +24,10 @@ Atenção: o Android stock restaura recovery via `init.svc.flash_recovery`.
 - `tokyopro.tee.bootstrap_authorized=1`
 - `init.svc.mobicore=running` sem format fail por RO
 - Sem HALTED precoce por persist RO
-- `tee.swd` / `tee.km` só 1 com evidência real
+- `tee.swd` /`tee.km` only 1 with real evidence
 
 ## Candidatos L9.16+
 
-- Validação runtime SWD/KM em hardware
-- Observar se Secure World completa Mounting/format com RW desde o início
-- Nunca restaurar Store a partir de host sem auth explícita
+- Hardware Runtime SWD/KM Validation
+- Observe if Secure World completes Mounting/format with RW from the beginning
+- Never restore Store from host without explicit auth

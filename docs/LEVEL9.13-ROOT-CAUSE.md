@@ -1,4 +1,4 @@
-# Level 9.13 — Root cause (comparação L9.6 / hipóteses)
+# Level 9.13 — Root cause (L9.6 comparison / hypotheses)
 
 ## vs L9.6
 
@@ -6,28 +6,28 @@
 |----------|----------|
 | 1. Bloqueio ready=0 por 18432 eliminado? | **Sim** — ready=1 com Store 4096 |
 | 2. SFS4 reconhecido? | **Sim** — `diag_sfs4_magic` |
-| 3. Bootstrap começou? | **Sim** |
-| 4. Trustonic avançou além do gate? | **Sim** — chegou a Mounting/Format |
+| 3. Bootstrap started? | **Sim** |
+| 4. Did Trustonic advance beyond the gate? | **Sim** — chegou a Mounting/Format |
 | 5. Secure World respondeu? | **Sim** (tee_log) |
 | 6. TEE HALTED? | **Sim** (~60s) |
-| 7. 1º ponto de divergência vs stock? | Mount SFS partition 1 **falha** → SWd declara **corrupted** → tenta **format** → falha (RO) → hang/HALTED |
-| 8. Hipóteses L9.11/9.12? | **Confirmadas em parte:** gate era bloqueio artificial; RO impede update/format do Store; SFS4 diag ≠ storage válido |
+| 7. First point of divergence versus stock? | Mount SFS partition 1 **falha** → SWd declara **corrupted** → tenta **format** → falha (RO) → hang/HALTED |
+| 8. Hypothesis L9.11/9.12? | * ==References====External links== ** Gate was artificial blockade; RO prevents Store update/format; SPS4 diag  |
 
-## Cadeia causal (evidência L9.13)
+## Causal chain (evidence L9.13)
 
 1. Gate L9.12 permite bootstrap (novo).  
 2. SWd tenta montar partition 1 (`Store_1.tf` via `--P1`).  
 3. Mount falha → “Partition 1 is corrupted”.  
-4. SWd tenta **format** (escrita no host FS / estado seguro).  
+4. SWd tries **format** (written on host FS / safe state).
 5. Format **falha** sob persist **RO**.  
-6. Sessões MCP falham (32/8); rpmb timeouts; **TEE HALTED**.
+6. MCP sessions fail (32/8); rpmb timesouts; **TEE HALTED**.
 
-## Interpretação do “corrupted”
+## Interpretation of “corrupted”
 
-- **Não prova** que os 4096 B sejam lixo aleatório (magic SFS4 + stock KM4 OK no Android).  
-- **Prova** que o SWd **nesta recovery RO** não monta o contentor e escolhe caminho de format.  
-- Possíveis causas (não exclusivas): RO impede repair/write; mismatch `-r`/drivers; estado SFS vs expectativa SWd; RPMB.
+- ** Doesn't prove** that the 4096 B be random trash (magic SPS4 + stock KM4 OK on Android).
+- **Prove** that SWd **in this recovery RO** does not mount the container and choose format path.
+- Possible (non-exclusive) causes: RO prevents repair/write; mismatch `-r`/drivers; SPS state vs SWd expectation; RPMB.
 
-## O que NÃO foi sucesso Trustonic
+## WHAT WAS NOT TRUSTONIC Success
 
 Daemon running ≠ SWd ready ≠ KM ready. Props `tee.swd`/`km` corretamente **0**.

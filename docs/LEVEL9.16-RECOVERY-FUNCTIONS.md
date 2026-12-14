@@ -1,18 +1,18 @@
-# Level 9.16 — Funções gerais da recovery
+# Level 9.16 — General functions of recovery
 
-| Componente | Resultado | Nota |
+| Componente | Result | Nota |
 |------------|-----------|------|
 | Interface / process `recovery` | **PASS** | processo ativo |
-| Touchscreen | **PASS** (nó) | `fts_ts` em `/dev/input`; gesto UI não cronometrado |
-| ADB | **PASS** | shell estável |
+| Touchscreen | **PASS** (no) | `fts ts` in `/dev/input`; untimed UI gesture |
+| ADB | **PASS** | stable shell |
 | MTP | **PASS** | `sys.usb.config=mtp,adb` |
-| USB | **PASS** | reconexão após ciclos LK |
+| USB | **PASS** | reconnection after LK cycles |
 | MicroSD | **NOT TESTED** | sem `mmcblk1` |
-| OTG | **NOT TESTED** | sem mídia |
+| OTG | **NOT TESTED** | without media |
 | GPT / by-name | **PASS** | recovery=p4, persist=p22, userdata=p50 |
-| Super / dynamic | **PASS** | `ro.boot.dynamic_partitions=true`, `dm-0..3` |
+| Super / dynamic | **PASS** | `ro.boot.dynamic partitions=true`, `dm-0.3` |
 | Fstab | **PASS** | `/etc/recovery.fstab` alinhado stock |
 | Logs | **PASS** | dmesg + props coletados |
-| Backup/restore | **NOT TESTED** | só avaliação estática fstab |
+| Backup/restore | **NOT TESTED** | static evaluation only fstab |
 
-Cold boot sem Android: **PASS** via LK `fastboot reboot-recovery` (com settle 3s pós-fastboot).
+Cold boot without Android: **PASS** via LK `fastboot rebound-recovery` (with settle 3s post-fastboot).

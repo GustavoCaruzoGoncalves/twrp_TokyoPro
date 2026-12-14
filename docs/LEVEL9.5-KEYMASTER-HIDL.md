@@ -1,40 +1,40 @@
 # Level 9.5 — Keymaster e HIDL
 
-## O que já funciona
+## What already works
 
 - Descoberta VINTF: `keymaster_ver=4.x` via fragmento  
   `/vendor/etc/vintf/manifest/android.hardware.keymaster@4.0.xml`  
   (recovery.log L9.4 / L9.5).
-- Binário KM Trustonic = stock (hash MATCH).
-- Após restart manual: processo  
+- Binary KM Trustonic = stock (hash MATCH).
+- After manual restore: process
   `android.hardware.keymaster@4.0-service.trustonic` **vivo** (PID 632), com `libMcClient` / `libkeymaster4` / `android.hardware.keymaster@4.0.so` mapeados.
 
 ## O que falha
 
-1. **Open session MCP res 4** imediatamente após banner `teeKeyMaster4` — a TA chega a logar versão, mas a sessão NWd↔SWd não completa.
-2. **`fscrypt_initialize_systemwide_keys` falha ×3** — coerente com HAL sem capacidade criptográfica real.
-3. **Registro HIDL não comprovado:** `lshal` e `dumpsys` ausentes na recovery; `service list` sem entradas keymaster/trustonic. Processos em `binder_ioctl_write_read` / sleep **não** provam `registerAsService` bem-sucedido perante um cliente FBE.
+1. **Open session MCP res 4** immediately after banner `teeKeyMaster4` – TA gets to log in, but the NWd↔SWd session does not complete.
+2. ** fscrypt initialize systemwide keys` failure ×3** — consistent with HAL without real cryptographic capability.
+3. **Unproven HIDL record:**`lshal` and `proofs` missing in recovery; `service list` without keymaster/trustonic entries. Processes in `binder ioctl  write read` /sleep **Do not prove `registerAsService' successful before an FBE client.
 
 ## Ordem: TEE vs HIDL
 
 | Etapa | Estado |
 |-------|--------|
-| Processo KM sobe | Sim (após restart) |
+| Processo KM sobe | Yes (after rest) |
 | TA banner no `tee_log` | Sim |
-| Open session OK | **Não** (res 4) |
-| HAL útil para FBE | **Não** |
+| Open session OK | ** No** (res 4) |
+| Useful HAL for FBE | ** No** |
 | hwservicemanager running | Sim (PID 322) |
 
-A dependência TEE **não** está disponível de forma utilizável; discutir HIDL “completo” é prematuro até `open session` retornar 0.
+The TEE dependency ** is not available in a usable way; discussing “complete” HIDL is premature until ‘open session’ returns 0.
 
 ## Init vs script
 
-`init.recovery.trustonic.rc` declara `interface android.hardware.keymaster@4.0::IKeymasterDevice default` no serviço `trustonic_keymaster`, mas o boot usa o agregador oneshot que lança o binário via shell. O binário stock **deve** auto-registar; sem ferramenta HIDL na recovery, o registo permanece **não verificado**.
+`init.recovery. trustonic.rc` declares `interface android.hardware.keymaster@4.0::IKeymasterDevice default` in `trustonic keymaster` service, but the boot uses the oneshot aggregator that delayes binary via shell. Stock torque **must**self-register; without HIDL tool in recovery, the record remains unverified**.
 
 ## SELinux
 
-`getenforce` / enforce = **Permissive**. AVC observados não explicam a falha MCP (permissive=1). Não é a causa raiz.
+'getenforce'/force = **Permissive**. Observed stroke does not explain MCP failure (permissive=1). It's not the root cause.
 
-## Recomendação
+## Recommendation
 
-Antes de forçar versões ou simular respostas: (1) persist montado corretamente; (2) serviços Trustonic como `service` init estáveis (não oneshot agregador); (3) cliente mínimo HIDL ou log `registerAsService` para provar o manager.
+Before forcing versions or simulating answers: (1) keep mounted correctly; (2) Trustonic services like stable `service` init (non-oneshot aggregator); (3) minimum HIDL client or log `registerAsService` to prove manager.

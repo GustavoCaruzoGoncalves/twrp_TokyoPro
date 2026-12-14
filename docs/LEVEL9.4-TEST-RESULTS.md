@@ -1,28 +1,28 @@
-# Level 9.4 — resultados de teste (host; sem flash)
+# Level 9.4 — test results (host; no flash)
 
 **Artefato:** `builds/experimental/twrp-TokyoPro-LEVEL9.4-exp.img`  
 **SHA-256:** `e5cce19eb39fc64ea1b88afec4cc47f0037c93861cb2d204d2e3cda80feb05b3`  
 **32 MiB** · `TokyoPro-level9.4-exp`
 
-## Pré-build
+## Pre-build
 
-| Suite | Resultado |
+| Suite | Result |
 |-------|-----------|
 | `audit_ramdisk_rc.py --tree` | PASS |
 | L9.3 discovery host tests | PASS |
 
-## Pós-build
+## Post-build
 
-| Suite | Resultado |
+| Suite | Result |
 |-------|-----------|
 | `audit_ramdisk_rc.py --image L9.4` | PASS |
 | `audit_ramdisk_rc.py --image L9.3` | FAIL (esperado: CRLF + mt6762 sem Trustonic) |
 
 ## Device
 
-**Não executado** — flash não autorizado. Aparelho permanece em L9.3.
+**Not executed** — unauthorised flash. The device remains at L9.3.
 
-## Preservação
+## Preservation
 
 | Level | SHA-256 |
 |-------|---------|

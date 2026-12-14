@@ -1,6 +1,6 @@
-# Diagnóstico runtime — TWRP Level 5 (TECTOY ON)
+# Diagnosis runtime — TWRP Level 5 (TECTOY ON)
 
-**Data:** 2026-12-11  
+**Date:** 2026-12-11  
 **Serial:** `EYDYTOAQAYLROBWO`  
 **Imagem:** `builds/twrp-TokyoPro-20261211-122451-unofficial.img` (= milestone LEVEL5-CONFIRMED)  
 **Entrada:** flash permanente `recovery` + **Vol+ + Power**
@@ -17,23 +17,23 @@
 | sys.usb.config | adb |
 | ADB state | recovery |
 
-## O que funciona (Nível 5+)
+## What works (Level 5+)
 
-- Boot da recovery física e UI TWRP
+- Physical recovery boot and TWRP IU
 - Framebuffer 720×1520
 - Touch FocalTech (`fts_ts`) + `mtk-tpd`
-- ADB estável
-- Enumeração GPT / `by-name`
+- ADB stable
+- Enumeration GPT / `by-name`
 - Device mapper super (system/vendor/odm)
 
-## Bloqueios para Nível 6/7
+## Blocks to Level 6/7
 
-1. **`/data` não monta** (f2fs + criptografia; sem footer FDE; FBE esperado).
-2. **`/cache` não monta**.
-3. **Metadata no fstab** ligado a `md_udc` — validar se as chaves FBE estão em `metadata` (p17).
+1. **‘/date’ does not mount** (f2fs + encryption; no FDE footer; expected FBE).
+2. **‘/cache’ does not ride**.
+3. **Metadata in fstab** linked to `md udc` — validate if FBE keys are in `metadata` (p17).
 4. **Keymaster** reportado vazio no log de decrypt.
-5. Paths **MicroSD/OTG** inválidos no fstab.
-6. MTP gadget existe, mas sem data montada não há storage interno útil.
+5. Paths **MicroSD/OTG** invalid in fstab.
+6. MTP gadget exists, but without mounted date there is no useful internal storage.
 
 ## Artefatos
 
@@ -42,5 +42,5 @@
 
 ## Regras
 
-Não wipe/format; não substituir a recovery Level 5 sem arquivar o marco.  
-`fastboot boot` **não** é o método de teste neste aparelho.
+Do not wipe/format; do not replace recovery Level 5 without archive the mark.  
+fastboot boot ** is the test method in this device.

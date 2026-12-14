@@ -1,4 +1,4 @@
-# Level 9.3 — sequência de inicialização Trustonic
+# Level 9.3 — Trustonic startup sequence
 
 ## Falha L9.2 (`on fs`)
 
@@ -8,22 +8,22 @@
 on fs
     chmod … /dev/mobicore
     …
-    chmod … /dev/t-base-tui    # NÃO EXISTE no recovery
+    chmod... /dev/t-base-tui # DON'T EXIST NO RECOVERY
     …
-    start tokyopro_trustonic_start   # NUNCA alcançado
+    start tokyopro trustonic start # NEVER reached
 ```
 
-Init Android **aborta o restante da action** após comando falho.  
-Evidência L9.2: `ls: /dev/t-base-tui: No such file or directory`; nenhum processo Trustonic no boot; script **manual** OK.
+Android Init ** Aborts the rest of the action** after failed command.
+Evidence L9.2: `ls: /dev/t-base-tui: No such file or directory`; no Trustonic process on boot; script **manual** OK.
 
-`setprop tokyopro.trustonic.start=1` também não materializou stack no teste L9.2 (provável oneshot já “morto”/não engatado após action falha — validar de novo em L9.3).
+‘setprop tokyopro.trustonic.start=1’ also did not materialize stack in the L9.2 test (probable oneshot already “dead”/not engaged after action failure — revalidate on L9.3).
 
-## Sequência L9.3
+## Sequence L9.3
 
-### init.rc (mínimo, sem chmod opcional)
+### init.rc (minimum, no optional chmod)
 
 1. `on early-fs` — mkdir persist/mcRegistry/backup  
-2. `on fs` — `chmod` só nos **binários**; **`start tokyopro_trustonic_start`**  
+2. ‘on fs’ — ‘chmod’ only in the **binaries**; **`start tokyopro trustonic start**
 3. `on post-fs` — `start` de novo (idempotente; cobre race de registo)  
 4. `on property:tokyopro.trustonic.start=1` — reentrada manual  
 
@@ -31,7 +31,7 @@ Evidência L9.2: `ls: /dev/t-base-tui: No such file or directory`; nenhum proces
 
 Best-effort chmod em nodes se existirem (`mobicore`, `mobicore-user`, `t-base-tui`, `rpmb0`).
 
-Ordem (sem duplicar se já running):
+Order (without duplicate if already running):
 
 1. HIDL allocator `@1.0`  
 2. `mcDriverDaemon` (+ drbin stock)  
@@ -40,23 +40,23 @@ Ordem (sem duplicar se já running):
 5. `android.hardware.keymaster@4.0-service.trustonic`  
 6. `android.hardware.gatekeeper@1.0`  
 
-**Não** define `keymaster_ver`.  
-**Não** escreve RPMB/userdata/metadata.
+** No** defines `keymaster ver'.
+**No** writes RPMB/userdata/metadata.
 
-## Critério
+## Criteria
 
-Processo up ≠ HAL funcional. Pós-flash: hwservicemanager + op. KM + logs TA; RPMB/FBE separados.
+Process up  Post-flash: hwservicemanager + op. KM + TA logs; RPMB/FBE separate.
 
 ## Runtime L9.3 (flash 2026-12-11)
 
-**Auto-start falhou:** `Could not find 'tokyopro_trustonic_start'` — serviços não registados.
+**Auto-start failed:** `Could not find 'tokyopro trustonic start' — unregistered services.
 
 Causa: `init.recovery.mt6765.rc` no artefato tinha **CRLF**; linhas
 
 `import /init.recovery.trustonic.rc\r`
 
-fazem o init falhar o import. O `trustonic.rc` (LF) e o script estão corretos, mas **nunca carregam**.
+make init fail import. The `trustonic.rc` (LF) and script are correct, but ** never carry**.
 
-Script manual: sequência completa OK; TA `teeKeyMaster4` + `open session res 4`.
+Manual script: complete sequence OK; TA `teeKeyMaster4` +`open session res 4`.
 
-**Árvore:** CR removidos de `recovery/root/init.recovery.mt6765.rc` → incluir no rebuild Level 9.4.
+**Tree:**CR removed from `recovery/root/init.recovery. mt6765.rc` → include in the rebuild Level 9.4.

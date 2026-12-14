@@ -1,13 +1,13 @@
 # Level 9.15 — Deferred start
 
-## Sequência
+## Sequence
 
 ```
 TWRP boot
  → on fs / on post-fs
  → tokyopro_tee_controller (oneshot, idempotente)
  → resolve /dev/block/by-name/persist → mmcblk0p22
- → umount tmpfs/RO/errado se necessário
+ → umunt tmpfs/RO/wrong if necessary
  → mount ext4 RW @ /mnt/vendor/persist
  → prova /proc/mounts + mountinfo + touch probe
  → Store_1.tf + authtokcont (tamanho/magic SFS4 diag)
@@ -19,24 +19,24 @@ TWRP boot
 ## Controlador
 
 **Script:** `recovery/root/system/bin/tokyopro_tee_controller.sh`  
-**Serviço:** `tokyopro_tee_controller` (disabled + oneshot; iniciado só por `on fs`/`on post-fs`)
+**Service:** `tokyopro tee controller` (disabled + oneshot; started only by `on fs`/`on post-fs`)
 
-### Idempotência
+### Impotence
 
 - Se `tokyopro.trustonic.bootstrapped=1` **e** `bootstrap_authorized=1` → exit 0
 - Se `tokyopro.ctl.busy=1` → exit 0 (reentrada)
-- Serviços já `running` não são re-startados
+- Services already running are not re-started
 
-### O que NÃO faz
+### What DOES NOT
 
-- Não usa `sleep` longo como sincronização de readiness TEE
-- Não depende de ADB / intervenção manual
-- Não formata persist / não `mcRegistry store` / não escreve RPMB
-- Não altera `-r` nem argumentos do daemon
-- Não declara `tee.swd` / `tee.km` sem evidência runtime
+- Does not use ‘sleep’ long as synchronisation of TEE readinss
+- Not dependent on ADB / manual intervention
+- No format persist / no `mcRegistry store` / does not write RPMB
+- Does not change `-r' or daemon arguments
+- Do not declare `tee.swd` /`tee.km` without Runtime evidence
 
 ## Ordem stock-like
 
 Allocator HIDL → `mcDriverDaemon -r` → tee@1.1 → teeregistry → keymaster@4.0 → gatekeeper@1.0
 
-Poll curto de `init.svc.*` (0,1s × 50) apenas para observar estado do serviço — não “espera mágica” de Secure World.
+Short poll of `init.svc.*` (0,1s × 50) just to observe state of service — not “magic wait” of Secure World.

@@ -1,35 +1,35 @@
 # SECURITY-AND-SAFETY — fase Full Dev
 
-## Invioláveis (sem nova autorização)
+## Inviolable (without new authorisation)
 
 | Alvo | Regra |
 |---|---|
-| Recovery stock final | Sempre restaurável; hash `b3d2457f…` |
-| 9.17.11 / 9.17.12 / 9.17.13 imgs | Imutáveis |
-| Persist / Store_1.tf / RPMB | Sem escrita |
-| NVRAM / NVDATA | Sem alteração |
-| boot / vbmeta / LK / preloader | Sem alteração nesta fase |
-| Magisk / `tokyopro_tee_fix` | Sem alteração |
-| Wipe / Format Data / conversão FBE | **Proibido** |
-| Flash / fastboot boot experimental | **Proibido** até auth |
+| Recovery stock final | Always restoreable; hash`b3d2457f... ` |
+| 9.17.11 / 9.17.12 / 9.17.13 imgs | Unchangeable |
+| Persist / Store_1.tf / RPMB | No Writing |
+| NVRAM / NVDATA | No change |
+| boot / vbmeta / LK / preloader | No change at this stage |
+| Magisk / `tokyopro_tee_fix` | No change |
+| Wipe / Format Date / FBE conversion | ** Forbidden** |
+| Flash / fastboot experimental boot | ** Forbidden** until auth |
 
 ## Trustonic / PIN
 
 - PIN lockscreen ≠ unlock FBE.  
-- Não “consertar” FBE com HALs stub.  
+- Do not “fix” FBE with HALs stub.
 - `tee.swd=0` aceite.  
-- Qualquer operação que toque Store/RPMB exige auth dedicada (histórico H1/H2).
+- Any operation that touches Store/RPMB requires dedicated auth (H1/H2 history).
 
 ## Crypto honesty
 
-- Não declarar FBE PASS.  
-- Não inventar UI de senha sem volume encrypted.  
-- Corrigir detecção TWRP que marca encrypted/decrypted de forma falsa (risco de backup “seguro” ilusório).
+- Do not declare FBE PASS.
+- Do not invent password UI without encrypted volume.
+- Fix TWRP detection that marks encrypted/decrypted falsely (ilusory “safe” backup risk).
 
 ## Persist RO
 
-Manter `fsflags=ro` em builds de inspeção até política diferente autorizada.
+Keep `fsflags=ro' in inspection builds until different policy authorized.
 
-## Critérios de aborto (futuros testes HW)
+## Abortion criteria (future HW tests)
 
-Mesmos da 9.17.13: boot/GUI/touch/ADB falhos, persist RW, hash divergente, USB sem rollback → stock imediato.
+Same from 9.17.13: boot/GUI/touch/ADB failures, persist RW, divergent hash, USB without rollback → immediate stock.

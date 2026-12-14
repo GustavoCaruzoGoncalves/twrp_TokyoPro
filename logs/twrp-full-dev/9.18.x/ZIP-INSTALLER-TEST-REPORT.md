@@ -3,7 +3,7 @@
 Harness: `tests/host_zip_installer_harness.sh`  
 Log: `tests/zip-installer-results/harness.log`
 
-| Caso | Resultado |
+| Caso | Result |
 |---|---|
 | TEST-ONLY estrutura | PASS |
 | TEST-ONLY update-binary arm64 | PASS |
@@ -11,7 +11,7 @@ Log: `tests/zip-installer-results/harness.log`
 | ZIP truncado | PASS (reject) |
 | SHA companion incorrecto | PASS (reject) |
 | Sem update-binary | PASS (reject) |
-| Arquitectura incompatível | PASS (reject) |
+| Incompatible architecture | PASS (reject) |
 | ZIP vazio | PASS (reject) |
 | Script erro (exit 99) | PASS (reject) |
 | GSI oficial como installer | PASS (reject code 5) |

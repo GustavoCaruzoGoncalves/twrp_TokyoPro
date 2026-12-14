@@ -1,29 +1,29 @@
-# Level 9.3 — validação em hardware (TokyoPro)
+# Level 9.3 — hardware validation (TokyoPro)
 
-**Data:** 2026-12-11  
+**Date:** 2026-12-11  
 **Serial:** `EYDYTOAQAYLROBWO`  
 **Artefato:** `builds/experimental/twrp-TokyoPro-LEVEL9.3-exp.img`  
 **SHA-256:** `be55f1069c14b5521d47ae391df7ad40d44627fdb76b67b53bb32c660b40aeb2`  
 **Logs:** `logs/level9.3-flash-20261211/`
 
-## Escopo
+## Scope
 
-| Autorizado | Feito |
+| Authorized | Feito |
 |------------|-------|
-| Flash só `recovery` | sim |
+| Flash only `recovery' | sim |
 | Smoke | sim |
 | VINTF/KM discovery | sim |
 | Trustonic (auto + manual) | sim |
-| HAL não destrutiva | tentativa (session TEE falhou) |
+| Non-destructive HAL | attempt (session TEE failed) |
 | RPMB RO | sim |
-| FBE diagnóstico | sim |
-| Rollback | **não necessário** |
+| Diagnostic FBE | sim |
+| Rollback | **not necessary** |
 
 ---
 
-## Pré-checks / flash
+## Pre-checks / flash
 
-| Check | Resultado |
+| Check | Result |
 |-------|-----------|
 | Serial / modelo | `EYDYTOAQAYLROBWO` / `TECTOY_5029Y` |
 | unlocked | yes |
@@ -45,20 +45,20 @@ EXIT:0
 
 | Item | L9.3 |
 |------|------|
-| Versão | `3.7.1_12-TokyoPro-level9.3-exp` |
+| Version | `3.7.1_12-TokyoPro-level9.3-exp` |
 | Level | `9.3-exp` |
 | Touch `fts_ts` | OK |
 | USB `mtp,adb` | OK |
 | Brilho | 125 |
 | Mapper dm | system/vendor/product/odm |
 | Fstab L6 | OK |
-| Regressão grave | **não** |
+| Severe regression | ** No |
 
 ---
 
-## Critério principal — descoberta Keymaster
+## Main criterion — Keymaster discovery
 
-### Evidência runtime (`recovery.log`)
+### Evidence runtime (`recovery.log`)
 
 ```
 I:Found separate manifest for 'android.hardware.keymaster': /vendor/etc/vintf/manifest/android.hardware.keymaster@4.0.xml
@@ -68,18 +68,18 @@ I:Keymaster_Ver::Using keymaster version '4.x' for decryption
 ```
 
 Prop: `[keymaster_ver]: [4.x]`  
-**Sem** `TW_FORCE_KEYMASTER_VER` / prop estática forçada.
+** No** `TW FORCE KEYMASTER VER` / forced static prop.
 
-| Subcritério | Estado |
+| Sub-criteria | Estado |
 |-------------|--------|
 | Leitura VINTF | **OK** (opendir → fragmento) |
-| Versão 4.0 no XML | **OK** |
+| Version 4.0 in XML | **OK** |
 | `Get_Service_From_Manifest` | **OK** |
 | `keymaster_ver` natural | **OK** (`4.x`) |
-| Instância declarada | `@4.0::IKeymasterDevice/default` (VINTF) |
-| Registro hwservicemanager / op. HAL | **não comprovado** (session TEE `res 4`) |
+| Reported body | `@4.0::IKeymasterDevice/default` (VINTF) |
+| Registro hwservicemanager / op. HAL | ** Unproven** (session TEE `res 4`) |
 
-**Descoberta: cumprida. Utilização efetiva (op. HAL): não cumprida.**
+* *Discovery: accomplished. Effective use (op. HAL): not fulfilled. **
 
 ---
 
@@ -88,7 +88,7 @@ Prop: `[keymaster_ver]: [4.x]`
 ### Auto-start: **FALHA**
 
 `ctl.start tokyopro_trustonic_start` → `Could not find 'tokyopro_trustonic_start'`.  
-Serviço **não registado** no init.
+Service **not registered** in init.
 
 **Causa raiz:** `init.recovery.mt6765.rc` no ramdisk tem **CRLF** (`\r\n`) nas linhas `import`:
 
@@ -97,13 +97,13 @@ import /init.recovery.trustonic.rc\r\n
 ```
 
 Init tenta abrir path com `\r` → import falha → services do Trustonic nunca entram.  
-O ficheiro `init.recovery.trustonic.rc` em si está LF-only e correto; o chmod/`t-base-tui` fix está no sítio certo mas **nunca é carregado**.
+The `init.recovery file. trustonic.rc` itself is LF-only and correct; the chmod/`t-base-tui` fix is in the right place but ** is never loaded**.
 
-Correção na árvore (pós-teste, **sem** re-flash): `sed` removeu CR de `recovery/root/init.recovery.mt6765.rc` → aguarda Level 9.4.
+Tree correction (post-test, ** without** re-flash): `sed` removed CR from `recovery/root/init.recovery. mt6765.rc` → awaits Level 9.4.
 
 ### Manual (`sh tokyopro_trustonic_start.sh`): **OK** (idempotente)
 
-| Serviço | Estado |
+| Service | Estado |
 |---------|--------|
 | allocator | OK |
 | mcDriverDaemon | OK |
@@ -117,19 +117,19 @@ TA: banner `teeKeyMaster4` / API 4 → depois `open session res 4`.
 
 ## RPMB (RO)
 
-`res 4` / `result(6)` persistente após daemon. Nodes presentes. Sem escrita.
+'res 4` / 'result(6)' persistent after daemon. Nodes present. No writing.
 
 ## FBE
 
-`fscrypt_initialize_systemwide_keys` **fail ×3** no boot (antes do stack Trustonic manual).  
+`fscrypt initialize systemwide keys` **fail ×3** on boot (before manual Trustonic stack).
 `ro.crypto.state=encrypted`. Sem wipe/bypass.  
-Primeira falha útil na cadeia decrypt: fscrypt com KM ainda não operacional no momento do boot (e session TEE falha mesmo após start manual).
+First useful failure in the decrypt chain: fscrypt with KM not yet operational at boot time (and session TEE fails even after manual start).
 
 ---
 
-## Recomendação Level 9.4
+## Recommendation Level 9.4
 
 1. Rebuild com `init.recovery.mt6765.rc` **LF-only** (import Trustonic efetivo).  
 2. Revalidar auto-start antes de `Process_Keymaster_Version` / fscrypt.  
 3. RPMB open session — trilha separada.  
-4. Só então reavaliar fscrypt.
+4. Only then reevaluate fscrypt.

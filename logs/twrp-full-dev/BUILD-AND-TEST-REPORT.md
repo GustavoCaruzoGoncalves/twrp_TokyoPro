@@ -1,43 +1,43 @@
 # BUILD-AND-TEST-REPORT — fase Full Dev (arranque)
 
-**Data:** 2026-12-14  
-**Build 9.18.0:** **ainda não produzida** nesta entrega (auditoria + roadmap primeiro, conforme missão).
+**Date:** 2026-12-14  
+**Build 9.18.0:** ** Not yet produced** in this delivery (auditory + roadmap first, as mission).
 
 ## O que foi feito (HOST)
 
-| Item | Resultado |
+| Item | Result |
 |---|---|
-| `POST-9.17.13-ROLLBACK-PIN` | PASS (relatório 9.17.13 atualizado) |
+| ‘POST-9.17.13-ROLBACK-PIN’ | PASS (Report 9.17.13 updated) |
 | Matriz de funcionalidades | `FEATURE-MATRIX.md` |
-| Análise FBE | `FBE-ROOT-CAUSE-ANALYSIS.md` |
+| FBE analysis | `FBE-ROOT-CAUSE-ANALYSIS.md` |
 | Compatibilidade FBE | `FBE-COMPATIBILITY-REPORT.md` |
 | Roadmap | `IMPLEMENTATION-ROADMAP.md` |
 | Safety | `SECURITY-AND-SAFETY.md` |
-| Evidências live (só leitura) | `evidence/live-android-crypto.txt`, fstab FOTA vs live |
+| Live evidence (read only) | `evidence/live-android-crypto.txt`, fstab FOTA vs live |
 
-## Leituras não destrutivas no aparelho
+## Non-destructive readings on the device
 
 Permitidas nesta fase (sem flash/wipe): `getprop`, `mount`, leitura fstab vendor, listagens `/data` metadata.  
-**Não** executado: flash, format, escrita persist, RPMB, alteração fstab live.
+**Not run: flash, format, write persist, RPMB, fstab live change.
 
-## Regressões a preservar (referência 9.17.13)
+## Returns to be preserved (reference 9.17.13)
 
-| Capacidade | Hash / evidência |
+| Capacidade | Hash / Evidence |
 |---|---|
-| MTP-FULL-PASS | `a21cfd96…` candidata; relatório device-test |
+| MTP-FULL-PASS | ‘a21cfd96...’ candidate; device-test report |
 | Stock final | `b3d2457f…` |
 | Persist RO | fstab + touch RO |
 
-## Próximo build offline (quando implementada Fase 1)
+## Next offline build (when implemented Phase 1)
 
-Checklist mínimo:
+Minimum checklist:
 
 1. Compilar `recoveryimage` 32 MiB  
 2. SHA-256 + manifest em `logs/twrp-full-dev/builds/`  
 3. Strings: MTP exclusive-open intacto  
 4. Persist RO intacto  
 5. Sem wipe scripts novos  
-6. Simulações MTP + fixtures crypto detection  
-7. Diff vs 9.17.13 limitado ao âmbito declarado  
+6. Simulations MTP + fixtures crypto detection
+7. Diff vs. 9.17.13 limited to the declared scope
 
-**Flash:** só com `NEXT-HARDWARE-TEST.md` + auth explícita.
+**Flash:**only with `NEXT-HARDWARE-TEST. md` + auth explicit.

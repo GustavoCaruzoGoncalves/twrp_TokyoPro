@@ -1,6 +1,6 @@
 # Level 9.17.7 — SEPolicy
 
-## AVC original (9.17.6, evidência viva)
+## Original stroke (9.17.6, living evidence)
 
 ```
 avc: denied { ioctl } for pid=824 comm="de_hidl_unwrap"
@@ -11,7 +11,7 @@ avc: denied { ioctl } for pid=824 comm="de_hidl_unwrap"
 
 `0x6615` = `FS_IOC_GET_ENCRYPTION_POLICY` (ioctl_defines).
 
-Também observado no Keymaster:
+Also observed in Keymaster:
 
 ```
 avc: denied { ioctl } for comm="keymaster@4.0-s"
@@ -22,21 +22,21 @@ avc: denied { ioctl } for comm="keymaster@4.0-s"
 ## Causa raiz
 
 1. **`permissive recovery;`** em `bootable/recovery/sepolicy/twrp.te` (upstream TWRP).
-   Mesmo com `setenforce 1`, denials do domínio `recovery` eram apenas auditadas.
-2. **`androidboot.selinux=permissive`** injetado pelo LK (não está no cmdline da imagem recovery).
-3. Política mínima de fscrypt/Trustonic **ausente** — TWRP dependia do permissive para tudo em `/data`.
+   Even with ‘setenforce 1’, denials of the ‘recovery’ domain were only audited.
+2. **`androidboot.selinux=permissive`** injected by LK (is not in the cmdline of the recovery image).
+3. Minimum fscrypt/Trustonic policy**absent** — TWRP depended on permissive for everything in `/date`.
 
-## Correção
+## Correction
 
-| Mudança | Arquivo |
+| Change | File |
 |---------|---------|
 | Remover `permissive recovery;` | `bootable/recovery/sepolicy/twrp.te` |
 | Allow FBE ioctl + keyring + data + mobicore | `sepolicy/tokyopro_fbe.te` |
 | Labels dos helpers HIDL | `sepolicy/file_contexts` |
 | `write /sys/fs/selinux/enforce 1` no init | `init.recovery.tokyopro_l9177.rc` |
-| `SELINUX_IGNORE_NEVERALLOWS := true` | `BoardConfig.mk` (necessário para allow write em `/data` vs neverallow AOSP) |
+| `SELINUX_IGNORE_NEVERALLOWS := true` | `BoardConfig.mk' (required to allow writing in `/data` vs neverallow AOSP) |
 
-### Política mínima (resumo)
+### Minimum policy (summary)
 
 - `allowxperm recovery data_file_type:dir ioctl { FS_IOC_GET_ENCRYPTION_POLICY … }`
 - `allow recovery {recovery,kernel}:key { create write setattr search }`
@@ -44,20 +44,20 @@ avc: denied { ioctl } for comm="keymaster@4.0-s"
 - `allow recovery data_file_type:{dir,file,lnk_file} create_*_perms`
 - binder recovery↔recovery; `mnt_vendor_file`; cache gate
 
-**Não** foi usado `allow * * *`. Domínios `init`/`adbd`/`logd`/… permanecem permissive (escopo TWRP); apenas `recovery` passou a enforcing.
+**No** was used `allow***`. Domains `init`/`adbd`/`logd`/... remain permissive (TWRP scope); only `recovery` passed to hanging.
 
-## Validação host (ramdisk 9.17.7)
+## Host validation (ramdisk 9.17.7)
 
 - `sepolicy.recovery.conf`: **sem** `permissive recovery;`
-- Contém `allowxperm recovery data_file_type:dir ioctl { 0x400c6615 … }`
-- Contém `allowxperm recovery device:chr_file ioctl { 0x4d00-0x4dff }`
+- Contains `allowxperm recovery data file type:dir ioctl {0x400c6615 ... }`
+- Contains `allowxperm recovery device:chr file ioctl {0x4d0-0x4dff }`
 
-## Validação hardware
+## Hardware Validation
 
-| Teste | Resultado |
+| Teste | Result |
 |-------|-----------|
-| `getenforce` → Enforcing após boot 9.17.7 | **NOT TESTED** (sem flash) |
+| `getenforce` → Hanging after boot 9.17.7 | **NOT TESTED** (sem flash) |
 | FBE HIDL sob enforcing | **NOT TESTED** (sem flash) |
 | AVC relevantes no fluxo FBE | **NOT TESTED** (sem flash) |
 
-Critério PASS enforcing só após flash autorizado + 3 ciclos.
+PASS hanging criterion only after authorised flash + 3 cycles.

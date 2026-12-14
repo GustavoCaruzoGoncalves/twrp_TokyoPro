@@ -1,11 +1,11 @@
-# Investigação Trustonic / FBE — TECTOY ON (TokyoPro)
+# TECTOY ON (TokyoPro)
 
-**Data:** 2026-12-11  
+**Date:** 2026-12-11  
 **Complementa:** `trustonic-fbe-research.md`, `vendor-recovery-investigation.md`, `userdata-filesystem-diagnosis.md`
 
 ## 1. Cadeia esperada de descriptografia FBE
 
-1. Kernel expõe `/dev/mobicore`, `/dev/mobicore-user`, `/dev/rpmb0`
+1. Kernel exposes `/dev/mobicore`, `/dev/mobicore-user`, `/dev/rpmb0`
 2. `mcDriverDaemon` + `mcRegistry` (TAs `.drbin`)
 3. `vendor.trustonic.tee` / `teeregistry` (HIDL)
 4. Keymaster Trustonic (`3.0` e/ou `4.0-service.trustonic`)
@@ -13,7 +13,7 @@
 6. keystore / vold / fscrypt policy v2
 7. Metadata decrypt (`/metadata` = `md_udc`) + mount F2FS `/data`
 
-## 2. O que o hardware ainda expõe (Level 6 runtime)
+## 2. What the hardware still displays (Level 6 runtime)
 
 ```
 /dev/mobicore
@@ -21,9 +21,9 @@
 /dev/rpmb0
 ```
 
-**Não** presentes: `/dev/teei_*`, `/dev/ut_keymaster`, `/dev/tee0` (stack Microtrust/BeanPod).
+**Not present: `/dev/tei *`, `/dev/ut keymaster`, `/dev/tee0` (stack Microtrust/BeanPod).
 
-O arquivo `recovery/root/init.recovery.microtrust.rc` herdado do tree genérico MTK **não corresponde** aos nós deste aparelho. O TEE real é **Trustonic MobiCore** (DTB/stock strings + devices).
+The file `recovery/root/init.recovery. microtrust.rc` inherited from generic MTK tree ** does not correspond** to the nodes of this apparatus. The real TEE is **Trustonic MobiCore** (DTB/stock strings + devices).
 
 Props observados em campanhas anteriores: `ro.crypto.type=file`, filenames `aes-256-cts:v2`, contents `aes-256-xts`; `keymaster_ver` vazio.
 
@@ -31,7 +31,7 @@ Props observados em campanhas anteriores: `ro.crypto.type=file`, filenames `aes-
 
 No dump `vendor_mapper.img` (FS quebrado, dados a partir de ~64 MiB):
 
-| Componente | Evidência |
+| Componente | Evidence |
 |---|---|
 | `libMcClient.so` | strings + ELF carved |
 | `mcDriverDaemon` | strings de path |
@@ -43,48 +43,48 @@ No dump `vendor_mapper.img` (FS quebrado, dados a partir de ~64 MiB):
 | Prop | `ro.vendor.mtk_trustonic_tee_support` |
 | ClientLib | path MTK `mobicore/common/410/` |
 
-Versão ClientLib **410** sugere stack Trustonic alinhada a Android 10 MTK (compatível com ODM `sdk=29`).
+ClientLib Version **410** suggests stack Truckonic aligned to Android 10 MTK (compatible with ODM `sdk=29`).
 
-## 4. Por que a TWRP ainda não descriptografa
+## 4. Why TWRP does not decrypt
 
 | Etapa | Status |
 |---|---|
 | Identificar FBE flags | OK (Level 6) |
-| Montar `/metadata` (`md_udc`) | OK fisicamente; **conteúdo só `lost+found`** |
-| Montar F2FS userdata | Falha — ver diagnóstico userdata (partição aparenta zerada) |
-| Iniciar Trustonic userspace | **Falta** — vendor não monta; blobs não estão no ramdisk |
+| Montar `/metadata` (`md_udc`) | Okay physically; **Content only `lost+found`** |
+| Montar F2FS userdata | Failure — see userdata diagnosis (partition appears zero) |
+| Iniciar Trustonic userspace | ** Lack** — Vendor does not mount; blobs are not in ramdisk |
 | Keymaster HAL | **Ausente** → `keymaster_ver` vazio |
 | Obter chaves FBE | **Bloqueado** sem keymaster/TEE userspace + material em metadata/RPMB |
 
 Duas barreiras independentes:
 
-1. **Stack Trustonic incompleta na recovery** (recuperável com vendor stock / blobs certos).
-2. **Userdata sem superbloco F2FS / amostras = zeros** (não é “só falta decrypt” — ver doc userdata).
+1. **Incomplete Trustonic Stack in recovery** (recoverable with right stock vendor / blobs).
+2. **Userdata without superblock F2FS / samples = zeros** (not “only lack decrypt” — see doc userdata).
 
-## 5. Hipótese: corrupção do Android original
+## 5. Hypothesis: original Android corruption
 
-| Efeito | Ligação com FBE |
+| Efeito | Connection with FBE |
 |---|---|
-| `system` = GSI A13 | Remove framework stock; não remove TEE kernel, mas remove dependências Android |
-| `vendor` FS destruído | Remove `mcDriverDaemon`, keymaster, mcRegistry do boot path |
+| `system` = GSI A13 | Remove stock framework; do not remove TEE kernel, but remove Android dependencies |
+| ‘solder’ FS destroyed | Remove `mcDriverDaemon`, keymaster, boot path mcRegistry |
 | `/metadata` vazio | Sem key directories vold/FBE metadata |
 | `userdata` zerada (amostras) | Sem filesystem para descriptografar |
 
-A corrupção/substituição do Android **explica** a ausência de Keymaster/Trustonic userspace e a falha de decrypt **mesmo com TWRP FBE flags corretas**.  
-Separadamente: mesmo restaurando Trustonic, **não há evidência atual de userdata criptografada intacta**.
+Android corruption/replacement**explains** the absence of Keymaster/Trustonic userspace and decrypt failure ** Even with correct TWRP FBE flags**.
+Separately: while restoring Trustonic, ** there is no current evidence of encrypted userdata intact**.
 
-## 6. O que NÃO fazer
+## 6. WHAT NOT TO DO
 
 - Soft keymaster / bypass de criptografia
 - Format/wipe userdata “para testar”
-- Assumir que Microtrust (`teei_daemon`) é o TEE deste aparelho
+- Assuming Microtrust (`tei daemon`) is the TEE of this device
 - Flashar vendor de outro modelo sem validar Trustonic 410 + SKU
 
-## 7. O que falta para testar decrypt de forma legítima
+## 7. What is missing to legitimately test decrypt
 
-1. `vendor.img` stock válido (firmware 5029Y `QP1A.190711.020` / TECTOY `v4FBP-0` preferencial).
+1. 'windor. Img` valid stock (firmware 5029Y `QP1A.190711.020` / TECTOY `v4FBP-0` preferred).
 2. Empacotar no ramdisk TWRP: daemon, libs, `mcRegistry`, HALs, `trustonic.rc`.
-3. Confirmar `keymaster_ver` ≠ vazio e comunicação com `/dev/mobicore*`.
-4. Só então tentar decrypt — **se** userdata voltar a apresentar F2FS válido (hoje não apresenta nas amostras).
+3. Confirm `keymaster ver` 
+4. Only then try decrypt — **se**userdata to return to valid F2FS (today does not present in the samples).
 
-**Nota crítica:** recuperar serviços ≠ recuperar chaves de dados antigos se metadata/RPMB/userdata foram apagados.
+* *Critical note:** Recover services 

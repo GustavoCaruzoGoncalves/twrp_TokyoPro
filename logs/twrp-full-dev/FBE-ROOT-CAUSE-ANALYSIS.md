@@ -1,20 +1,20 @@
 # FBE-ROOT-CAUSE-ANALYSIS — TokyoPro / Android 10 / v4FBP-0
 
-**Escopo:** investigação **HOST + leituras não destrutivas** (getprop/fstab).  
-**Sem** flash, wipe, conversão FBE ou alteração de vendor.  
-**Evidências:** `evidence/`, `logs/baseline-freeze-20261214/android-stock/FBE-AUDIT.md`, sessão live 2026-12-14.
+** Scope:** investigation **HOST + non-destructive readings** (getprop/fstab).
+**No** flash, wipe, FBE conversion or change of vendor.
+** Evidence:** `evidence/`, `logs/baseline-freeze-20261214/android-stock/FBE-AUDIT.md`, live 2026-12-14 session.
 
 ---
 
-## 1. Distinções (obrigatórias)
+## 1. Distinctions (required)
 
-| Conceito | O que é neste aparelho |
+| Conceito | What's in this device? |
 |---|---|
 | PIN lockscreen | Credencial Gatekeeper + Synthetic Password no Android |
 | Synthetic Password | Blob em `/data/system_de/…/spblob` + chaves Keystore |
 | FDE | Criptografia de bloco (legado); fstab `encryptable=footer` **sem** crypto ativa |
-| FBE | fscrypt por ficheiro (DE/CE); FOTA declara `fileencryption=aes-256-xts` |
-| CE / DE | Chaves por utilizador / device; **ausentes** no baseline live |
+| FBE | fscrypt per file (DE/CE); FOTA declares `fileencryption=aes-256-xts` |
+| CE / DE | Keys per user / device; **absent** on baseline live |
 | Keymaster / Gatekeeper | Trustonic HALs — funcionam no Android; PIN PASS |
 | Trustonic TEE | Kinibi; `TEE HALTED=0` no baseline; `tee.swd=0` aceite |
 
@@ -27,83 +27,83 @@
 | Item | Valor medido |
 |---|---|
 | `ro.crypto.state` | **`unencrypted`** |
-| `ro.crypto.type` | *(vazio — não `file`)* |
+| `ro.crypto.type` | * (empty — not 'file')* |
 | Vendor fstab userdata | **`encryptable=footer`** |
 | FOTA vendor fstab userdata | **`fileencryption=aes-256-xts`** |
 | `/data` FS | f2fs montado rw |
 | `/sys/fs/fscrypt` | **inexistente** (sem API sysfs tipicamente usada) |
-| `user_keys` vold | não operacional como FBE |
+| `user_keys` vold | non-operational as FBE |
 | Keymaster / Gatekeeper / tee | **running** |
 | PIN | funcional (lockscreen) |
 
-Conclusão: o **userdata live não está sob FBE**. O FOTA **pode** ativar FBE, mas o vendor **instalado** foi alterado para nofbe.
+Conclusion: the **userdata live is not under FBE**. The PHOTA **can** activate FBE, but the vendor **installed** has been changed to nofbe.
 
 ---
 
-## 3. Por que a TWRP **não pediu** senha/PIN
+## 3. Why TWRP ** did not ask** password/PIN
 
-Cadeia causal demonstrável:
+Demonstrable causal chain:
 
-1. **Filesystem real:** unencrypted → qualquer mount de `/data` em recovery lê ficheiros sem unwrap CE.
-2. **fstab da TWRP** declara `fileencryption=aes-256-xts:aes-256-cts:v2` (herança FOTA/L6), **não** o fstab live.
-3. No boot 9.17.13, o log mostra:
+1. * *Real filesystem:**unencrypted → any mount of `/data` in recovery reads files without unwrap CE.
+2. ** TWRP's fstab** declares `fileencryption=aes-256-xts:aes-256-cts:v2` (FOTA/L6) inheritance, **not** fstab live.
+3. In boot 9.17.13, the log shows:
    - `ro.crypto.state=encrypted` / `ro.crypto.type=file` (**props internas TWRP**, desalinhadas do Android live)
    - Flags `/data`: `Is_Encrypted` **e** `Is_Decrypted`
-4. Com `Is_Decrypted`, o fluxo GUI **não** navega para `decrypt` / `decrypt_pin` (`NO_DECRYPT_PAGE_SHOWN` no `recovery.log`).
-5. Páginas de senha **existem** no tema (`decrypt_pin`, etc.) mas **não são invocadas**.
-6. `tokyopro_fbe_unlock.sh` está em modo **REFUSED** (RO-TEE) — não há unlock CE mesmo que se pedisse.
+4. With `Is Decrypted`, the GUI flow **not** navigates to `decrypt` / `decrypt pin` (`NO DECRYPT PAGE SHOWN` in `recovery.log`).
+5. Password pages ** exist** in the theme (`decrypt pin`, etc.) but ** are not invoked**.
+6. `tokyopro fbe unlock. sh` is in mode **REFUSED** (RO-TEE) — there is no CE unlock even if asked.
 
-Portanto: a ausência de prompt **não** é “FBE a funcionar sem senha”; é **dados não criptografados** + **detecção TWRP enganada pelo fstab da recovery** + stub de unlock desligado.
+Therefore: the absence of prompt **not** is “FBE running without password”; it is **unencrypted data** + **TWRP detection fooled by recovery fstab** + unlock stub off.
 
-Não se deve criar um ecrã de senha artificial.
+An artificial password screen should not be created.
 
 ---
 
-## 4. Serviços e componentes (Android 10)
+## 4. Services and components (Android 10)
 
 | Componente | Papel FBE | Estado TokyoPro |
 |---|---|---|
-| `vold` | montagem metadata + keys | running no OS; FBE paths inativos |
+| `vold` | metatata assembly + keys | running no OS; FBE paths inativos |
 | `init` + first_stage_mount | metadata `md_udc` | presente |
 | Keymaster 4.0 Trustonic | unwrap chaves | running OS |
 | Gatekeeper Trustonic | verificar PIN | running OS |
 | `gatekeeperd` | binder GK | running |
-| fscrypt kernel | políticas | userdata sem políticas FBE ativas |
+| fscrypt kernel | policies | userdata without policies Active FBE |
 | TWRP `TW_INCLUDE_CRYPTO_FBE` | decrypt recovery | **ligado**, mas baseline unencrypted |
-| `tokyopro_fbe_unlock.sh` | DE/CE pós-boot recovery | **stub refuse** |
+| `tokyopro_fbe_unlock.sh` | DE/EC post-boot recovery | **stub refuse** |
 
-Bibliotecas/HALs proprietárias Trustonic **não** devem ser substituídas por stubs que finjam sucesso.
+Owning libraries/HALs Trustonic**not** should be replaced by stubs that pretend to succeed.
 
 ---
 
-## 5. Divergência FOTA vs live (causa raiz da ausência de FBE)
+## 5. FOTA vs Live Divergence (cause of FBE absence)
 
 | Origem | Flag userdata |
 |---|---|
 | FOTA `5029Y-GB7TBRF2_4FBPTYP0` | `fileencryption=aes-256-xts` |
 | Live `/vendor/etc/fstab.mt6765` | `encryptable=footer` |
 
-Causa histórica documentada: vendor **nofbe** para evitar `enablefilecrypto_failed` enquanto TEE/Kinibi falhava. A correção Trustonic restabeleceu PIN **sem** repor a flag FBE.
+Historical cause documented: vendor **nofbe** to avoid `enablefilecrypto failed` while TEE/Kinibi failed. Trustonic correction restored PIN ** without** restore FBE flag.
 
 ---
 
-## 6. Respostas às 8 perguntas da missão
+## 6. Answers to 8 mission questions
 
-1. **Por que TWRP não pediu credencial?** → data unencrypted + `Is_Decrypted` + stub FBE off.  
+1. * *Why didn't TWRP ask for a pass? ** → unencrypted date + `Is Decrypted` + stub FBE off.
 2. **Porque /data sem criptografia?** → **Sim** (`ro.crypto.state=unencrypted`, fstab footer).  
-3. **Suporte FBE no código sem init?** → Flags TWRP/`fileencryption` no fstab recovery existem; unlock real **não** inicializado (stub).  
+3. **FBE support in code without init?** →TWRP/`fileencryption` flags in fstab recovery exist; real unlock ** not initialized (stub).
 4. **Fluxo CE?** → Ausente/recusado (`tokyopro_fbe_unlock` exit 1).  
-5. **vold/KM/GK disponíveis?** → No **Android** sim; em recovery o caminho FBE não foi validado com FBE real.  
-6. **Trustonic na recovery?** → Parcial/histórico; unlock FBE deliberadamente recusado na linha RO.  
-7. **TWRP identifica crypto corretamente?** → **Não** de forma fiável: fstab recovery ≠ vendor live.  
-8. **Limitação A10 / v4FBP-0?** → Principalmente **nofbe vendor** + necessidade de wipe para reativar FBE FOTA; não é só “bug TWRP”.
+5. **vold/KM/GK available? ** → No **Android** yes; in recovery the FBE path was not validated with real FBE.
+6. **Trustonic na recovery?** →Partial/historical; unlock FBE deliberately refused on the RO line.
+7. **TWRP correctly identify crypt? ** → ** Not reliably: fstab recovery 
+8. **Limit A10 / v4FBP-0?** → Mainly **nofbe vendor** + need for wipe to reactivate FBE PHOTA; not just “bug TWRP”.
 
 ---
 
-## 7. O que **não** fazer
+## 7. What to do
 
-- Ativar FBE no aparelho nesta fase.  
-- Format Data / wipe sem autorização.  
+- Activate FBE on the device at this stage.
+- Format Data / wipe without authorization.
 - Restaurar vendor FOTA sem plano + backups.  
-- Simular ecrã de senha.  
+- Simulate password screen.
 - Declarar FBE PASS.

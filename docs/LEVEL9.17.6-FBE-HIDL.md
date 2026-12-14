@@ -2,7 +2,7 @@
 
 ## Result
 
-Cold-boot **FBE DE+CE unlock works** on TokyoPro (TECTOY_5029Y) without keystore2.
+Cold-boot **FBE DE+CE unlock works**on TokyoPro (TECTOY 5029Y) without keystore2.
 
 Evidence (auto late-boot path):
 

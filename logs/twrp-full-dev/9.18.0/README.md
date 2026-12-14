@@ -1,6 +1,6 @@
 # TWRP TokyoPro 9.18.0-FULL-DEV
 
-Candidata **experimental HOST-only** — sem autorização de flash.
+Candidate **experimental HOST-only** — without flash authorization.
 
 | | |
 |---|---|
@@ -10,9 +10,9 @@ Candidata **experimental HOST-only** — sem autorização de flash.
 
 ## Destaques
 
-- Detecção crypto honesta (`UNENCRYPTED` no baseline).  
+- Honest crypto detection (UNENCRYPTED)
 - fstab alinhado ao vendor LIVE.  
-- MTP exclusive-open preservado + reconnect settle.  
+- Exclusive-open MTP preserved + reconnect settle.
 - Auditorias backup/ZIP documentadas (PARTIAL).  
 
-Ver manifests e relatórios neste diretório.
+See manifests and reports in this directory.

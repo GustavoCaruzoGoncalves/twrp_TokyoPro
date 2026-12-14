@@ -1,6 +1,6 @@
 # Level 9.5 — Driver MobiCore / canal kernel↔userspace
 
-## Dispositivos no runtime L9.4
+## Devices in runtime L9.4
 
 ```
 crw------- 1 system root  u:object_r:device:s0  239,0  /dev/mobicore
@@ -10,29 +10,29 @@ crw-rw-rw- 1 system root  u:object_r:device:s0  227,0  /dev/rpmb0
 
 - Driver embutido no kernel (sem `.ko` MobiCore em `/proc/modules`).
 - Threads kernel ativos: `tee_log`, `tee_irq_bh`, `tee_scheduler`, `rpmb_open`, `mmcqd/0rpmb`.
-- `mcDriverDaemon` com FD aberto em `/dev/mobicore` e `/dev/mobicore-user` (após restart).
+- ‘mcDriverDaemon’ with open FD in ‘/dev/mobicore’ and ‘/dev/mobicore-user’ (after restoration).
 
-## Funcionalidade comprovada vs não comprovada
+## Proven vs. unproven functionality
 
-| Teste | Resultado |
+| Teste | Result |
 |-------|-----------|
-| Nó existe | Sim |
-| `admin_open` / conexão daemon | Sim (`TGID 404` e `606`) |
+| Node exists | Sim |
+| `admin open` / daemon connection | Sim (`TGID 404` e `606`) |
 | MCP open session | Respostas SWd (32/8/4) — canal MCP **ativo** |
-| `daemon not connected` | Só após userspace sair; driver **espera** reconnect |
-| Compatibilidade ABI ioctl completa | Não auditada byte-a-byte; binários = stock |
+| `daemon not connected` | Only after userspace leaves; driver**wait**reconnect |
+| Compatibilidade ABI ioctl completa | Not audited byte-a-byte; binary = stock |
 
-**Conclusão:** o driver não está “ausente” nem muda. Ele comunica; o SWd **rejeita** sessões. Existência de `/dev/mobicore` ≠ operação Trustonic completa.
+**Conclusion:** the driver is not “absent” or changes. It communicates; SWd**rejects** sessions. Existence of `/dev/mobicore` 
 
-## Origem `request_send` / `admin_open`
+## Origin `request_send` / `admin_open`
 
-Implementação GUD 410 (referência de árvore de pesquisa alinhada ao produto):
+Implementation GUD 410 (research tree reference aligned to product):
 
-- `MobiCoreDriver/admin.c` — espera estado `READY` do daemon; log periódico a cada 10s.
+- 'MobiCoreDriver/admin.c' — waits 'READY' daemon status; periodic log every 10s.
 - `MobiCoreDriver/mcp.c` — `mcp_cmd` imprime `open session: res %d`.
 - Headers: `mci/mcimcp.h`.
 
-Prefixo dmesg no aparelho: `Trustonic TEE:`.
+Dmesg prefix on the device: `Trustonic TEE:`.
 
 ## TEE reportado no log
 
@@ -41,10 +41,10 @@ productId = t-base-MTK-A64-Android-410a-V107-20190917_...
 ```
 
 TA Keymaster: `teeKeyMaster4-package-4.0.2-...` / API 4.  
-DrAndroid no log: `t-base-MTK-ARMv8-Android-400C-V001-20180713_...` (componente legado misturado no boot de drivers).
+DrAndroid on log: `t-base-MTK-ARMv8-Android-400C-V001-20180713 ...` ( legacy component mixed in driver boot).
 
-## Comparação stock `trustonic.rc`
+## Stock comparison `trustonic.rc`
 
-Stock registra **mais** `-r` drbin (devinfo, cmdq, spi1, widevine, etc.). O conjunto de ficheiros em `vendor/app/mcRegistry` exportado **não contém** todos os nomes do RC stock; a recovery carrega o subconjunto presente (020f, 0512, 0507, 030b, 0705, 0709, 0715, 0717) — alinhado aos ficheiros disponíveis, não a uma lista inventada.
+Stock records **more**`-r` drbin (devinfo, cmdq, spi1, widevine, etc.). The 'windor/app/mcRegister' file set exported ** does not contain** all names of the stock RC; recovery loads the present subset (020f, 0512, 0507, 030b, 0705, 0709, 0715, 0717) — aligned to the available files, not an invented list.
 
-Diferença crítica stock vs TWRP **não** é a presença do driver; é **init/mount/persist** e lifecycle do daemon.
+Critical Stock Difference vs TWRP ** is the presence of the driver; it is **init/mount/persist** and daemon lifecycle.

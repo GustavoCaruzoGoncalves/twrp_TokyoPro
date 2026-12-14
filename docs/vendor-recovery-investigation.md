@@ -1,22 +1,22 @@
-# Investigação de recuperação do vendor — TECTOY ON (5029Y / TokyoPro)
+# Vendor recovery research — TECTOY ON (5029Y / TokyoPro)
 
-**Data:** 2026-12-11  
-**Método:** somente leitura via TWRP Level 6 (`EYDYTOAQAYLROBWO`) + dump `adb exec-out dd`  
-**Regra:** nenhum format/wipe/flash de vendor, super, userdata, recovery2, preloader, lk, boot, vbmeta, NVRAM.
+**Date:** 2026-12-11  
+**Method: ** read only via TWRP Level 6 (`EYDYTOAQAYLROBWO`) + dump `adb exec-out dd`  
+** Rule:** no format/wipe/flash of vendor, super, userdata, recovery2, preloader, lk, boot, vbmeta, NVRAM.
 
-## Resumo executivo
+## Executive summary
 
-| Partição lógica | Tamanho | Estado | Conteúdo |
+| Logical partition | Tamanho | Estado | Content |
 |---|---:|---|---|
-| `system` (dm-1) | ~3,53 GiB | **Montável ext4** | **GSI Android 13** Phh/ponces (`tdgsi_arm64_ab` / `treble_arm64_bvN`), **não** stock TECTOY |
-| `vendor` (dm-2) | ~532 MiB | **Não montável** (`Invalid argument`) | Primeiros **64 MiB zerados** (superbloco destruído); a partir de ~64 MiB há **dados remanescentes** MediaTek/Trustonic |
-| `odm` (dm-0) | ~1,6 MiB | **Montável ext4** | Stub stock TECTOY: `build.prop` + VINTF + SELinux; **sem** bins Trustonic |
+| `system` (dm-1) | ~3,53 GiB | ** Ext4 mount** | **GSI Android 13** Phh/ponces (`tdgsi arm64 ab` / `treble arm64 bvN`), **not** stock TECTOY |
+| `vendor` (dm-2) | ~532 MiB | ** Unmountable** (`Invalid argument`) | First **64 Zero MiB** (superblock destroyed); from ~64 MiB has remaining data** MediaTek/Trustonic |
+| `odm` (dm-0) | ~1,6 MiB | ** Ext4 mount** | Stub stock TECTOY: `build.prop` + VINTF + SELinux; **sem** bins Trustonic |
 
-Conclusão: o “Android corrompido” não é só falha de boot — o `system` foi substituído por GSI e o `vendor` teve a estrutura de filesystem destruída. Ainda assim, **há remanescentes recuperáveis** do vendor original no mapper.
+Conclusion: “Corrupt Android” is not only boot failure — the ‘system’ was replaced by GSI and the ‘vendor’ had the filesystem structure destroyed. Still, there are recoverable remnants** from the original vendor on the mapper.
 
 ## Identidade ODM (stock remanescente)
 
-Arquivo: `artifacts/vendor_recovery_20261211/odm_extract/etc/build.prop`
+File: `artifacts/vendor recovery 2026121/odm extract/etc/build.prop`
 
 ```
 ro.product.odm.brand= TECTOY
@@ -30,36 +30,36 @@ ro.odm.build.version.incremental=v4FBP-0
 ro.odm.build.date=Mon Dec 12 10:23:17 CST 2022
 ```
 
-VINTF inclui manifests explícitos `manifest_5029Yeu5029ytectoy_{ss,dsds}.xml` — confirma SKU TECTOY na família TCL/Alcatel 5029Y.
+VINTF includes explicit manifestations `manifest 5029Yeu5029ytectoy {ss,ds}.xml` — confirms SKU TECTOY in the TCL/Alcatel 5029Y family.
 
 Dump ODM:
 
-- Arquivo: `artifacts/vendor_recovery_20261211/dumps/odm_mapper.img`
+- File: `artifacts/vendor recovery 2026121/dumps/odm mapper.img`
 - SHA-256: `1dde6c578a9354f79f9e51caf95ecd5f1b80939ff7c9d7e930f959e6a96faa67`
 
-## System = GSI (não stock)
+## System = GSI (not stock)
 
 `artifacts/vendor_recovery_20261211/gsi-system-build.prop`:
 
 - Fingerprint: `google/tdgsi_arm64_ab/tdgsi_arm64_ab:13/TQ3A.230805.001/1658:userdebug/test-keys`
 - SDK 33 / Android 13, `ro.build.user=ponces`, flavor `treble_arm64_bvN`
-- Diretório `phh/` presente no system-as-root
+- directory `phh/` present in system-as-root
 
-Isso explica boot quebrado do “Android original” e a ausência de HALs de vendor no runtime do sistema.
+This explains the broken boot of the “Original Android” and the abstention of HALs from the vendor in the system runtime.
 
-## Vendor — evidência de dano + remanescentes
+## Vendor — evidence of damage + remnants
 
-### Dump RO preservado
+### Dump RO preserved
 
 | Item | Valor |
 |---|---|
-| Arquivo | `artifacts/vendor_recovery_20261211/dumps/vendor_mapper.img` |
+| File | `artifacts/vendor_recovery_20261211/dumps/vendor_mapper.img` |
 | Tamanho | 557 842 519 bytes |
 | SHA-256 | `ef08bd72b6ac6158913b6e56dabaf0caff5b8536db5d686234f711dacf2c4ae3` |
 
 ### MD5 de blocos 1 MiB
 
-| Offset | MD5 | Interpretação |
+| Offset | MD5 | Interpretation |
 |---|---|---|
 | 0 MiB | `b6d81b360a5672d80c27430f39153e2c` | = 1 MiB de zeros |
 | 32 MiB | idem | zeros |
@@ -67,14 +67,14 @@ Isso explica boot quebrado do “Android original” e a ausência de HALs de ve
 | 96 MiB | `3adb4f7675105059c35aa2b72efba602` | dados reais |
 | 224 MiB | `e428358cf3909713d39a29817abc9061` | strings `vendor/mediatek/...` |
 
-Sem superbloco ext4 no início → `mount` falha. Conteúdo posterior ainda carrega símbolos Trustonic.
+No ext4 superblock at first → `mount' fails. Later content still loads Trustonic symbols.
 
 ### Componentes identificados por strings (dump)
 
-Caminhos / nomes encontrados (lista parcial; inventário em `carved/inventory.txt`):
+Paths / names found (partial list; inventory in `carved/inventory. txt`):
 
 - `/vendor/bin/mcDriverDaemon`
-- `/vendor/app/mcRegistry/*.drbin` (vários UUIDs)
+- `/seller/app/mcRegistry/*.drbin` (various UUIDs)
 - `/vendor/bin/hw/android.hardware.keymaster` + `3.0-service.trustonic.rc` / `4.0-service.trustonic.rc`
 - `/vendor/bin/hw/android.hardware.gatekeeper`
 - `/vendor/bin/hw/vendor.trustonic.tee`
@@ -82,41 +82,41 @@ Caminhos / nomes encontrados (lista parcial; inventário em `carved/inventory.tx
 - `/vendor/etc/init/trustonic.rc`
 - `libMcClient.so`, `libTEECommon`, `kmsetkey.trustonic`
 - `ro.vendor.mtk_trustonic_tee_support`
-- fontes MTK: `trustzone/trustonic/.../mobicore/common/410/`
+- MTK sources: `trustzone/trustonic/.../mobicore/common/410/`
 
 ### ELF carving (candidatos)
 
-Em `artifacts/vendor_recovery_20261211/carved/`:
+In `artifacts/vendor_recovery_20261211/carved/`:
 
 - `elf_*_libMcClient_candidate_*.so` (4 candidatos; o maior ~1,5 MiB)
 
-**Limitação:** carving de filesystem destruído **não** reconstitui um `vendor.img` montável completo nem garante `mcRegistry`/TA corretos. Serve como prova de presença e para comparação com firmware público.
+**Limitation:**carving of destroyed filesystem It reconstructs a 'winder. full img` mountable nor guarantees 'mcRegistry`/TA correct. It serves as a proof of presence and for comparison with public firmware.
 
-## Firmware público (ainda não baixado/validado no workspace)
+## Public Firmware (not yet downloaded/validated in workspace)
 
-Família compatível: **Alcatel 3L 2020 (5029Y)** / TCL MT6765 Android 10 `QP1A.190711.020`.
+Compatible family: **Alcatel 3L 2020 (5029Y)** /TCL MT6765 Android 10 `QP1A.190711.020'.
 
-| Fonte | Notas |
+| Source | Notas |
 |---|---|
 | [romdevelopers — Alcatel_5029Y_RU_…_01007.7z](https://romdevelopers.com/index.php?a=downloads&b=file&id=164283) | ~3,55 GiB; board MT6765; patch 2021-07-05 |
 | [AndroidFileHost — Alcatel-3L-2020-5029Y.rar](https://androidfilehost.com/?fid=15664248565197208698) | MD5 citado `97cf376577db29426049bd5546c9ef90` |
-| [upfirmware — Tectoy TokyoPro 5029Y](https://upfirmware.com/post/tectoy-on-128gb-tokyopro-5029y) | Página agregadora; **validar** antes de usar |
-| GSMHosting logs 5029Y | Build stock `v4F4M-0` (Alcatel); ODM local é `v4FBP-0` (TECTOY) — mesma linha QP1A, incremental diferente |
+| [upfirmware — Tectoy TokyoPro 5029Y](https://upfirmware.com/post/tectoy-on-128gb-tokyopro-5029y) | Aggregating page; **validate** before use |
+| GSMHosting logs 5029Y | Build stock `v4F4M-0` (Alcatel); local MDG is `v4FBP-0` (TECTOY) — same QP1A line, different incremental |
 
-**Antes de usar qualquer blob:** validar modelo/SKU, `super`/`vendor` unpack, ABI arm64, presença Trustonic, e **não** flashar userdata/NVRAM. Preferir extrair só `vendor`/`odm` para TWRP.
+**Before using any blob:** validate model/SKU, `super`/`vendor` unpack, ABI arm64, Trustonic presence, and **not** flash userdata/NVRAM. Prefer to extract only 'windor'/`odm' to TWRP.
 
-## Separação de hipóteses
+## Separation of hypotheses
 
-| Hipótese | Evidência |
+| Hypothesis | Evidence |
 |---|---|
-| Falha só da TWRP (fstab) | **Refutada como causa única** — vendor mapper sem FS válido; system é GSI |
-| Vendor ausente/incompatível | **Confirmada** — 64 MiB iniciais zerados; mount impossível |
+| TWRP only failed (fstab) | * ==References====External links== |
+| Vendor absent/incompatible | ** Confirmed** — 64 MiB initial zeroed; mount impossible |
 | Componentes Trustonic nunca existiram | **Refutada** — strings/ELF no dump |
-| Precisa firmware stock para stack completa | **Provável** — mcRegistry/TAs/serviços além do que o carving garante |
+| Need Stock firmware for full stack | **Probable** — mcRegistry/TAs/services beyond what carving guarantees |
 
-## Próximos passos (vendor)
+## Next steps (solder)
 
 1. Baixar firmware Alcatel/TECTOY 5029Y `QP1A.190711.020` e validar hash.
 2. Extrair `vendor.img` / logical vendor; comparar strings com dump local.
-3. Se match Trustonic 410 + keymaster 3.0/4.0: preparar integração experimental no ramdisk TWRP (Level 7+), sem flash automático.
+3. If match Trustonic 410 + keymaster 3.0/4.0: prepare experimental integration in the TWRP (Level 7+) ramdisk without automatic flash.
 4. Preservar dumps atuais; nunca sobrescrever Level 5/6.
