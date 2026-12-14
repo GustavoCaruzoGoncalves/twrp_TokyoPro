@@ -8,12 +8,12 @@ Início: 2026-12-14
 
 | Área | Critério “completo” | Estado |
 |------|---------------------|--------|
-| Device tree versionado | BoardConfig/fstab/props/init no Git alinhados a 9.18.1 | Em progresso nesta migração |
-| Docs status/limitações/HW | Ficheiros em `docs/` publicados | Em progresso |
-| Evidências | Manifest SHA + relatórios MD (sem GSI/img no Git) | Em progresso |
-| Segredos | Sem passwords hardcoded | Em progresso |
-| Histórico commits lógicos | Commits `tipo(escopo):` pushados | Em progresso |
-| Paridade remota | `git push` sem force; branch visível no GitHub | Pendente até push |
+| Device tree versionado | BoardConfig/fstab/props/init no Git alinhados a 9.18.1 | Consolidado nesta branch |
+| Docs status/limitações/HW | Ficheiros em `docs/` publicados | Consolidado nesta branch |
+| Evidências | Manifest SHA + relatórios MD (sem GSI/img no Git) | Consolidado nesta branch |
+| Segredos | Sem passwords hardcoded | Consolidado nesta branch |
+| Histórico commits lógicos | Commits `tipo(escopo):` pushados | Consolidado nesta branch |
+| Paridade remota | `git push` sem force; branch visível no GitHub | Em curso (push a seguir) |
 
 Atualize a coluna “Estado” e a tabela de etapas abaixo após cada commit.
 
@@ -63,9 +63,21 @@ Atualize a coluna “Estado” e a tabela de etapas abaixo após cada commit.
 
 ---
 
-## Commits gerados
 
-| Hash | Mensagem | Etapa |
-|------|----------|-------|
-| *(preenchido durante a execução)* | | |
+## Commits gerados (atualizado)
+
+```
+d5ed054 docs(history): arquiva relatórios LEVEL9 e sidecars SHA-256
+d4482a8 docs(readme): publica README profissional e manifests 9.18.x
+fd6dfbf build(prebuilt): atualiza kernel/dtb/dtbo e sepolicy do device
+baa3205 test(host): adiciona suites e harnesses offline TokyoPro
+8f79943 feat(mtp): preserva patches exclusive-open e crypto honesty
+f79fd5f feat(recovery): adiciona helpers e política system no ramdisk
+8ac7461 feat(trustonic): troca stack Microtrust por Trustonic stock-aligned
+665bb7e feat(recovery): atualiza init USB/Trustonic e props de nível
+a536f48 build(recovery): alinha device tree à linha 9.18.1 FULL-DEV
+93fe1e4 docs(project): documenta status, HW, limitações e análise IvanIsOK
+2a07556 security(scripts): remove password sudo hardcoded dos helpers
+ca26e58 chore(gitignore): exclui imagens grandes, GSI, venvs e dumps
+```
 EOF
