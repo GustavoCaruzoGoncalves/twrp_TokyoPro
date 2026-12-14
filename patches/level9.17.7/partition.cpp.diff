@@ -1,0 +1,31 @@
+--- /home/gustavo/android/twrp_TokyoPro/backups/level9.17.7-pre/twrp-src/partition.cpp	2026-12-13 03:29:24.827315593 -0300
++++ /home/gustavo/android/twrp-src/bootable/recovery/partition.cpp	2026-12-13 04:44:05.786901535 -0300
+@@ -803,8 +803,26 @@
+ 	ExcludeAll(Mount_Point + "/per_boot"); // removed each boot by init
+ 	ExcludeAll(Mount_Point + "/gsi"); // cow devices
+ 
+-	// Early DE often fails before Trustonic is up. Keep this path short —
+-	// tokyopro_tee_controller runs fbe_de_retry after STH2/KM are ready.
++	// TokyoPro L9.17.7: keystore2 is disabled in recovery; Decrypt_DE cannot
++	// succeed here. Skip retries — late path uses HIDL unlock. Return true so
++	// Setup_Data_Media still runs (same shape as "DE pending" success path).
++	{
++		char ks2[PROPERTY_VALUE_MAX];
++		property_get("tokyopro.keystore2", ks2, "0");
++		if (ks2[0] != '1') {
++			LOGINFO("Decrypt_FBE_DE: keystore2!=1 — defer to HIDL late unlock\n");
++			PartitionManager.Set_Crypto_State();
++			Is_Encrypted = true;
++			Is_Decrypted = false;
++			DataManager::SetValue(TW_IS_ENCRYPTED, 1);
++			DataManager::SetValue(TW_IS_FBE, 1);
++			DataManager::SetValue(TW_CRYPTO_PWTYPE, 0);
++			DataManager::SetValue("tw_crypto_pwtype_0", 0);
++			DataManager::SetValue(TW_CRYPTO_PASSWORD, "");
++			DataManager::SetValue("tw_crypto_display", "");
++			return true;
++		}
++	}
+ 	int retry_count = 3;
+ 	while (!android::keystore::Decrypt_DE() && --retry_count)
+ 		usleep(2000);
