@@ -1,0 +1,4 @@
+TokyoPro LEVEL9.17.11-RO-inspect
+Baseline-protected experimental recovery.
+persist: RO only. No H1/H2. No Store write. No RPMB ops. No auto wipe.
+FBE unlock stubbed. STH2 P1 optional/absent (tee.swd=0 accepted).

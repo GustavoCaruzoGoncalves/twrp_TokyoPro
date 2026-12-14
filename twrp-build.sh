@@ -1,25 +1,39 @@
-#!bin/bash
+#!/usr/bin/env bash
+# Build TWRP for TokyoPro on native Linux (preferred) or legacy WSL paths.
+set -eo pipefail
 
-# Go to the working directory
-mkdir ~/TWRP-9 && cd ~/TWRP-9
-# Sync the source
-repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni.git -b twrp-9.0
-repo sync  -f --force-sync --no-clone-bundle --no-tags -j$(nproc --all)
-# Clone device tree and common tree
-git clone --depth=1 https://github.com/GustavoCaruzoGoncalves/twrp_TokyoPro device/TCL/TokyoPro
-git clone --depth=1 https://github.com/osm0sis/twrp_abtemplate device/TCL/TokyoPro/installer
-# Build recovery image
-export ALLOW_MISSING_DEPENDENCIES=true; . build/envsetup.sh; lunch omni_TokyoPro-eng; make -j$(nproc --all) recoveryimage
-# Make the recovery installer
-cp -fr device/TCL/TokyoPro/installer out/target/product/TokyoPro
-cd out/target/product/TokyoPro
-cp -f ramdisk-recovery.cpio installer
-cd installer
-zip -qr recovery-installer ./
-cd .. &&  cp -f installer/recovery-installer.zip .
-# Rename and copy the files
-twrp_version=$(cat ~/TWRP-9/bootable/recovery/variables.h | grep "define TW_MAIN_VERSION_STR" | cut -d '"' -f2)
-date_time=$(date +"%d%m%Y%H%M")
-mkdir ~/final
-cp recovery.img ~/final/twrp-$twrp_version-TokyoPro-"$date_time"-unofficial.img
-cp recovery-installer.zip ~/final/twrp-$twrp_version-TokyoPro-"$date_time"-unofficial.zip
+ROOT="${TWRP_ROOT:-${TOKYO_TWRP_ROOT:-$HOME/android/twrp-src}}"
+DT_SRC="$(cd "$(dirname "$0")" && pwd)"
+JOBS="$(nproc)"
+
+mkdir -p "$ROOT"
+cd "$ROOT"
+
+if [[ ! -d .repo ]]; then
+  repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-12.1
+  repo sync -c -j"$JOBS" --fetch-submodules --no-clone-bundle --no-tags
+fi
+
+mkdir -p device/TCL
+rsync -a --delete \
+  --exclude '.git' \
+  --exclude 'artifacts' \
+  --exclude 'tools/mtkclient' \
+  --exclude 'builds' \
+  --exclude 'logs' \
+  "$DT_SRC/" device/TCL/TokyoPro/
+
+export ALLOW_MISSING_DEPENDENCIES=true
+# shellcheck disable=SC1091
+source build/envsetup.sh
+lunch omni_TokyoPro-eng
+mka -j"$JOBS" recoveryimage
+
+OUT_IMG="$ROOT/out/target/product/TokyoPro/recovery.img"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+DEST_DIR="$DT_SRC/builds/mint-repro"
+mkdir -p "$DEST_DIR"
+DEST="$DEST_DIR/twrp-TokyoPro-$STAMP-unofficial.img"
+cp -f "$OUT_IMG" "$DEST"
+sha256sum "$DEST" | tee "$DEST.sha256"
+echo "Built: $DEST"

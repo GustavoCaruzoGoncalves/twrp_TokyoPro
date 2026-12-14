@@ -1,0 +1,21 @@
+--- a/bootable/recovery/sepolicy/twrp.te
++++ b/bootable/recovery/sepolicy/twrp.te
+@@ -1,8 +1,12 @@
+ recovery_only(`
+-  permissive recovery;
++  # TokyoPro L9.17.7: recovery domain is ENFORCING.
++  # Device sepolicy (tokyopro_fbe.te) grants the minimal FBE/Trustonic allows.
++  # Other recovery helpers remain permissive to avoid unrelated TWRP regressions.
+   permissive init;
+   permissive logd;
+   permissive adbd;
+   permissive fastbootd;
+   permissive postinstall;
+   permissive ueventd;
+   allow kernel unlabeled:file rw_file_perms;
+   allow kernel tmpfs:file { read };
+   allow kernel recovery:fd { use };
+   allow kernel adb_data_file:file { read write };
+   allow unlabeled unlabeled:filesystem associate;
+   allow vendor_init rootfs:dir read;
+ ')

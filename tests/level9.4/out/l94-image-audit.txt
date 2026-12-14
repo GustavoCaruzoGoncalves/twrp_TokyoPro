@@ -1,0 +1,34 @@
+unpacked to /tmp/l94img-v5x31hoy
+header_version=2
+page_size=2048
+kernel_size=9793194
+ramdisk_size=23086087
+recovery_dtbo_size=51614
+recovery_dtbo_offset=32882688
+header_size=1660
+dtb_size=104406
+dtb_offset=32935936
+unpacked to /tmp/l93cmp-4yga6gn0
+header_version=2
+page_size=2048
+kernel_size=9793194
+ramdisk_size=23085584
+recovery_dtbo_size=51614
+recovery_dtbo_offset=32882688
+header_size=1660
+dtb_size=104406
+dtb_offset=32935936
+=== audit /tmp/l94img-v5x31hoy/rd ===
+PASS  no CRLF/BOM in .rc/.sh/prop.default
+PASS  ro.hardware=mt6762
+PASS  hardware RC present: init.recovery.mt6762.rc
+PASS  init.recovery.mt6762.rc imports /init.recovery.trustonic.rc
+PASS  all 3 imports resolve
+PASS  trustonic.rc defines + starts tokyopro_trustonic_start
+PASS  starter script present
+PASS  VINTF keymaster@4.0.xml preserved
+PASS  no forced keymaster_ver
+PASS  fstab still has FBE xts:cts:v2
+PASS  L9.3 and L9.4 retain KM VINTF
+PASS  L9.4 mt6762 imports trustonic (L9.3 mt6762 had ['/init.recovery.smartlog.rc'])
+RESULT: PASS

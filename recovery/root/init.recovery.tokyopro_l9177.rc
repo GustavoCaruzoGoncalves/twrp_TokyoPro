@@ -1,0 +1,17 @@
+# TokyoPro Level 9.17.9 — keystore2 quarantine + FBE helpers
+# MTP rescan after CE unlock: twrp.cpp / partitionmanager.cpp (Remove+Add; USB untouched).
+# NOTE: do NOT force setenforce 1 here. 9.17.7 black-screen brick was caused by
+# enforcing recovery domain + early enforce write before graphics/init settled.
+
+on early-init
+    setprop tokyopro.keystore2 0
+    setprop tokyopro.selinux.target permissive-recovery
+
+# If anything still starts keystore2, stop it immediately.
+on property:init.svc.keystore2=running
+    stop keystore2
+    setprop tokyopro.keystore2 0
+
+on property:init.svc.keystore2=restarting
+    stop keystore2
+    setprop tokyopro.keystore2 0

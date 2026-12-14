@@ -1,0 +1,24 @@
+# Level 9.1 — label Trustonic recovery binaries as system_file (not rootfs).
+# Level 9.17.7 — also label FBE HIDL helpers so execute_no_trans stays valid
+# under enforcing recovery.
+#
+# Skip paths already labeled by platform/vendor sepolicy:
+#   android.hidl.allocator@1.0-service → hal_allocator_default_exec
+#   android.hardware.gatekeeper@1.0-service → hal_gatekeeper_default_exec
+
+/system/bin/tokyopro_trustonic_start\.sh    u:object_r:system_file:s0
+/system/bin/tokyopro_tee_controller\.sh     u:object_r:system_file:s0
+/system/bin/tokyopro_mobicore_wrap\.sh      u:object_r:system_file:s0
+/system/bin/tokyopro_persist_mount\.sh      u:object_r:system_file:s0
+/system/bin/tokyopro_fbe_unlock\.sh         u:object_r:system_file:s0
+/system/bin/tokyopro_diag\.sh               u:object_r:system_file:s0
+/system/bin/de_hidl_unwrap                  u:object_r:system_file:s0
+/system/bin/km_hidl_probe                   u:object_r:system_file:s0
+
+/vendor/bin/mcDriverDaemon    u:object_r:system_file:s0
+/vendor/bin/hw/android\.hardware\.keymaster@4\.0-service\.trustonic    u:object_r:system_file:s0
+/vendor/bin/hw/vendor\.trustonic\.tee@1\.0-service    u:object_r:system_file:s0
+/vendor/bin/hw/vendor\.trustonic\.teeregistry@1\.0-service    u:object_r:system_file:s0
+/vendor/bin/hw/vendor\.mediatek\.hardware\.keymaster_attestation@1\.1-service    u:object_r:system_file:s0
+
+/vendor/app/mcRegistry(/.*)?    u:object_r:system_file:s0

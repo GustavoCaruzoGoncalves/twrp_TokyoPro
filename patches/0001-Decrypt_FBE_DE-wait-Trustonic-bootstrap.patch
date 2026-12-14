@@ -1,0 +1,42 @@
+diff --git a/partition.cpp b/partition.cpp
+index 184cb16..eeee7fb 100755
+--- a/partition.cpp
++++ b/partition.cpp
+@@ -803,9 +803,34 @@ bool TWPartition::Decrypt_FBE_DE() {
+ 	ExcludeAll(Mount_Point + "/per_boot"); // removed each boot by init
+ 	ExcludeAll(Mount_Point + "/gsi"); // cow devices
+ 
+-	int retry_count = 3;
+-	while (!android::keystore::Decrypt_DE() && --retry_count)
+-		usleep(2000);
++	// TokyoPro/Trustonic: Keymaster HAL and STH2 come up only after
++	// tokyopro_tee_controller finishes (persist RW + STH2 gate). Early DE
++	// init without KM fails (fscrypt_initialize_systemwide_keys); wait then retry.
++	{
++		char prop[PROPERTY_VALUE_MAX];
++		int wait_i = 0;
++		for (; wait_i < 90; wait_i++) {
++			property_get("tokyopro.trustonic.bootstrapped", prop, "0");
++			if (prop[0] == '1')
++				break;
++			property_get("tokyopro.tee.km", prop, "0");
++			if (prop[0] == '1') {
++				property_get("tokyopro.sth2.mounted", prop, "0");
++				if (prop[0] == '1')
++					break;
++				property_get("tokyopro.sth2.formatted", prop, "0");
++				if (prop[0] == '1')
++					break;
++			}
++			usleep(1000000);
++		}
++		LOGINFO("Decrypt_FBE_DE: waited %ds for Trustonic bootstrap before DE keys\n", wait_i);
++	}
++	int retry_count = 12;
++	while (!android::keystore::Decrypt_DE() && --retry_count) {
++		LOGINFO("Decrypt_DE failed, retries left=%d\n", retry_count);
++		usleep(500000);
++	}
+ 	if (retry_count > 0) {
+ 		PartitionManager.Set_Crypto_State();
+ 		Is_Encrypted = true;

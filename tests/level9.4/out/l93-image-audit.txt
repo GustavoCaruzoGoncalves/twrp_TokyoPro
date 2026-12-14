@@ -1,0 +1,22 @@
+unpacked to /tmp/l94img-ft_tyhq6
+header_version=2
+page_size=2048
+kernel_size=9793194
+ramdisk_size=23085584
+recovery_dtbo_size=51614
+recovery_dtbo_offset=32882688
+header_size=1660
+dtb_size=104406
+dtb_offset=32935936
+=== audit /tmp/l94img-ft_tyhq6/rd ===
+  BAD init.recovery.smartlog.rc: CR count=96
+  BAD init.recovery.microtrust.rc: CR count=147
+  BAD init.recovery.tokyopro_diag.rc: CR count=11
+  BAD init.recovery.mt6765.rc: CR count=26
+  BAD ueventd.mt6765.rc: CR count=129
+  BAD init.recovery.mt6762.rc: CR count=19
+  BAD init.recovery.usb.rc: CR count=115
+  BAD ueventd.rc: CR count=69
+  BAD sbin/patchlevel.sh: CR count=130
+  BAD system/bin/tokyopro_diag.sh: CR count=32
+FAIL  10 file(s) with CRLF/BOM under /tmp/l94img-ft_tyhq6/rd

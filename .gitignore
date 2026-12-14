@@ -1,0 +1,58 @@
+# --- Large / local-only build artifacts (hashes documented in docs/) ---
+artifacts/
+!artifacts/.gitkeep
+builds/*.img
+builds/*.zip
+builds/**/*.img
+builds/**/*.zip
+builds/**/ramdisk.cpio*
+builds/**/validate/
+logs/**/*.img
+logs/**/*.zip
+logs/**/*.cpio
+logs/**/*.cpio.*
+logs/**/*.bin
+logs/**/*.raw
+logs/**/gsi-immutable/
+logs/**/mtp-xfer/
+logs/**/backup-pull/
+logs/**/device-test/*.img
+# Keep markdown/text evidence under logs
+!logs/**/*.md
+!logs/**/*.sha256
+!logs/**/*Manifest*
+!logs/**/FEATURE-MATRIX.md
+
+# Tooling / venvs
+tools/mtkclient/
+tools/mtkclient-venv/
+tools/**/__pycache__/
+**/__pycache__/
+*.pyc
+.DS_Store
+
+# Cursor / IDE
+.cursor/
+.cursorignore
+
+# Accidental one-liner dumps
+II,*
+QQQ,*
+
+# Firmware dumps / vendor raw (never publish)
+**/vendor.raw*
+**/vendor_mapper*
+**/nvdata.img
+**/nvram.img
+**/*FOTA*
+
+# Prebuilt leftovers
+prebuilt/Image.gz-dtb.legacy
+
+# Local secrets / env
+.env
+*.pem
+*.key
+!external/**
+id_rsa*
+credentials*

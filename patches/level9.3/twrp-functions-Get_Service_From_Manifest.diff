@@ -1,0 +1,112 @@
+--- /home/gustavo/android/twrp_TokyoPro/patches/level9.3/twrp-functions.cpp.pre-l93	2026-12-11 18:00:38.434190653 -0300
++++ twrp-functions.cpp	2026-12-11 18:03:35.661463588 -0300
+@@ -1597,6 +1597,49 @@
+ 	return name.substr(start, end);
+ }
+ 
++// Sanitize paths captured from shell command stdout (find/popen via fgets).
++// Level 9.2 failure: trailing LF/CR left Path_Exists() false despite a valid fragment.
++static std::string Sanitize_Cmd_Path(const std::string& raw) {
++	std::string s = raw;
++	// Commands may return multiple lines; only the first path is used.
++	size_t line_end = s.find_first_of("\r\n");
++	if (line_end != std::string::npos)
++		s.resize(line_end);
++	return android::base::Trim(s);
++}
++
++static bool Is_Regular_File(const std::string& path) {
++	struct stat st;
++	return !path.empty() && stat(path.c_str(), &st) == 0 && S_ISREG(st.st_mode);
++}
++
++// Prefer libc directory walk over textual `find` output (no shell glob / newline hazards).
++static bool Find_Vintf_Fragment_Dir(const std::string& manifestdir, const std::string& service,
++				    std::string& out_path) {
++	DIR* d = opendir(manifestdir.c_str());
++	if (!d)
++		return false;
++	bool found = false;
++	while (dirent* de = readdir(d)) {
++		if (de->d_name[0] == '.')
++			continue;
++		std::string name(de->d_name);
++		if (name.find(service) == std::string::npos)
++			continue;
++		std::string full = manifestdir;
++		if (!full.empty() && full.back() != '/')
++			full.push_back('/');
++		full += name;
++		if (Is_Regular_File(full)) {
++			out_path = full;
++			found = true;
++			break;
++		}
++	}
++	closedir(d);
++	return found;
++}
++
+ bool TWFunc::Get_Service_From_Manifest(std::string basepath, std::string service, std::string &res) {
+ 	std::string manifestpath, filename, platform;
+ 	manifestpath = basepath + "/etc/vintf/";
+@@ -1610,20 +1653,39 @@
+ 		platform = android::base::GetProperty("ro.board.platform", "");
+ 	}
+ 
+-	// Let's find the service xml if exists
+-	Exec_Cmd("find " + manifestpath + "manifest/ -type f -name *" + service + "*", filename, false);
+-	if (filename.empty()) {
+-		LOGINFO("Separate manifest doesn't exist for '%s'\n", service.c_str());
+-		// Look for manifest_PLATFORM.xml
+-		filename = manifestpath + "manifest_" + platform + ".xml";
+-		if (!Path_Exists(filename)) {
+-			// Use legacy manifest path if platform manifest is not found.
+-			LOGINFO("%s not found. Using default path for manifest.xml\n", filename.c_str());
+-			filename = manifestpath + "manifest.xml";
++	const std::string fragment_dir = manifestpath + "manifest/";
++	if (Find_Vintf_Fragment_Dir(fragment_dir, service, filename)) {
++		LOGINFO("Found separate manifest for '%s': %s\n", service.c_str(), filename.c_str());
++	} else {
++		// Legacy fallback: shell find (sanitized). Still used if opendir fails on odd mounts.
++		std::string find_out;
++		int find_rc = Exec_Cmd("find " + fragment_dir + " -type f -name '*" + service + "*' 2>/dev/null",
++				       find_out, false);
++		filename = Sanitize_Cmd_Path(find_out);
++		if (find_rc != 0 || filename.empty() || !Is_Regular_File(filename)) {
++			if (!filename.empty())
++				LOGINFO("Ignoring invalid find result for '%s': '%s' (rc=%d)\n",
++					service.c_str(), filename.c_str(), find_rc);
++			LOGINFO("Separate manifest doesn't exist for '%s'\n", service.c_str());
++			filename.clear();
++			// Look for manifest_PLATFORM.xml
++			filename = manifestpath + "manifest_" + platform + ".xml";
++			if (!Is_Regular_File(filename)) {
++				// Use legacy manifest path if platform manifest is not found.
++				LOGINFO("%s not found. Using default path for manifest.xml\n", filename.c_str());
++				filename = manifestpath + "manifest.xml";
++			}
++		} else {
++			LOGINFO("Found separate manifest via find for '%s': %s\n", service.c_str(), filename.c_str());
+ 		}
+ 	}
+-	if (Path_Exists(filename)) {
++
++	if (Is_Regular_File(filename)) {
+ 		char* manifest = PageManager::LoadFileToBuffer(filename, NULL);
++		if (!manifest) {
++			LOGINFO("Failed to load manifest file '%s'\n", filename.c_str());
++			return false;
++		}
+ 		LOGINFO("Looking for '%s' service in manifest\n", service.c_str());
+ 		xml_document<>* vintfManifest = new xml_document<>();
+ 		vintfManifest->parse<0>(manifest);
+@@ -1634,6 +1696,8 @@
+ 				std::string type = child->name();
+ 				if (type == "hal") {
+ 					xml_node<>* nameNode = child->first_node("name");
++					if (!nameNode || !nameNode->value())
++						continue;
+ 					type = nameNode->value();
+ 					if (type == service) {
+ 						xml_node<> *versionNode = child->first_node("version");

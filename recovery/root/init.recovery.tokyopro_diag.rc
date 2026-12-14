@@ -1,0 +1,11 @@
+# Level 7 — diagnóstico RO opcional (não inicia Trustonic sem blobs)
+service tokyopro_diag /system/bin/tokyopro_diag.sh
+    user root
+    group root
+    oneshot
+    disabled
+    seclabel u:r:recovery:s0
+
+on property:sys.boot_completed=1
+    # Manual: setprop ctl.start tokyopro_diag
+    # ou: sh /system/bin/tokyopro_diag.sh
