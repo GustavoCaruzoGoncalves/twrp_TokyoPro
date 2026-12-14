@@ -1,8 +1,8 @@
 # tests/level9.7
 
+| Script | Role |
+|--------|------|
+| `analyze_host.py` | SWd origin, daemon strings, stock RW |
+| `collect-tee-halted.sh` | Device snapshot + mobicore stop loop |
 
-|--------|--------|
-| `analyze_host.py` | Origem SWd, strings daemon, stock RW |
-| `collect-tee-halted.sh` | Snapshot device + stop loop mobicore |
-
-Sem flash. Persist permanece RO.
+No flash. Persist stays RO.

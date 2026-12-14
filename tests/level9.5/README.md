@@ -1,11 +1,11 @@
-#tests/level9.5 — non-destructive diagnoses
+# tests/level9.5 — non-destructive diagnostics
 
-
-|--------|--------|
-sh` 
-| `inspect-persist-ro.sh` | Mount RO de `persist`, compara Store, umount |
+| Script | Role |
+|--------|------|
+| `collect-runtime.sh` | Snapshot props/ps/nodes/dmesg Trustonic |
+| `inspect-persist-ro.sh` | RO mount of `persist`, compare Store, umount |
 | `inventory-abi.sh` | NEEDED + hash vs stock (host) |
 
-Variables: ‘SERIAL’ (default EYDYTOAQAYLROBWO), ‘OUT’.
+Variables: `SERIAL` (default EYDYTOAQAYLROBWO), `OUT`.
 
-**Proibido:** flash, wipe, dd write, escrita RPMB.
+**Forbidden:** flash, wipe, dd write, RPMB write.
