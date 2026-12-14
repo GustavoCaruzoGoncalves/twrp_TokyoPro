@@ -1,0 +1,15 @@
+<!-- TokyoPro L9.2: minimal VINTF fragment from stock v4FBP-0 manifest.xml
+     Consumed by TWRP Get_Service_From_Manifest("/vendor","android.hardware.keymaster").
+     Filename must match *android.hardware.keymaster* for find(). -->
+<manifest version="1.0" type="device">
+    <hal format="hidl">
+        <name>android.hardware.keymaster</name>
+        <transport>hwbinder</transport>
+        <version>4.0</version>
+        <interface>
+            <name>IKeymasterDevice</name>
+            <instance>default</instance>
+        </interface>
+        <fqname>@4.0::IKeymasterDevice/default</fqname>
+    </hal>
+</manifest>
