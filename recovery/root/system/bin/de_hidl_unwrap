@@ -1,0 +1,3 @@
+#!/system/bin/sh
+echo "de_hidl_unwrap: REFUSED (RO-TEE session)" >&2
+exit 1
