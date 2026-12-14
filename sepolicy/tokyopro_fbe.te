@@ -1,0 +1,62 @@
+# TokyoPro Level 9.17.7 — minimal SELinux allows for Trustonic HIDL FBE unlock
+# under an ENFORCING recovery domain.
+#
+# AVC root cause (9.17.6, permissive recovery domain):
+#   avc: denied { ioctl } for comm="de_hidl_unwrap"
+#     path="/data/system_ce/0") ioctlcmd=0x6615
+#     scontext=u:r:recovery:s0 tcontext=u:object_r:system_data_file:s0 tclass=dir
+#   0x6615 = FS_IOC_GET_ENCRYPTION_POLICY
+
+recovery_only(`
+  ############################
+  # /data for FBE + TWRP storage
+  ############################
+  allow recovery data_file_type:dir create_dir_perms;
+  allow recovery data_file_type:file create_file_perms;
+  allow recovery data_file_type:lnk_file create_file_perms;
+
+  allowxperm recovery data_file_type:dir ioctl {
+    FS_IOC_GET_ENCRYPTION_POLICY
+    FS_IOC_GET_ENCRYPTION_POLICY_EX
+    FS_IOC_GET_ENCRYPTION_PWSALT
+  };
+
+  ############################
+  # Legacy fscrypt v1 keyring (add_key logon:ext4/f2fs/fscrypt:…)
+  ############################
+  allow recovery recovery:key { create write setattr search };
+  allow recovery kernel:key { create write setattr search };
+  allow recovery init:key search;
+  allow recovery vold:key search;
+
+  ############################
+  # Trustonic character devices (HALs labeled recovery:s0)
+  ############################
+  allow recovery device:chr_file rw_file_perms;
+  allowxperm recovery device:chr_file ioctl { 0x4d00-0x4dff };
+
+  ############################
+  # Binder between recovery-labeled HAL processes
+  ############################
+  allow recovery recovery:binder { call transfer };
+  allow recovery recovery:fd use;
+
+  ############################
+  # Persist (AuthToken + Store_1.tf under /mnt/vendor/persist)
+  ############################
+  allow recovery mnt_vendor_file:dir create_dir_perms;
+  allow recovery mnt_vendor_file:file create_file_perms;
+  allow recovery mnt_vendor_file:lnk_file create_file_perms;
+
+  ############################
+  # Execute HIDL unwrap + unlock helpers
+  ############################
+  allow recovery system_file:file { execute execute_no_trans getattr open read map };
+  allow recovery rootfs:file { execute execute_no_trans getattr open read map };
+
+  ############################
+  # Cache gate file /cache/tokyopro_sth2_go
+  ############################
+  allow recovery cache_file:dir create_dir_perms;
+  allow recovery cache_file:file create_file_perms;
+')
