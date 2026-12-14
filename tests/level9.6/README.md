@@ -1,6 +1,6 @@
 # tests/level9.6
 
-| Item | Função |
+Item 
 |------|--------|
 | `run_all.sh` | Gates host (audit + discovery L9.3) |
 | `audit_level96.py` | Tree/image: persist RO, lifecycle, VINTF, level |

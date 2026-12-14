@@ -1,11 +1,11 @@
-# tests/level9.5 — diagnósticos não destrutivos
+#tests/level9.5 — non-destructive diagnoses
 
-| Script | Função |
+
 |--------|--------|
-| `collect-runtime.sh` | Snapshot props/ps/nós/dmesg Trustonic |
+sh` 
 | `inspect-persist-ro.sh` | Mount RO de `persist`, compara Store, umount |
 | `inventory-abi.sh` | NEEDED + hash vs stock (host) |
 
-Variáveis: `SERIAL` (default EYDYTOAQAYLROBWO), `OUT`.
+Variables: ‘SERIAL’ (default EYDYTOAQAYLROBWO), ‘OUT’.
 
 **Proibido:** flash, wipe, dd write, escrita RPMB.
