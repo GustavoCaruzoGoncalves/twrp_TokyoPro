@@ -1,0 +1,57 @@
+=== Level 9.6 host tests 2026-12-11T18:37:36-03:00 ===
+=== L9.6 audit /home/gustavo/android/twrp_TokyoPro/recovery/root ===
+PASS  no CRLF/BOM
+PASS  ro.hardware=mt6762
+PASS  init.recovery.mt6762.rc imports trustonic
+PASS  persist mount + trustonic start scripts present
+PASS  persist mount is RO-only with no tmpfs fallback
+PASS  trustonic start uses init start + persist gate (no daemon forks)
+PASS  Trustonic HALs/daemon are init-supervised (not oneshot)
+PASS  RC order: persist mount → property → trustonic bootstrap
+PASS  no fake persist subdirs created before mount
+PASS  MC_AUTH_TOKEN_PATH set on mobicore
+PASS  VINTF keymaster@4.0 preserved
+PASS  no forced keymaster_ver
+PASS  level marker 9.6-exp in hardware RC
+RESULT: PASS
+
+--- L9.3 discovery regression ---
+== Sanitize_Cmd_Path ==
+  PASS  LF trailing newline stripped
+  PASS  CRLF stripped
+  PASS  CR stripped
+  PASS  outer whitespace + LF
+  PASS  empty stays empty
+  PASS  only newlines → empty
+  PASS  first line only from multi-line find
+== Path_Exists / Is_Regular_File ==
+  PASS  valid path exists
+  PASS  path+LF must NOT exist (L9.2 bug)
+  PASS  path+CRLF must NOT exist
+  PASS  empty path rejected
+  PASS  missing file
+  PASS  directory is not a regular file
+== Fragment dir walk + find RC ==
+  PASS  dir walk finds keymaster fragment
+  PASS  dir walk finds gatekeeper (no HIDL regression)
+  PASS  missing HAL → None
+  PASS  missing directory → None
+  PASS  find RC == 0 on hit
+  PASS  find stdout has trailing newline
+  PASS  sanitized find path is regular file
+  PASS  raw+nl unsafe without sanitize
+  PASS  unsanitized find path fails Path_Exists
+  PASS  find miss → empty after sanitize
+  PASS  find on missing dir → nonzero RC
+== Manifest XML discovery ==
+  PASS  valid KM 4.0 fragment → 4.0
+  PASS  manifest without KM → None
+  PASS  multi-HAL manifest still finds KM 4.0
+  PASS  multi-HAL still finds gatekeeper 1.0 (no regression)
+  PASS  multi-HAL finds trustonic tee
+  PASS  device-tree KM fragment → 4.0
+  PASS  device-tree manifest.xml KM → 4.0
+
+RESULT: PASS (all Level 9.3 discovery host tests)
+
+HOST_GATES: PASS
