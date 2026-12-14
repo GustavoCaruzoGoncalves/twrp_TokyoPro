@@ -1,103 +1,103 @@
-# REFERENCE-REPOSITORY-ANALYSIS
+# REFERENCE REPOSITORY ANALYSIS
 
-**Referência:** [IvanIsOK/Alcatel3L-TokyoPro-5029y-TWRP-](https://github.com/IvanIsOK/Alcatel3L-TokyoPro-5029y-TWRP-)  
-**Licença observada:** Apache-2.0 (SebaUbuntu generator + Ivan Meštrović)  
-**Análise:** 2026-12-14 (clone shallow local; sem merge automático de código)  
-**Nosso projeto:** `GustavoCaruzoGoncalves/twrp_TokyoPro` — TECTOY ON TokyoPro 5029Y / TWRP 9.18.x
-
----
-
-## 1. O que o projeto de referência é
-
-Device tree clássico gerado (SebaUbuntu) para `k62v1_64_bsp` / Alcatel 3L 2020 (5029Y), produto `omni_k62v1_64_bsp`.
-
-Afirma no README: TWRP 3.7.1 boota; touch, ADB, sideload, wipe, install ZIP, F2FS/EXT4 — **MTP NOT TESTED**.
-
-Não contém documentação de FBE/Trustonic/MTP exclusive-open, nem linha de níveis 9.17–9.18.
+**Reference:** [IvanIsOK/Alcatel3L-TokyoPro-5029y-TWRP-](https://github.com/IvanIsOK/Alcatel3L-TokyoPro-5029y-TWRP-)  
+**Observed license:** Apache-2.0 (SebaUbuntu generator + Ivan Meštrović)  
+**Analysis date:** 2026-12-14 (local shallow clone; no automatic code merge)  
+**Our project:** `GustavoCaruzoGoncalves/twrp_TokyoPro` — TECTOY ON TokyoPro 5029Y / TWRP 9.18.x
 
 ---
 
-## 2. Comparação técnica
+## 1. What the reference project is
 
-| Área | IvanIsOK (referência) | Nosso projeto (9.18.x) |
-|------|----------------------|------------------------|
+A classic SebaUbuntu-generated device tree for `k62v1_64_bsp` / Alcatel 3L 2020 (5029Y), product `omni_k62v1_64_bsp`.
+
+README claims: TWRP 3.7.1 boots; touch, ADB, sideload, wipe, ZIP install, F2FS/EXT4 — **MTP NOT TESTED**.
+
+It does not document FBE/Trustonic/MTP exclusive-open, nor the 9.17–9.18 engineering line.
+
+---
+
+## 2. Technical comparison
+
+| Area | IvanIsOK (reference) | Our project (9.18.x) |
+|------|----------------------|----------------------|
 | Device path | `device/tcl/k62v1_64_bsp` | `device/TCL/TokyoPro` |
-| Platform | `mt6762` | `mt6765` (board real) |
-| Assert / model | genérico 5029 | TokyoPro, 5029Y, TECTOY_5029Y, k62v1_64_bsp |
-| Super size | hardcoded ~9 GiB (TODO) | **4789895168 / main 4787798016** (medido) |
-| userdata FS type (BoardConfig) | `ext4` | **f2fs** (stock) |
-| fstab `/data` | f2fs sem flags crypto | f2fs + **`encryptable=footer`** alinhado ao vendor LIVE |
-| persist | montável RW implícito | **RO** (`fsflags=ro`) — política TokyoPro |
-| PLATFORM_VERSION | **16.1.0** + patch 2099 (anti-rollback hack) | **10** alinhado stock v4FBP-0 (Trustonic-safe) |
-| Crypto TWRP | não destacado | TW_INCLUDE_CRYPTO/FBE + máquina honesta (`DETECTION_ERROR` vs FBE falso) |
+| Platform | `mt6762` | `mt6765` (real board) |
+| Assert / model | generic 5029 | TokyoPro, 5029Y, TECTOY_5029Y, k62v1_64_bsp |
+| Super size | hardcoded ~9 GiB (TODO) | **4789895168 / main 4787798016** (measured) |
+| userdata FS (BoardConfig) | `ext4` | **f2fs** (stock) |
+| fstab `/data` | f2fs without crypto flags | f2fs + **`encryptable=footer`** aligned to LIVE vendor |
+| persist | implicitly RW mountable | **RO** (`fsflags=ro`) — TokyoPro policy |
+| PLATFORM_VERSION | **16.1.0** + 2099 anti-rollback hack | **10** aligned to stock v4FBP-0 (Trustonic-safe) |
+| TWRP crypto | not highlighted | TW_INCLUDE_CRYPTO/FBE + honest state machine |
 | MTP | NOT TESTED | **PASS HW** (9.17.13 + 9.18.1) exclusive-open |
-| Trustonic / KM | ausente no tree público | stack Trustonic no ramdisk + política RO-TEE |
-| Sideload | README: works | **PASS** TEST-ONLY (9.18.1); ROM real NOT TESTED |
-| Documentação / evidências | README curto | logs + SHA + relatórios de sessão |
+| Trustonic / KM | absent in public tree | Trustonic stack in ramdisk + RO-TEE policy |
+| Sideload | README: works | **PASS** TEST-ONLY (9.18.1); production ROM NOT TESTED |
+| Docs / evidence | short README | logs + SHA + session reports |
 
-Kernel cmdline / header v2 / offsets / density 320 / theme portrait_hdpi: **compatíveis** (mesma família BSP).
+Kernel cmdline / header v2 / offsets / density 320 / portrait_hdpi: **compatible** (same BSP family).
 
 ---
 
-## 3. O que a referência já resolveu
+## 3. What the reference already solved
 
 1. Bootimg header v2 + prebuilt kernel/dtb/dtbo pattern.  
-2. Lista ampla de partições by-name no fstab.  
-3. Prova pública de que TWRP 3.7.1 **boota** no 5029Y/Alcatel 3L.  
-4. Sideload/ZIP/wipe reportados como funcionais (sem o rigor de hash/rollback do nosso baseline).
+2. Broad by-name partition list in fstab.  
+3. Public proof that TWRP 3.7.1 **boots** on 5029Y/Alcatel 3L.  
+4. Sideload/ZIP/wipe reported working (without our hash/rollback rigor).
 
 ---
 
-## 4. O que resolvemos de forma diferente (e porquê)
+## 4. What we solved differently (and why)
 
-1. **PLATFORM_VERSION=10** — evita contaminar Keymaster/Trustonic (falhas históricas com OS fake).  
-2. **Super/dynamic sizes reais** — evita layout errado.  
-3. **Crypto honesty** — não tratar mount de `/data` como FBE decifrado.  
-4. **Persist RO** — protege Store/Trustonic.  
-5. **MTP exclusive-open** — corrige EBUSY em `f_mtp`.  
-6. **Validação com rollback stock + PIN** — critério de segurança.  
-7. Tree enxuto (exclui nano/python/bash extras) para caber em 32 MiB recovery.
+1. **PLATFORM_VERSION=10** — avoids Keymaster/Trustonic contamination (historical failures with fake OS versions).  
+2. **Real super/dynamic sizes** — avoids wrong layout.  
+3. **Crypto honesty** — do not treat `/data` mount as decrypted FBE.  
+4. **Persist RO** — protects Store/Trustonic.  
+5. **MTP exclusive-open** — fixes EBUSY on `f_mtp`.  
+6. **Validation with stock rollback + PIN** — safety criterion.  
+7. Slim tree (exclude nano/python/bash extras) to fit 32 MiB recovery.
 
 ---
 
-## 5. O que pode ser aproveitado (com proveniência)
+## 5. What can be reused (with provenance)
 
-| Item | Ação sugerida (futura, não automática) | Proveniência |
+| Item | Suggested future action (not automatic) | Provenance |
 |------|----------------------------------------|--------------|
-| Confirmação de offsets bootimg / cmdline | Já alinhados; manter citação IvanIsOK/SebaUbuntu | Apache-2.0 |
-| Experiência sideload “funciona no 5029Y” | Corrobora nosso TEST-ONLY; não substitui ROM ZIP | README IvanIsOK |
-| Lista fstab de partições obscuras | Auditar uma a uma antes de expor na UI | fstab referência |
-| `TW_EXTRA_LANGUAGES` | Opcional se ramdisk couber | BoardConfig ref |
+| Confirm bootimg offsets / cmdline | Already aligned; keep IvanIsOK/SebaUbuntu citation | Apache-2.0 |
+| Sideload “works on 5029Y” experience | Corroborates our TEST-ONLY; does not replace a ROM ZIP | IvanIsOK README |
+| Obscure fstab partition list | Audit one-by-one before exposing in UI | reference fstab |
+| `TW_EXTRA_LANGUAGES` | Optional if ramdisk fits | reference BoardConfig |
 
-**Não copiar** `PLATFORM_VERSION := 16.1.0` nem super size TODO.
-
----
-
-## 6. O que não se aplica
-
-- Assumir MTP OK só porque o resto funciona (ref: NOT TESTED; nós: validado).  
-- Assumir userdata ext4.  
-- Anti-rollback patch 2099 / platform 16.x no nosso baseline Trustonic.  
-- Mesmo product name (`omni_k62v1_64_bsp` vs `omni_TokyoPro`).
+**Do not copy** `PLATFORM_VERSION := 16.1.0` or the TODO ~9 GiB super size.
 
 ---
 
-## 7. O que o nosso trabalho pode complementar a referência
+## 6. What does not apply
 
-- Documentação de MTP exclusive-open + reconnect.  
-- Política persist RO / FBE NOT SUPPORTED com evidência.  
-- Manifest SHA de imagens e procedimento ADB+dd + rollback.  
-- Aviso: GSI Android 17 NOT SUPPORTED neste vendor.
-
-Sem presumir colaboração ou autorização dos mantenedores da referência.
+- Assuming MTP is OK because everything else works (ref: NOT TESTED; ours: validated).  
+- Assuming userdata is ext4.  
+- Anti-rollback patch 2099 / platform 16.x on our Trustonic baseline.  
+- Same product name (`omni_k62v1_64_bsp` vs `omni_TokyoPro`).
 
 ---
 
-## 8. Conclusão
+## 7. How our work can complement the reference
 
-Mesma família de dispositivo (5029Y / TokyoPro / MT676x), **bases e prioridades distintas**.  
-A referência é um port inicial útil; o nosso tree é uma linha de engenharia orientada a Trustonic, crypto honesta e validação HW com rollback.
+- MTP exclusive-open + reconnect documentation.  
+- Persist RO / FBE NOT SUPPORTED policy with evidence.  
+- Image SHA manifest and ADB+`dd` + rollback procedure.  
+- Warning: Android 17 GSI NOT SUPPORTED on this vendor.
 
-Nenhuma alteração funcional foi feita **só** por causa desta análise nesta consolidação Git — apenas documentação e alinhamento de versão já validada (9.18.1).
+No assumption of collaboration or authorization from the reference maintainers.
+
+---
+
+## 8. Conclusion
+
+Same device family (5029Y / TokyoPro / MT676x), **different bases and priorities**.  
+The reference is a useful early port; our tree is an engineering line focused on Trustonic, honest crypto, and HW validation with rollback.
+
+No functional change was made **only** because of this analysis during Git consolidation — documentation and alignment to the already-validated 9.18.1 version.
 EOF
 

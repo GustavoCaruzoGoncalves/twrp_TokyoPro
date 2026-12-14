@@ -1,90 +1,90 @@
 # TWRP — TECTOY ON TokyoPro (5029Y)
 
-Device tree e documentação para **TeamWin Recovery Project 3.7.1_12** no **TECTOY ON / Alcatel TokyoPro 5029Y** (MediaTek **MT6765** / `k62v1_64_bsp`).
+Device tree and documentation for **TeamWin Recovery Project 3.7.1_12** on **TECTOY ON / Alcatel TokyoPro 5029Y** (MediaTek **MT6765** / `k62v1_64_bsp`).
 
-| Campo | Valor |
+| Field | Value |
 |-------|-------|
-| Firmware stock de referência | **v4FBP-0** (Android 10 / API 29) |
-| Última recovery FULL-DEV validada | **9.18.1** |
+| Reference stock firmware | **v4FBP-0** (Android 10 / API 29) |
+| Latest validated FULL-DEV recovery | **9.18.1** |
 | SHA-256 (9.18.1) | `c0e0c1a9dcf2be3ac3afe55bffeabc5b4908ea6460b80b18b4cbfa1c564a0b16` |
-| Estado da linha 9.18.x | **Congelada** (2026-12-14) |
-| Recovery no aparelho após validação | **Stock** `b3d2457f0b01732243a9c419678df977428ebbedc11b1adf68bc81855a6361e6` |
+| 9.18.x line status | **Frozen** (2026-12-14) |
+| Recovery on device after validation | **Stock** `b3d2457f0b01732243a9c419678df977428ebbedc11b1adf68bc81855a6361e6` |
 | `POST-9.18.1-ROLLBACK-PIN` | **PASS** |
 
-## Objetivo
+## Goal
 
-Construir uma recovery utilizável e **segura** para este aparelho: GUI, ADB, MTP, instalação controlada e backup — **sem** comprometer Trustonic/TEE, persist, nem inventar suporte a FBE/GSI.
+Build a usable, **safe** recovery for this device: GUI, ADB, MTP, controlled install, and backup — **without** compromising Trustonic/TEE or persist, and without inventing FBE/GSI support.
 
-Prioridade actual do ecossistema do autor: **kernel 4.19** e **Custom ROM**. A TWRP fica como infraestrutura congelada até nova solicitação explícita.
+Current project priority outside this tree: **kernel 4.19** and a **custom ROM**. TWRP remains frozen infrastructure until an explicit new request.
 
-## O que foi validado em hardware
+## Hardware-validated
 
-- Flash + readback SHA da recovery (`mmcblk0p4` via ADB+`dd`)
+- Recovery flash + SHA readback (`mmcblk0p4` via ADB + `dd`)
 - Boot, GUI, touch, ADB
-- Persist **somente leitura**
-- MTP: listagem, transferência nos dois sentidos, integridade SHA-256, reconexão, exclusive-open (`reusing fd`)
-- Backup da partição **boot** (imagem; **sem** restore)
-- ADB Sideload com pacote **TEST-ONLY**
-- Rollback para recovery stock + Magisk 28.1 + Trustonic/Keymaster/Gatekeeper + TEE HALTED=0 + PIN
+- Persist **read-only**
+- MTP: listing, both-direction transfers, SHA-256 integrity, reconnect, exclusive-open (`reusing fd`)
+- **boot** partition image backup (**no** restore)
+- ADB Sideload with **TEST-ONLY** package
+- Rollback to stock recovery + Magisk 28.1 + Trustonic/Keymaster/Gatekeeper + TEE HALTED=0 + PIN
 
-Detalhes: [`docs/HARDWARE-VALIDATION.md`](docs/HARDWARE-VALIDATION.md)
+Details: [`docs/HARDWARE-VALIDATION.md`](docs/HARDWARE-VALIDATION.md)
 
-## Limitações (não omitir)
+## Limitations (do not omit)
 
-| Item | Classe |
+| Item | Class |
 |------|--------|
 | FBE unlock / CE | **NOT SUPPORTED** |
-| Crypto UI “UNENCRYPTED” | **PARTIAL** (`DETECTION_ERROR` por props vs markers) |
-| ZIP Install (ficheiro) | **PARTIAL** |
-| Restore físico | **NOT TESTED** nas sessões autorizadas |
-| Sideload de ROM de produção | **NOT TESTED** |
-| GSI Android 17 boot | **NOT SUPPORTED** |
-| `fastboot boot` recovery | **NOT SUPPORTED** neste fluxo |
+| Crypto UI “UNENCRYPTED” | **PARTIAL** (`DETECTION_ERROR` from props vs markers) |
+| ZIP Install (file path) | **PARTIAL** |
+| Physical restore | **NOT TESTED** in authorized sessions |
+| Production ROM sideload | **NOT TESTED** |
+| Android 17 GSI boot | **NOT SUPPORTED** |
+| `fastboot boot` recovery | **NOT SUPPORTED** in this flow |
 
-Ver [`docs/KNOWN-LIMITATIONS.md`](docs/KNOWN-LIMITATIONS.md)
+See [`docs/KNOWN-LIMITATIONS.md`](docs/KNOWN-LIMITATIONS.md)
 
-## Build (resumo)
+## Build (summary)
 
-Tree pensado para **minimal-manifest TWRP 12.1** / `omni_TokyoPro-eng`.
+Intended for **minimal-manifest TWRP 12.1** / `omni_TokyoPro-eng`.
 
 ```bash
-# Exemplo (ajuste TWRP_ROOT)
 export ALLOW_MISSING_DEPENDENCIES=true
-# Coloque este device tree em device/TCL/TokyoPro dentro do source TWRP
+# Place this device tree at device/TCL/TokyoPro inside the TWRP source
 source build/envsetup.sh
 lunch omni_TokyoPro-eng
 mka recoveryimage
 ```
 
-Script auxiliar no tree: `twrp-build.sh` (requer source tree completo).
+Helper script: `twrp-build.sh` (requires a full TWRP source tree).
 
-Imagens `.img` **não** entram no Git — veja [`builds/IMMUTABLE-IMAGE-MANIFEST.md`](builds/IMMUTABLE-IMAGE-MANIFEST.md).
+`.img` files are **not** in Git — see [`builds/IMMUTABLE-IMAGE-MANIFEST.md`](builds/IMMUTABLE-IMAGE-MANIFEST.md).
 
-## Testes
+## Tests
 
-- Offline / HOST: `logs/twrp-full-dev/9.18.x/tests/` e `tests/` (harnesses; não confundir com HW)
-- Hardware: relatórios em `docs/HARDWARE-VALIDATION-9.18.1.md` e `logs/twrp-full-dev/`
+- Offline / HOST: `logs/twrp-full-dev/9.18.x/tests/` and `tests/` (do not treat as HW)
+- Hardware: [`docs/HARDWARE-VALIDATION-9.18.1.md`](docs/HARDWARE-VALIDATION-9.18.1.md) and `logs/twrp-full-dev/`
 
-**Não** faça flash sem autorização; após qualquer sessão experimental, restaure stock e valide PIN.
+**Do not** flash without authorization; after any experimental session, restore stock and validate PIN.
 
-## Documentação
+## Documentation
 
-| Doc | Conteúdo |
+| Doc | Contents |
 |------|----------|
-| [`docs/PROJECT-STATUS.md`](docs/PROJECT-STATUS.md) | Estado final / congelamento |
-| [`docs/TWRP-9.18.1-BASELINE.md`](docs/TWRP-9.18.1-BASELINE.md) | Baseline recovery/aparelho |
-| [`docs/REFERENCE-REPOSITORY-ANALYSIS.md`](docs/REFERENCE-REPOSITORY-ANALYSIS.md) | Comparação com tree público 5029Y |
-| [`docs/GIT-MIGRATION-AND-PROGRESS.md`](docs/GIT-MIGRATION-AND-PROGRESS.md) | Migração Git e progresso |
-| [`docs/RESUMPTION-ROADMAP.md`](docs/RESUMPTION-ROADMAP.md) | Como retomar TWRP no futuro |
+| [`docs/PROJECT-STATUS.md`](docs/PROJECT-STATUS.md) | Final status / freeze |
+| [`docs/TWRP-9.18.1-BASELINE.md`](docs/TWRP-9.18.1-BASELINE.md) | Device/recovery baseline |
+| [`docs/REFERENCE-REPOSITORY-ANALYSIS.md`](docs/REFERENCE-REPOSITORY-ANALYSIS.md) | Comparison with public 5029Y tree |
+| [`docs/GIT-MIGRATION-AND-PROGRESS.md`](docs/GIT-MIGRATION-AND-PROGRESS.md) | Git migration and progress |
+| [`docs/RESUMPTION-ROADMAP.md`](docs/RESUMPTION-ROADMAP.md) | How to resume TWRP later |
 
-## Agradecimentos e referências
+## Acknowledgments and references
 
 - [TeamWin / TWRP](https://twrp.me/)
 - Device tree generator (SebaUbuntu) — SPDX Apache-2.0
-- Trabalho público de **Ivan Meštrović** no tree [IvanIsOK/Alcatel3L-TokyoPro-5029y-TWRP-](https://github.com/IvanIsOK/Alcatel3L-TokyoPro-5029y-TWRP-) — útil como referência de boot inicial no 5029Y; **não implica colaboração ou endosso**. Análise: `docs/REFERENCE-REPOSITORY-ANALYSIS.md`
-- Comunidade XDA / documentação MediaTek Treble
+- Public work by **Ivan Meštrović** in [IvanIsOK/Alcatel3L-TokyoPro-5029y-TWRP-](https://github.com/IvanIsOK/Alcatel3L-TokyoPro-5029y-TWRP-) — useful as an early boot reference for 5029Y; **does not imply collaboration or endorsement**. Analysis: `docs/REFERENCE-REPOSITORY-ANALYSIS.md`
+- XDA community / MediaTek Treble documentation
 
-## Licença
+## License
 
-Ficheiros do generator e partes herdadas: Apache-2.0 onde indicado nos cabeçalhos. Documentação e patches específicos TokyoPro: ver cabeçalhos individuais.
+Generator-inherited files: Apache-2.0 where headers say so. TokyoPro-specific docs and patches: see individual headers.
 EOF
+

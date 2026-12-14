@@ -1,40 +1,42 @@
-# RESUMPTION-ROADMAP — retomar TWRP TokyoPro
+# RESUMPTION ROADMAP — resume TWRP TokyoPro
 
-A linha **9.18.x está congelada**. Só retomar com **solicitação explícita**.
+The **9.18.x line is frozen**. Resume only with an **explicit request**.
 
-## Antes de qualquer flash
+## Before any flash
 
-1. Ler `FINAL-PROJECT-STATUS.md`, `KNOWN-LIMITATIONS.md`, `ARTIFACT-INVENTORY.md`  
-2. Verificar hashes das imagens imutáveis  
-3. Confirmar aparelho em stock + PIN + TEE  
-4. Obter autorização escrita do utilizador  
+1. Read `PROJECT-STATUS.md`, `KNOWN-LIMITATIONS.md`, `ARTIFACT-INVENTORY.md`  
+2. Verify immutable image hashes  
+3. Confirm device on stock + PIN + TEE  
+4. Obtain written authorization from the owner  
 
-## Candidatas de trabalho futuro (não iniciar agora)
+## Future work candidates (do not start now)
 
-| Prioridade sugerida | Tema | Notas |
+| Suggested priority | Topic | Notes |
 |---------------------|------|-------|
-| P0 | Crypto honesty → `UNENCRYPTED` | Props `ro.crypto.state` vs markers; sem fingir FBE |
-| P1 | ZIP Install path USB-stable | `twrp install` sem oscilar para sideload |
-| P1 | Backup UI (`twrp backup`) | Sem dropar ADB; restore gates TokyoPro |
-| P2 | Sideload com pacote real | Só com ZIP próprio autorizado — nunca GSI-as-installer |
-| P3 | FBE | Continua NOT SUPPORTED até missão dedicada |
-| — | GSI 17 | Continua NOT SUPPORTED para boot |
+| P0 | Crypto honesty → `UNENCRYPTED` | `ro.crypto.state` props vs markers; do not fake FBE |
+| P1 | USB-stable ZIP Install path | `twrp install` without flipping to sideload |
+| P1 | Backup UI (`twrp backup`) | Without dropping ADB; TokyoPro restore gates |
+| P2 | Sideload with a real package | Only with an authorized own ZIP — never GSI-as-installer |
+| P3 | FBE | Remains NOT SUPPORTED until a dedicated mission |
+| — | GSI 17 | Remains NOT SUPPORTED for boot |
 
-## Não misturar com kernel/ROM
+## Do not mix with kernel/ROM
 
-Prioridade actual do projecto: **kernel 4.19** e **Custom ROM**.  
-Alterações TWRP só quando forem bloqueio documentado para instalação/recuperação.
+Current project priority: **kernel 4.19** and **custom ROM**.  
+TWRP changes only when they are a documented blocker for install/recovery.
 
-## Checklist mínima de regressão (próxima sessão TWRP)
+## Minimum regression checklist (next TWRP session)
 
-- [ ] Preflight stock + TEE + Magisk  
-- [ ] Flash candidata + readback  
+- [ ] Stock preflight + TEE + Magisk  
+- [ ] Flash candidate + readback  
 - [ ] GUI / Touch / ADB / MTP / Persist RO  
-- [ ] Crypto props honestos  
-- [ ] Rollback stock + readback  
+- [ ] Honest crypto props  
+- [ ] Stock rollback + readback  
 - [ ] `POST-*-ROLLBACK-PIN: PASS`  
 
-## Contacto de contexto
+## Context pointers
 
-Último relatório HW: `logs/twrp-full-dev/9.18.1/DEVICE-TEST-REPORT.md`  
-Última imagem: `9.18.x/builds/TWRP-TokyoPro-LEVEL9.18.1-FULL-DEV.img`
+Latest HW report: `docs/HARDWARE-VALIDATION-9.18.1.md`  
+Latest image SHA: `c0e0c1a9dcf2be3ac3afe55bffeabc5b4908ea6460b80b18b4cbfa1c564a0b16`
+EOF
+

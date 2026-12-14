@@ -1,13 +1,13 @@
 # DEVICE-TEST-REPORT — TWRP 9.18.1-FULL-DEV
 
-**Data:** 2026-12-14  
-**Dispositivo:** TECTOY_5029Y / TokyoPro / MT6765  
-**Série:** EYDYTOAQAYLROBWO  
-**Evidências:** `logs/twrp-full-dev/9.18.1/device-test/`
+**Date:** 2026-12-14  
+**Device:** TECTOY_5029Y / TokyoPro / MT6765  
+**Serial:** EYDYTOAQAYLROBWO  
+**Evidence:** `logs/twrp-full-dev/9.18.1/device-test/`
 
 ---
 
-## Resumo executivo
+## Executive summary
 
 | Área | Resultado |
 |------|-----------|
@@ -26,7 +26,7 @@
 | GSI / ROM / wipe / FBE | **NOT SUPPORTED** / não executado |
 | Rollback stock | **PASS** |
 | Android / Magisk / Trustonic / TEE | **PASS** |
-| `POST-9.18.1-ROLLBACK-PIN` | **PASS** (confirmado pelo utilizador no encerramento 9.18.x) |
+| `POST-9.18.1-ROLLBACK-PIN` | **PASS** (confirmed by the user at 9.18.x freeze) |
 
 ---
 
@@ -206,8 +206,8 @@ Aguarda nova autorização para qualquer operação destrutiva.
 
 ---
 
-## Encerramento
+## Closure
 
 `POST-9.18.1-ROLLBACK-PIN: PASS`
 
-**Linha 9.18.x CONGELADA** (2026-12-14). Não iniciar 9.18.2 / 9.19.0 sem solicitação explícita.
+**9.18.x line FROZEN** (2026-12-14). Do not start 9.18.2 / 9.19.0 without an explicit request.
