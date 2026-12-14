@@ -13,7 +13,7 @@ Início: 2026-12-14
 | Evidências | Manifest SHA + relatórios MD (sem GSI/img no Git) | Consolidado nesta branch |
 | Segredos | Sem passwords hardcoded | Consolidado nesta branch |
 | Histórico commits lógicos | Commits `tipo(escopo):` pushados | Consolidado nesta branch |
-| Paridade remota | `git push` sem force; branch visível no GitHub | Em curso (push a seguir) |
+| Paridade remota | `git push` sem force; branch visível no GitHub | Publicado no GitHub |
 
 Atualize a coluna “Estado” e a tabela de etapas abaixo após cada commit.
 
@@ -81,3 +81,11 @@ a536f48 build(recovery): alinha device tree à linha 9.18.1 FULL-DEV
 ca26e58 chore(gitignore): exclui imagens grandes, GSI, venvs e dumps
 ```
 EOF
+
+
+## Push
+
+- Branch: `chore/project-consolidation`
+- Remote: `origin` → https://github.com/GustavoCaruzoGoncalves/twrp_TokyoPro
+- Tip: `4c8b7eb` (+ este commit)
+- Force push: **não**
